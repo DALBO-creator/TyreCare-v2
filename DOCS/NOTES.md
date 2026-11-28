@@ -4823,3 +4823,36 @@ mancante, «Da:», escape, accesso negato ed errore.
   `gestisciErroreCaricamento`, `./admin-comune` e il router.
 - L'ordine dal più recente lo fa la query (`order('created_at', { ascending: false })`): il test verifica
   che la pagina lo mantenga.
+
+## Test DOM di Nuovo veicolo e Modifica veicolo (T403)
+
+**File coinvolti:** `apps/web/src/pagine/nuovo-veicolo.test.ts`,
+`apps/web/src/pagine/modifica-veicolo.test.ts`.
+**Come funziona:** 14 unit test DOM (7 + 7) con happy-dom. Si fingono `lib/officina` e `lib/profilo`
+(`importOriginal`), il router e `./comune` (`vaiConConferma`, `gestisciErroreCaricamento`); `creaVeicolo` e
+`modificaVeicolo` restano vere su un `getSupabase` finto. Coprono targa normalizzata `AB123CD`, targa
+troppo lunga, targa doppia, preselezione del cliente, «Annulla» e «Elimina veicolo» solo al titolare.
+
+### Codice complesso
+- Il Supabase finto risponde `{ error, status }` a `from().insert()` e a
+  `from().update().eq().select().single()`.
+- La targa doppia parte da `{ code: '23505', message: '… veicoli_officina_id_targa_key' }`: il messaggio non
+  deve contenere `veicoli_pkey`, altrimenti `giaSalvato` lo scambia per un successo.
+- Con `status` diverso da 0 `conRiprova` non ripete: un solo tentativo.
+- I parametri si impostano con `history.replaceState`, perché `parametro` legge `location.search`.
+- Gli errori di campo si leggono in `#campo-targa-errore` e con `aria-invalid`.
+
+## Test DOM di Nuovo cliente e Modifica cliente (T404)
+
+**File coinvolti:** `apps/web/src/pagine/nuovo-cliente.test.ts`,
+`apps/web/src/pagine/modifica-cliente.test.ts`.
+**Come funziona:** 17 unit test DOM (8 + 9), stesso schema di T403. Si fingono solo `caricaContestoOfficina` e
+`creaCliente`, `caricaCliente`, `modificaCliente` ed `eliminaCliente`, `caricaDatiUtente`, `vaiConConferma` e
+`gestisciErroreCaricamento`. Coprono validazione, le tre navigazioni dopo il salvataggio (veicolo nuovo,
+scheda con `?da=clienti`, invito), «Cliente non trovato», ritorno al veicolo e «Elimina cliente».
+
+### Codice complesso
+- L'errore «Inserisci nome e cognome, oppure la ragione sociale» ha `path: ['nome']`: si legge in
+  `#campo-nome-errore`, non nel riquadro generale.
+- La casella «invita» non è in `ClienteSchema`: si legge dal modulo.
+- `nonTrovato` di `./veicolo` resta vero.
