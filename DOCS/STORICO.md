@@ -4,6 +4,27 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-11-29 — ciclo 20261129-00 — T403 T404
+
+**Fatto**
+
+- T403: unit test DOM di Nuovo veicolo (7) e Modifica veicolo (7), 14 test: targa normalizzata `AB123CD`,
+  targa troppo lunga, targa doppia (23505 del database tradotto da `creaVeicolo`/`modificaVeicolo` vere con
+  Supabase finto, un solo tentativo), preselezione del cliente e «Annulla», «Elimina veicolo» solo al
+  titolare. Una prova di mutazione per file; pagine invariate.
+- T404: unit test DOM di Nuovo cliente (8) e Modifica cliente (9), 17 test: errore del nominativo sul campo
+  nome, email non valida, sola ragione sociale accettata, le tre navigazioni dopo il salvataggio (veicolo
+  nuovo, scheda con `?da=clienti`, invito), cliente di un'altra officina/assente/id non valido → «Cliente
+  non trovato», ritorno al veicolo con `&veicolo=`, «Elimina cliente» solo al titolare. Una prova di
+  mutazione per file.
+
+**Verifica**
+
+- Corsia C2 coordinata dal direttore (create_session non disponibile); revisione a coppia in 1 giro; gate
+  del supervisore: approvati entrambi al primo giro (rilievi `nota`: «Annulla» cercato con la classe
+  `a.btn`/`a.btn-outline-light` invece che per testo o ruolo; `mostraPagina` finto non usato in T404).
+  Prova d'insieme verde (119 file, 1310 test, build verde, JS iniziale 69,0 kB).
+
 ### Sessione agenti — 2026-11-28 — ciclo 20261128-21 — T400 T406
 
 **Fatto**
