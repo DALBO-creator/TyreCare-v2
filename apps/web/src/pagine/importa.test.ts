@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ImportPassato } from '../lib/importa';
-import { importAnnullabile, testoAnnullo } from './importa';
+import { importAnnullabile, messaggioErrore, testoAnnullo } from './importa';
 
 // Ambiente node, senza DOM e senza Supabase: icone e client qui non servono
 vi.mock('../ui/icone', () => ({ icona: () => '<svg></svg>' }));
@@ -122,6 +122,29 @@ describe('testoAnnullo', () => {
   it('solo veicoli tenuti', () => {
     expect(testoAnnullo({ ...base, veicoli_tenuti: 1 })).toBe(
       'Import annullato: 2 clienti tolti e 3 veicoli tolti; 0 clienti tenuti e 1 veicolo tenuto perché già usati.',
+    );
+  });
+});
+
+describe('messaggioErrore', () => {
+  const connessione = 'Non riusciamo a contattare il server. Controlla la connessione e riprova.';
+
+  it('errore di connessione: messaggio di connessione', () => {
+    expect(messaggioErrore(new TypeError('Failed to fetch'))).toBe(connessione);
+  });
+
+  it('errore di programma senza codice: messaggio generico con il rimando al Profilo', () => {
+    expect(messaggioErrore(new TypeError('Cannot read properties of undefined'))).toBe(
+      "Qualcosa è andato storto durante l'import. Riprova tra poco; se succede ancora, scrivici dal Profilo con «Invia un commento su TyreCare».",
+    );
+  });
+
+  it('42501: solo il titolare; altro codice: il database ha rifiutato i dati', () => {
+    expect(messaggioErrore({ message: 'x', code: '42501' })).toBe(
+      "Solo il titolare dell'officina può importare i dati dal gestionale.",
+    );
+    expect(messaggioErrore({ message: 'dup', code: '23505' })).toBe(
+      'Il database ha rifiutato i dati (dup). Controlla il file e riprova.',
     );
   });
 });

@@ -28,6 +28,20 @@ export function erroreDiRete(errore: unknown): boolean {
 }
 
 /**
+ * Vero se l'errore è davvero di connessione (da mostrare come «Controlla la connessione»): il
+ * messaggio dell'errore di fetch del browser, oppure un errore di rete che non sia un `TypeError`
+ * qualsiasi (es. «Cannot read properties of undefined» è un errore di programma). Non serve alle
+ * riprove: quelle usano `erroreDiRete`, che è più largo.
+ */
+export function erroreDiConnessione(errore: unknown): boolean {
+  const { message } = (errore ?? {}) as { message?: unknown };
+  if (typeof message === 'string' && /failed to fetch|networkerror|load failed/i.test(message)) {
+    return true;
+  }
+  return erroreDiRete(errore) && !(errore instanceof TypeError);
+}
+
+/**
  * Esegue una scrittura e, se fallisce per un errore di rete, la ripete una volta dopo una breve
  * attesa. `richiesta` deve creare ogni volta una richiesta nuova e **ripetibile** (id scelti prima).
  */
