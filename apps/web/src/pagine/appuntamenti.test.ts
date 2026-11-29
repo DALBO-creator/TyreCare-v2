@@ -254,6 +254,46 @@ describe('appuntamento: pulsanti dell’officina', () => {
     );
   });
 
+  it('RICHIESTA di ieri: niente modulo di conferma, avviso e link proponi / rifiuta', async () => {
+    await apri({ stato: 'RICHIESTA', giorno: IERI }, true);
+    expect(app().querySelector('[data-conferma]')).toBeNull();
+    expect(trova('Conferma appuntamento')).toBeUndefined();
+    const avviso = azioni().querySelector('.tc-avviso.tc-avviso--giallo[role="status"]')!;
+    expect(norm(avviso.textContent)).toBe(
+      'Il giorno chiesto è passato: proponi un altro orario o rifiuta la richiesta.',
+    );
+    expect(pulsanti()).toEqual(['Proponi un altro orario', 'Rifiuta la richiesta']);
+    expect(trova('Proponi un altro orario')!.getAttribute('href')).toBe(
+      `/appuntamento/proponi?id=${ID}`,
+    );
+    expect(trova('Rifiuta la richiesta')!.getAttribute('href')).toBe(
+      `/appuntamento/rifiuta?id=${ID}`,
+    );
+  });
+
+  it('RICHIESTA di oggi: il modulo di conferma c’è ancora, senza avviso', async () => {
+    await apri({ stato: 'RICHIESTA', giorno: OGGI }, true);
+    expect(app().querySelector('[data-conferma]')).not.toBeNull();
+    expect(trova('Conferma appuntamento')).toBeDefined();
+    expect(azioni().querySelector('.tc-avviso--giallo')).toBeNull();
+  });
+
+  it('PROPOSTA di ieri: avviso «giorno proposto è passato» con proponi e rifiuta', async () => {
+    await apri({ stato: 'PROPOSTA', giorno: IERI, appuntamento: `${IERI}T14:00:00Z` }, true);
+    const avviso = azioni().querySelector('.tc-avviso.tc-avviso--giallo[role="status"]')!;
+    expect(norm(avviso.textContent)).toBe(
+      'Il giorno proposto è passato: proponi un altro orario o rifiuta la richiesta.',
+    );
+    expect(pulsanti()).toEqual(['Proponi un altro orario', 'Rifiuta la richiesta']);
+  });
+
+  it('PROPOSTA futura: «Il cliente deve ancora accettare l’orario proposto.»', async () => {
+    await apri({ stato: 'PROPOSTA', appuntamento: `${DOMANI}T14:00:00Z` }, true);
+    expect(norm(azioni().querySelector('.tc-avviso')?.textContent)).toBe(
+      "Il cliente deve ancora accettare l'orario proposto.",
+    );
+  });
+
   it('CONFERMATA di oggi: «Completato» e «Non presentato»', async () => {
     await apri({ stato: 'CONFERMATA', giorno: OGGI, appuntamento: `${OGGI}T15:00:00Z` }, true);
     const esiti = [...app().querySelectorAll<HTMLElement>('[data-esito]')];
@@ -413,7 +453,7 @@ describe('elenco appuntamenti', () => {
           giorno: IERI,
           appuntamento: `${IERI}T09:00:00Z`,
         }),
-        // Fuori da ogni sezione: richiesta scaduta, annullata
+        // «Scadute senza risposta»: richiesta di ieri. Fuori da ogni sezione: annullata
         prenotazione({ id: idRiga(5), stato: 'RICHIESTA', giorno: IERI }),
         prenotazione({ id: idRiga(6), stato: 'ANNULLATA', giorno: DOMANI }),
       ],
@@ -426,20 +466,52 @@ describe('elenco appuntamenti', () => {
       'Da confermare',
       'Prossimi appuntamenti',
       "Passati: com'è andata?",
+      'Scadute senza risposta',
     ]);
     expect([...app().querySelectorAll('h2')].map((h) => h.id)).toEqual([
       'tc-da-confermare',
       'tc-prossimi',
       'tc-da-chiudere',
+      'tc-scadute',
     ]);
     expect(linkDi('tc-da-confermare')).toEqual([href(1)]);
     expect(linkDi('tc-prossimi')).toEqual([href(2), href(3)]);
     expect(linkDi('tc-da-chiudere')).toEqual([href(4)]);
-    expect(app().querySelectorAll(`a[href="${href(5)}"], a[href="${href(6)}"]`)).toHaveLength(0);
+    expect(linkDi('tc-scadute')).toEqual([href(5)]);
+    expect(app().querySelectorAll(`a[href="${href(6)}"]`)).toHaveLength(0);
     // La riga dice servizio, cliente e targa (non il nome dell'officina)
     const riga = app().querySelector(`a[href="${href(1)}"]`)!;
     expect(norm(riga.querySelector('small')?.textContent)).toBe('Mario Rossi · AB 123 CD');
     expect(app().querySelector('a[href="/servizi"]')).not.toBeNull();
+  });
+
+  it('officina: una PROPOSTA di ieri finisce in «Scadute senza risposta»', async () => {
+    await apriElenco(
+      [
+        prenotazione({
+          id: idRiga(1),
+          stato: 'PROPOSTA',
+          giorno: IERI,
+          appuntamento: `${IERI}T14:00:00Z`,
+        }),
+      ],
+      true,
+    );
+    expect(titoliH2()).toEqual(['Scadute senza risposta']);
+    expect(linkDi('tc-scadute')).toEqual([href(1)]);
+  });
+
+  it('officina con sole prenotazioni scadute: niente stato vuoto', async () => {
+    await apriElenco(
+      [
+        prenotazione({ id: idRiga(1), stato: 'RICHIESTA', giorno: IERI }),
+        prenotazione({ id: idRiga(2), stato: 'RICHIESTA', giorno: IERI }),
+      ],
+      true,
+    );
+    expect(app().querySelector('.tc-vuoto')).toBeNull();
+    expect(titoliH2()).toEqual(['Scadute senza risposta']);
+    expect(linkDi('tc-scadute')).toEqual([href(1), href(2)]);
   });
 
   it('officina con sole prenotazioni fuori sezione: stato vuoto', async () => {

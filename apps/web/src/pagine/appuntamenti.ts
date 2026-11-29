@@ -139,13 +139,18 @@ export async function mostraAppuntamenti(app: HTMLElement): Promise<void> {
     const prossimi = prenotazioni.filter(
       (p) => (p.stato === 'CONFERMATA' || p.stato === 'PROPOSTA') && p.giorno >= oggi,
     );
+    // Senza risposta e con il giorno passato: il database non le fa scadere (R51)
+    const scadute = prenotazioni.filter(
+      (p) => (p.stato === 'RICHIESTA' || p.stato === 'PROPOSTA') && p.giorno < oggi,
+    );
     const riga = (p: Prenotazione) => rigaAppuntamento(p, true);
     corpo =
-      daConfermare.length + daChiudere.length + prossimi.length
+      daConfermare.length + daChiudere.length + prossimi.length + scadute.length
         ? [
             sezione('tc-da-confermare', 'Da confermare', daConfermare.map(riga)),
             sezione('tc-prossimi', 'Prossimi appuntamenti', prossimi.map(riga)),
             sezione('tc-da-chiudere', "Passati: com'è andata?", daChiudere.map(riga)),
+            sezione('tc-scadute', 'Scadute senza risposta', scadute.map(riga)),
           ].join('')
         : nessunAppuntamento(true);
     corpo += `<a class="btn btn-outline-light btn-lg w-100" href="/servizi">${icona(Wrench)} Servizi dell'officina</a>`;
@@ -396,6 +401,15 @@ function azioniOfficina(p: Prenotazione, oggi: string): string {
       ${icona(CalendarX)} ${p.stato === 'CONFERMATA' ? "Annulla l'appuntamento" : 'Rifiuta la richiesta'}</a>`;
 
   if (p.stato === 'RICHIESTA') {
+    if (p.giorno < oggi) {
+      return `
+      <div class="tc-avviso tc-avviso--giallo" role="status">
+        ${icona(CalendarClock)}
+        <p class="mb-0">Il giorno chiesto è passato: proponi un altro orario o rifiuta la richiesta.</p>
+      </div>
+      ${proponi}
+      ${rifiuta}`;
+    }
     return `
       <form class="tc-auth__modulo" novalidate data-conferma>
         ${RIQUADRO_ERRORE}
@@ -417,7 +431,11 @@ function azioniOfficina(p: Prenotazione, oggi: string): string {
     return `
       <div class="tc-avviso tc-avviso--giallo" role="status">
         ${icona(CalendarClock)}
-        <p class="mb-0">Il cliente deve ancora accettare l'orario proposto.</p>
+        <p class="mb-0">${
+          p.giorno < oggi
+            ? 'Il giorno proposto è passato: proponi un altro orario o rifiuta la richiesta.'
+            : "Il cliente deve ancora accettare l'orario proposto."
+        }</p>
       </div>
       ${proponi}
       ${rifiuta}`;
