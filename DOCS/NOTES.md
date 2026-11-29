@@ -4678,7 +4678,7 @@ e la conferma al singolare e al plurale. Finti `caricaControllo`, `modificaContr
 - L'invio è un evento `submit` più un `setTimeout(0)`, perché `collegaModulo` è asincrono.
 - Gli errori dello schema sono in `#campo-<nome>-errore`, con `aria-invalid` sulle caselle del gruppo.
 
-## Bozze del controllo tolte all'uscita (T397)
+## Bozze del controllo tolte all'uscita (T397, T436)
 
 **File coinvolti:** `apps/web/src/lib/bozza-chiave.ts`, `apps/web/src/lib/bozza-controllo.ts`,
 `apps/web/src/lib/auth.ts`; test in `apps/web/src/lib/bozza-controllo.test.ts` (3) e
@@ -4686,7 +4686,10 @@ e la conferma al singolare e al plurale. Finti `caricaControllo`, `modificaContr
 **Come funziona:** `lib/bozza-chiave.ts` contiene `PREFISSO_BOZZA`, `chiaveBozza` e
 `pulisciBozzeUtente(utenteId)`. `esci()` legge l'id dalla sessione in memoria prima di `signOut` e chiama la
 pulizia, quindi vale anche senza rete. Così le bozze del Nuovo controllo non restano sul dispositivo
-condiviso (R50).
+condiviso (R50). Dal T436 le bozze si tolgono anche nel callback di `onAuthStateChange` di `inizializzaAuth`
+quando l'evento è `SIGNED_OUT` e la sessione precedente aveva un utente (sessione scaduta o chiusa
+dall'amministratore, senza «Esci»); dopo un `esci()` riuscito la pulizia avviene due volte, senza danni.
+Test del T436 in `auth.test.ts` (4 unit test).
 
 ### Codice complesso
 - `pulisciBozzeUtente` toglie le chiavi `tc-bozza-controllo:<id>:`: il `:` finale evita che `u1` tocchi
@@ -4694,7 +4697,8 @@ condiviso (R50).
   try/catch ovunque, perché lo storage può mancare o lanciare.
 - Il file sta separato da `bozza-controllo.ts` perché `auth.ts` è nel JS iniziale e non deve importare il
   modulo più grande (dritta T056); `bozza-controllo.ts` ri-esporta `chiaveBozza`.
-- Limite noto: una sessione che scade da sola (SIGNED_OUT senza `esci()`) non pulisce le bozze (idea T425).
+- Nel callback l'id si legge da `sessione` **prima** di assegnare quella nuova (dopo sarebbe `null`);
+  `pulisciBozzeUtente` non lancia mai, quindi non rompe l'aggiornamento della sessione (chiusa l'idea T425).
 
 ## Test DOM del profilo (elimina account, I tuoi dati) (T398)
 
