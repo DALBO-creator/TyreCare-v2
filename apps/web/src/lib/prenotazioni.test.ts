@@ -163,6 +163,16 @@ describe('rispondiProposta', () => {
     rpc.mockResolvedValue({ data: null, error: ERRORE_DB, status: 500 });
     await expect(rispondiProposta('p-2', true)).rejects.toBe(ERRORE_DB);
   });
+
+  it('PROPOSTA_SCADUTA diventa ErroreModulo con il testo esatto', async () => {
+    rpc.mockResolvedValue({ data: null, error: { message: 'PROPOSTA_SCADUTA', code: 'P0001' } });
+    const errore = await rispondiProposta('p-1', true).catch((e: unknown) => e);
+    expect(errore).toBeInstanceOf(ErroreModulo);
+    expect((errore as ErroreModulo).message).toBe(
+      "L'orario proposto è già passato: annulla la richiesta e chiedi un nuovo appuntamento.",
+    );
+    expect((errore as ErroreModulo).codice).toBe('PROPOSTA_SCADUTA');
+  });
 });
 
 describe('annullaPrenotazione', () => {
@@ -241,7 +251,10 @@ describe('caricaPrenotazioniOfficina', () => {
     expect(await caricaPrenotazioniOfficina('o-1', '2026-12-01')).toEqual(righe);
     expect(from).toHaveBeenCalledWith('prenotazioni');
     expect(chiamate.filter(([m]) => m === 'eq')).toEqual([['eq', 'officina_id', 'o-1']]);
-    expect(chiamate.filter(([m]) => m === 'gte')).toEqual([['gte', 'giorno', '2026-12-01']]);
+    expect(chiamate.filter(([m]) => m === 'or')).toEqual([
+      ['or', 'giorno.gte.2026-12-01,appuntamento.gte.2026-12-01'],
+    ]);
+    expect(chiamate.some(([m]) => m === 'gte')).toBe(false);
     expect(chiamate.filter(([m]) => m === 'order')).toEqual([
       ['order', 'giorno'],
       ['order', 'fascia'],

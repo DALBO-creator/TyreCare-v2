@@ -214,6 +214,9 @@ const ERRORI: Record<string, [string, string?]> = {
   STATO_NON_VALIDO: [
     "Questa prenotazione è cambiata nel frattempo: ricarica la pagina per vedere com'è ora.",
   ],
+  PROPOSTA_SCADUTA: [
+    "L'orario proposto è già passato: annulla la richiesta e chiedi un nuovo appuntamento.",
+  ],
   ORARIO_NON_VALIDO: ['Controlla giorno e ora: devono essere futuri, entro 60 giorni.', 'ora'],
   VEICOLO_GIA_REGISTRATO: [
     'Questa targa è già registrata nella tua officina: ricarica la pagina per aprire la sua scheda.',
@@ -263,7 +266,12 @@ export async function caricaMiePrenotazioni(): Promise<Prenotazione[]> {
   return data;
 }
 
-/** Prenotazioni di un'officina dal giorno indicato in poi, in ordine di giorno. */
+/**
+ * Prenotazioni di un'officina dal giorno indicato in poi, oppure con l'orario fissato da quel giorno
+ * in poi: una proposta spostata in avanti resta nell'elenco anche se il giorno chiesto è vecchio.
+ * Il confronto `appuntamento.gte.<AAAA-MM-GG>` vale da mezzanotte UTC: su una finestra di 30 giorni
+ * lo scarto di 1-2 ore rispetto all'ora italiana non conta.
+ */
 export async function caricaPrenotazioniOfficina(
   officinaId: string,
   dal: string,
@@ -272,7 +280,7 @@ export async function caricaPrenotazioniOfficina(
     .from('prenotazioni')
     .select(COLONNE_PRENOTAZIONE)
     .eq('officina_id', officinaId)
-    .gte('giorno', dal)
+    .or(`giorno.gte.${dal},appuntamento.gte.${dal}`)
     .order('giorno')
     .order('fascia')
     .order('created_at');
