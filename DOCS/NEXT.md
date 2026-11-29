@@ -22,14 +22,15 @@
 > `importa.ts` e `importa-controlli.ts`: un modulo comune), T445 (un errore con `code: ''` che non è di
 > rete trattato come «senza codice» in `messaggioErrore`). Dal ciclo 18 (20261129): T446 (e2e: bozza tolta
 > quando la sessione scade sul tablet), T447 (lista-lancio: voce fornitore con le due email contatti e
-> privacy; togliere da questo file la voce «Fase 7: Stripe» con D8, superata da PLAN P25).
+> privacy). Dal ciclo 00 (20261130): T482 (nascondere «Accetta» o avvisare quando
+> l'orario di una PROPOSTA è già passato, invece di aspettare l'errore `PROPOSTA_SCADUTA`), T483 (e2e della
+> proposta spostata a più di 30 giorni dal giorno chiesto che resta negli Appuntamenti dell'officina).
 >
-> Ultima sessione: ciclo agenti 20261129-18 (T436 T435): bozze del Nuovo controllo tolte anche con
-> `SIGNED_OUT` senza «Esci»; lista di controllo del lancio allineata (D8 tolta, D11 aggiunta, voci
-> fornitore e demo).
+> Ultima sessione: ciclo agenti 20261130-00 (T449 T448): una PROPOSTA con l'orario già passato non si
+> accetta più (`PROPOSTA_SCADUTA`, R52) e la proposta spostata lontano resta negli Appuntamenti dell'officina.
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 6 compiti `pronto` (primi: T437, T438, T439).
+> In coda (ai-org): 38 compiti `pronto` (primi: T450, T453, T451).
 
 **0 — Da chiedere al titolare**
 
@@ -65,10 +66,6 @@
   i passi per verificare il dominio e accendere le email sono in `DOCS/pilota/email-dominio.md` (D3)
 - [x] Fase 4: capienza nell'interfaccia — fatta (T020–T021, 2026-10-23)
 - [ ] Fase 4: slot orari automatici (più avanti)
-- [~] Fase 7: **Stripe** — fatti il database (T180), il webhook (T185), il checkout (T189) e la regola di
-  una sola subscription (T189b, T224), pagina Abbonamento (T192), portale (T195), webhook (T212),
-  «Gestisci il pagamento» (T200), guida per la prova (T204, `DOCS/pilota/stripe-prova.md`); resta la prova
-  di Davide (D8)
 - [x] Promemoria: la registrazione web passa `termini_versione` nei metadati di `signUp` — fatto (T056,
   2026-10-29): la spunta dei termini è obbligatoria e il trigger (T054) copia la versione nel profilo
 
@@ -99,7 +96,6 @@ Per l'avvio dell'ambiente vedi "Sessioni nel cloud" o "Solo per i PC di Davide" 
 
 **Rimandati:**
 
-- **Link pubblico del report**: per ora basta il PDF (decisione del titolare, 2026-10-10)
 - **Email dal dominio di TyreCare** (P23, decisione del 2026-10-20; sostituisce l'"SMTP definitivo" con il
   dominio di LA SANTI GOMME): mittente unico `noreply@<dominio TyreCare>` per tutte le officine. Il titolare
   verifica **una volta** il dominio su Resend (record DNS SPF/DKIM), poi si aggiornano le *SMTP Settings* in

@@ -20,7 +20,26 @@ export const finto: { risultato: RisultatoFinto } = {
   risultato: { data: [], count: 0, error: null },
 };
 
-const METODI = ['select', 'eq', 'gte', 'in', 'order', 'limit', 'maybeSingle'];
+const METODI = [
+  'select',
+  'eq',
+  'gte',
+  'in',
+  'order',
+  'limit',
+  'maybeSingle',
+  'or',
+  'lt',
+  'gt',
+  'is',
+  'neq',
+  'range',
+  'single',
+  'update',
+  'insert',
+  'upsert',
+  'delete',
+];
 
 export function catena() {
   const c: Record<string, unknown> = {};
