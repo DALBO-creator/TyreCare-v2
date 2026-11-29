@@ -4856,3 +4856,30 @@ scheda con `?da=clienti`, invito), «Cliente non trovato», ritorno al veicolo e
   `#campo-nome-errore`, non nel riquadro generale.
 - La casella «invita» non è in `ClienteSchema`: si legge dal modulo.
 - `nonTrovato` di `./veicolo` resta vero.
+
+## Test dei componenti `ui/storico` e `ui/cruscotto` (T407)
+
+**File coinvolti:** `apps/web/src/ui/storico.test.ts`, `apps/web/src/ui/cruscotto.test.ts`.
+**Come funziona:** 18 unit test (8 + 10). I due componenti sono funzioni pure che restituiscono HTML: il
+test lo monta in `document.body` e lo legge, senza router né Supabase. `sezioneStorico` conserva l'ordine
+dei controlli ricevuto (l'ordinamento lo fa chi chiama) e ordina le misure per `ORDINE_POSIZIONI`.
+`cruscotto` restituisce `''` se manca una delle quattro ruote (la scorta non basta).
+
+### Codice complesso
+- Lo stato viene da `statoBattistrada` (`packages/shared/src/pneumatici.ts`): rosso sotto 1,6 mm, giallo
+  sotto la soglia della stagione (ESTIVO 3 mm, INVERNALE 4 mm), verde altrimenti. I test usano i mm veri
+  (ESTIVO 7/2,5/1,2/3,0; INVERNALE 3,5) e un test verifica che i mm scelti diano lo stato atteso.
+
+## Test DOM di Commento, Cambia password e Nuova password (T405)
+
+**File coinvolti:** `apps/web/src/pagine/commento.test.ts`, `apps/web/src/pagine/cambia-password.test.ts`,
+`apps/web/src/pagine/nuova-password.test.ts`.
+**Come funziona:** 15 unit test DOM (6 + 5 + 4). Si finge solo `../lib/supabase`; la sessione entra con il
+vero `inizializzaAuth` e `getSession` finto, così `sessioneCorrente()` è vera. In Commento si fingono
+`caricaDatiUtente`, router e `tornaAlProfilo`.
+
+### Codice complesso
+- Gli errori sono tradotti dal codice d'origine: `invalid_credentials` → `password_attuale_errata` in
+  `cambiaPassword`, `weak_password` da `messaggioErrore`, P0001 `TROPPI_COMMENTI` da `inviaCommento`.
+- `cambia-password.test.ts` finge anche `../lib/notifiche`: `paginaApp` a sessione attiva apre il canale
+  Realtime.
