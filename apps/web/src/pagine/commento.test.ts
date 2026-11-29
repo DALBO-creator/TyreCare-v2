@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
+import { COMMENTO_MAX } from '@tyrecare/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as M_profilo from '../lib/profilo';
 import type * as M_router from '../lib/router';
 import type * as M_pagina_profilo from './profilo';
-import { COMMENTO_MAX } from '@tyrecare/shared';
 
 const { caricaDatiUtente, insert, tornaAlProfilo } = vi.hoisted(() => ({
   caricaDatiUtente: vi.fn(),

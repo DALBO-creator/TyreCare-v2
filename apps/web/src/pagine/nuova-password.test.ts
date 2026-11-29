@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthError } from '@supabase/supabase-js';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { getSession, updateUser } = vi.hoisted(() => ({
   getSession: vi.fn(),

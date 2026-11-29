@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
+import { AuthError } from '@supabase/supabase-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as M_pagina_profilo from './profilo';
-import { AuthError } from '@supabase/supabase-js';
 
 const { getSession, signInWithPassword, updateUser, tornaAlProfilo } = vi.hoisted(() => ({
   getSession: vi.fn(),
