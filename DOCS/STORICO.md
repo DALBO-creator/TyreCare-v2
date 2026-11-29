@@ -4,6 +4,26 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-11-29 — ciclo 20261129-09 — T431 T432
+
+**Fatto**
+
+- T431: l'officina vede in «Scadute senza risposta» le RICHIESTE con il giorno passato e le PROPOSTE con
+  l'orario proposto passato (ultimi 30 giorni), che prima sparivano mentre il cliente le vedeva ancora
+  aperte (R51). Nella pagina del singolo appuntamento una RICHIESTA passata mostra un avviso con proponi e
+  rifiuta al posto del modulo di conferma (CONFERMA darebbe `ORARIO_NON_VALIDO`). +8 unit test in
+  `appuntamenti.test.ts`, 1 test esistente aggiornato (dritta T094); `guida-officina.md` §11.
+- T432: nella ricerca delle officine lo stato vuoto mostra il testo come digitato (maiuscole, con `trim()`);
+  il confronto resta in minuscolo. +1 unit test in `officine.test.ts`.
+
+**Verifica**
+
+- Corsia C3 coordinata dal direttore (create_session non disponibile); revisione a coppia: 2 giri T431
+  (rilievo: per la PROPOSTA conta il giorno proposto, PROPONI non cambia `giorno`; anche `prossimi` per la
+  PROPOSTA usa `giornoProposto`, scelta accettata dal supervisore), 1 giro T432; gate del supervisore:
+  approvati entrambi al primo giro. Prova d'insieme verde (124 file, 1352 test, build verde, JS iniziale
+  69,0 kB). e2e non eseguiti (niente Docker): prenotazioni e notifiche usano giorni futuri.
+
 ### Sessione agenti — 2026-11-29 — ciclo 20261129-03 — T405 T407
 
 **Fatto**
