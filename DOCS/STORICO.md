@@ -4,6 +4,30 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-11-29 — ciclo 20261129-15 — T433 T434
+
+**Fatto**
+
+- T433: l'import dal gestionale (clienti, veicoli e controlli) non dice più «Controlla la connessione» per
+  un errore del programma: solo i veri errori di rete (`erroreDiConnessione` in `lib/rete.ts`) hanno quel
+  messaggio, gli altri rimandano a «Invia un commento su TyreCare». Con 101 errori l'anteprima scrive «E un
+  altro errore.» al singolare. +8 unit test (rete 2, importa 3, importa-controlli 3); `messaggioErrore` di
+  `importa.ts` esportata per provarla senza DOM.
+- T434: `?giorno=` del calendario con una data che non esiste (2026-02-30, 2026-13-45, 2026-00-10) apre il
+  calendario di oggi, il 29 febbraio bisestile resta valido; le fasce con capienza 1 dicono «1 su 1
+  richiesta». +3 unit test (`it.each` di 3 date, che genera 3 casi: 5 casi in tutto), 1 test aggiornato:
+  le attese del test con capienza 1 (dritta T094).
+
+**Verifica**
+
+- Corsia C2 coordinata dal direttore (create_session non disponibile); revisione a coppia: 1 giro per
+  compito; gate del supervisore: approvati entrambi al primo giro (due rilievi `nota` su T433: forma del
+  ternario di «E un altro errore.», ordine degli import). Prova d'insieme verde (124 file, 1365 test, JS
+  iniziale 69,1 kB). e2e non eseguiti (niente Docker): nessun test e2e cerca «su 1 richiest».
+- Idee accodate: T444 (`messaggioErrore` ed `elencoErrori` duplicate in `importa.ts` e
+  `importa-controlli.ts`: un modulo comune), T445 (un errore con `code: ''` che non è di rete trattato come
+  «senza codice»).
+
 ### Sessione agenti — 2026-11-29 — ciclo 20261129-09 — T431 T432
 
 **Fatto**

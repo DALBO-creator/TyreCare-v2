@@ -2197,6 +2197,8 @@ l'app."; con ricerca e filtro insieme aggiunge "tra chi non usa l'app".
 - La ricerca si considera dopo `trim()`, come in `filtraClienti`.
 - Disegna sia "nessun risultato" sia "Ancora nessun cliente" (una sola fonte): un nuovo filtro dell'elenco
   si aggiunge qui, non nel template.
+- Lo stesso vale per la ricerca delle officine (`pagine/officine.ts`, T432): «Nessuna officina per «…»»
+  mostra il testo digitato con `trim()` (`digitato`), non quello in minuscolo del confronto.
 
 ---
 
@@ -4902,3 +4904,34 @@ test nuovi.
   PROPONI in `rispondi_prenotazione` non cambia `giorno`. Per questo anche `prossimi` usa `giornoProposto`
   per la PROPOSTA: una proposta futura su una richiesta passata sta in «Prossimi appuntamenti» e non
   sparisce (unica deroga a «le sezioni esistenti non cambiano»).
+
+## Import: messaggi d'errore e connessione (T433)
+
+**File coinvolti:** `apps/web/src/lib/rete.ts`, `apps/web/src/lib/rete.test.ts`,
+`apps/web/src/pagine/importa.ts`, `apps/web/src/pagine/importa.test.ts`,
+`apps/web/src/pagine/importa-controlli.ts`, `apps/web/src/pagine/importa-controlli.test.ts`.
+**Come funziona:** `messaggioErrore` di `importa.ts` e di `importa-controlli.ts` sceglie il testo
+nell'ordine: `42501` → solo il titolare; `erroreDiConnessione` → controlla la connessione; errore senza
+codice → «Qualcosa è andato storto durante l'import…» con il rimando a «Invia un commento su TyreCare»;
+altrimenti «Il database ha rifiutato i dati (…)». Con 101 errori l'anteprima scrive «E un altro errore.»
+(un solo errore non mostrato) invece di «E altri 1 errori». 8 unit test nuovi.
+
+### Codice complesso
+- `erroreDiConnessione(errore)` (`lib/rete.ts`, senza import: il file è nel JS iniziale) è vera se il
+  `message` corrisponde a `/failed to fetch|networkerror|load failed/i`, oppure se `erroreDiRete` è vera e
+  l'errore non è un `TypeError`. `erroreDiRete` resta più larga e serve solo alle riprove (`conRiprova`).
+- `messaggioErrore` di `importa.ts` è esportata per provarla in `importa.test.ts` (file senza DOM) con
+  errori veri. Le due `messaggioErrore` e le due `elencoErrori` sono ancora copie identiche (idea T444).
+
+## Calendario: giorno richiesto valido e capienza al singolare (T434)
+
+**File coinvolti:** `apps/web/src/pagine/calendario.ts`, `apps/web/src/pagine/calendario.test.ts`.
+**Come funziona:** `mostraCalendario` usa `?giorno=` solo se passa `DATA` (formato) **e** `dataEsistente`;
+altrimenti parte da `oggi` (`oggiInItalia`), come con un parametro assente. `fascia` scrive «richiesta»
+solo con capienza 1 («1 su 1 richiesta»), con capienza maggiore resta «richieste». 5 test nuovi (un
+`it.each` di 3 date + 2) e 1 aggiornato (attese del test con capienza 1, dritta T094).
+
+### Codice complesso
+- `dataEsistente`: `new Date('<s>T12:00:00Z')` non `NaN` e `toISOString().slice(0, 10)` uguale alla
+  stringa. Così 2026-02-30 non rotola a marzo e 2026-13-45 non lancia `RangeError`; il 29 febbraio di un
+  anno bisestile resta valido.
