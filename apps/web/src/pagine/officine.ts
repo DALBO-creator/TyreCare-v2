@@ -111,7 +111,8 @@ export async function mostraOfficine(app: HTMLElement): Promise<void> {
   // La posizione del cliente vive solo in questa funzione: non si salva da nessuna parte.
   let mostrate: (OfficinaPubblica & { distanza_km?: number | null })[] = officine;
   const disegna = () => {
-    const testo = cerca.value.trim().toLowerCase();
+    const digitato = cerca.value.trim();
+    const testo = digitato.toLowerCase();
     const trovate = mostrate.filter((o) =>
       `${o.ragione_sociale} ${o.citta} ${o.indirizzo}`.toLowerCase().includes(testo),
     );
@@ -132,7 +133,7 @@ export async function mostraOfficine(app: HTMLElement): Promise<void> {
           .join('')}</div>`
       : `<div class="tc-vuoto">
           <span class="tc-vuoto__icona">${icona(Search)}</span>
-          <p class="tc-vuoto__titolo">Nessuna officina per «${esc(testo)}»</p>
+          <p class="tc-vuoto__titolo">Nessuna officina per «${esc(digitato)}»</p>
           <p class="tc-vuoto__testo">Prova con il nome della città.</p>
         </div>`;
   };

@@ -222,6 +222,17 @@ describe('officine: elenco', () => {
     expect(conteggio()).toBe('0 officine trovate');
   });
 
+  it('ricerca che non trova: lo stato vuoto mostra le maiuscole digitate', async () => {
+    caricaOfficineAttive.mockResolvedValue([nord, sud]);
+    await apri(mostraOfficine, '/officine');
+    cerca().value = '  Torino ';
+    cerca().dispatchEvent(new Event('input', { bubbles: true }));
+    expect(righe()).toEqual([]);
+    expect(norm(app().querySelector('.tc-vuoto__titolo')!.textContent)).toBe(
+      'Nessuna officina per «Torino»',
+    );
+  });
+
   it('ricerca di soli spazi: elenco intero, non stato vuoto', async () => {
     caricaOfficineAttive.mockResolvedValue([nord, sud]);
     await apri(mostraOfficine, '/officine');
