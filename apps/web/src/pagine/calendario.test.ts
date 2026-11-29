@@ -173,6 +173,23 @@ describe('calendario: settimana mostrata', () => {
     expect(caricaSettimana).toHaveBeenCalledExactlyOnceWith(ID_OFFICINA, '2026-11-23');
   });
 
+  it.each(['2026-02-30', '2026-13-45', '2026-00-10'])(
+    'con ?giorno=%s (data che non esiste) si usa oggi',
+    async (data) => {
+      await monta(`?giorno=${data}`);
+      expect(titolo()).toBe('23 – 29 novembre');
+      expect(titoloAgenda()).toBe('Giovedì 26 novembre · oggi');
+      expect(caricaSettimana).toHaveBeenCalledExactlyOnceWith(ID_OFFICINA, '2026-11-23');
+    },
+  );
+
+  it('con ?giorno= del 29 febbraio di un anno bisestile resta quel giorno', async () => {
+    await monta('?giorno=2028-02-29');
+    expect(giornoBtn('2028-02-29').getAttribute('aria-pressed')).toBe('true');
+    expect(titoloAgenda()).toBe('Martedì 29 febbraio');
+    expect(caricaSettimana).toHaveBeenCalledExactlyOnceWith(ID_OFFICINA, '2028-02-28');
+  });
+
   it('«Torna a oggi» compare solo se non si guarda oggi', async () => {
     await monta();
     expect(document.querySelector('[data-oggi]')).toBeNull();
@@ -238,9 +255,17 @@ describe('calendario: agenda del giorno', () => {
     await monta('?giorno=2026-11-24');
     const intestazioni = [...agenda().querySelectorAll('h3')].map((h) => testo(h));
     expect(intestazioni).toEqual([
-      'Mattina · 1 su 1 richieste · piena',
-      'Pomeriggio · 0 su 1 richieste',
+      'Mattina · 1 su 1 richiesta · piena',
+      'Pomeriggio · 0 su 1 richiesta',
     ]);
+  });
+
+  it('con capienza 3 il conteggio resta al plurale', async () => {
+    caricaOrariECapienza.mockResolvedValue({ orari: ORARI, capienza: 3 });
+    caricaSettimana.mockResolvedValue([prenotazione()]);
+    await monta('?giorno=2026-11-24');
+    const intestazioni = [...agenda().querySelectorAll('h3')].map((h) => testo(h));
+    expect(intestazioni).toEqual(['Mattina · 1 su 3 richieste', 'Pomeriggio · 0 su 3 richieste']);
   });
 
   it('una chiusura straordinaria segna il giorno e ne scrive il motivo nell’agenda', async () => {
