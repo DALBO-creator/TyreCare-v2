@@ -16,9 +16,8 @@
 > `DATI_FORNITORE` (`packages/shared/src/fornitore.ts`) e di `DOCS/legale/README.md`.
 > Idee in coda dai test del ciclo 21: T417 (test del titolare di un'altra officina in Proponi/Rifiuta).
 > Dal ciclo 09: T423 (unit test di «Elimina controllo» in Modifica controllo), T424 (rilettura periodica di
-> Richieste su strada che fallisce in silenzio). Dal ciclo 15: T425 (pulire le bozze del Nuovo controllo
-> anche quando la sessione scade da sola, senza `esci()`). Dal ciclo 18: T426 (titolo del report pubblico
-> negli errori), T427 (focus dopo attiva/disattiva push), T428 (test della traduzione errori di
+> Richieste su strada che fallisce in silenzio). Dal ciclo 18: T426 (titolo del report pubblico negli
+> errori), T427 (focus dopo attiva/disattiva push), T428 (test della traduzione errori di
 > `lib/affiliazione.ts`). Dal ciclo 15 (20261129): T444 (`messaggioErrore` ed `elencoErrori` duplicate in
 > `importa.ts` e `importa-controlli.ts`: un modulo comune), T445 (un errore con `code: ''` che non è di
 > rete trattato come «senza codice» in `messaggioErrore`). Dal ciclo 18 (20261129): T446 (e2e: bozza tolta
