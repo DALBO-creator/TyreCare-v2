@@ -14,19 +14,20 @@
 > anche in *Preview* su Vercel e controllo della CSP sull'anteprima.
 > Poi: caricare la demo per LA SANTI GOMME (`DOCS/pilota/demo-la-santi.md`) e compilare i segnaposto di
 > `DATI_FORNITORE` (`packages/shared/src/fornitore.ts`) e di `DOCS/legale/README.md`.
-> Idee in coda dai test del ciclo 21: T416 (stato vuoto della ricerca officine in minuscolo), T417 (test del
-> titolare di un'altra officina in Proponi/Rifiuta), T418 (PROPOSTA/RICHIESTA passate assenti dall'elenco
-> dell'officina). Dal ciclo 09: T423 (unit test di «Elimina controllo» in Modifica controllo), T424 (rilettura
-> periodica di Richieste su strada che fallisce in silenzio). Dal ciclo 15: T425 (pulire le bozze del Nuovo
-> controllo anche quando la sessione scade da sola, senza `esci()`). Dal ciclo 18: T426 (titolo del report
-> pubblico negli errori), T427 (focus dopo attiva/disattiva push), T428 (test della traduzione errori di
-> `lib/affiliazione.ts`).
+> Idee in coda dai test del ciclo 21: T417 (test del titolare di un'altra officina in Proponi/Rifiuta).
+> Dal ciclo 09: T423 (unit test di «Elimina controllo» in Modifica controllo), T424 (rilettura periodica di
+> Richieste su strada che fallisce in silenzio). Dal ciclo 15: T425 (pulire le bozze del Nuovo controllo
+> anche quando la sessione scade da sola, senza `esci()`). Dal ciclo 18: T426 (titolo del report pubblico
+> negli errori), T427 (focus dopo attiva/disattiva push), T428 (test della traduzione errori di
+> `lib/affiliazione.ts`). Dal ciclo 15 (20261129): T444 (`messaggioErrore` ed `elencoErrori` duplicate in
+> `importa.ts` e `importa-controlli.ts`: un modulo comune), T445 (un errore con `code: ''` che non è di
+> rete trattato come «senza codice» in `messaggioErrore`).
 >
-> Ultima sessione: ciclo agenti 20261129-09 (T431 T432): «Scadute senza risposta» nell'elenco
-> dell'officina (richieste e proposte passate) e testo digitato nello stato vuoto della ricerca officine.
+> Ultima sessione: ciclo agenti 20261129-15 (T433 T434): messaggi d'errore dell'import senza «connessione»
+> per gli errori di programma, «E un altro errore.» al singolare, `?giorno=` non valido e capienza 1.
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 10 compiti `pronto` (primi: T433, T434, T435).
+> In coda (ai-org): 8 compiti `pronto` (primi: T435, T436, T437).
 
 **0 — Da chiedere al titolare**
 
