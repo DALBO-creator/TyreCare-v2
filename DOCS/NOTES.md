@@ -4883,3 +4883,22 @@ vero `inizializzaAuth` e `getSession` finto, così `sessioneCorrente()` è vera.
   `cambiaPassword`, `weak_password` da `messaggioErrore`, P0001 `TROPPI_COMMENTI` da `inviaCommento`.
 - `cambia-password.test.ts` finge anche `../lib/notifiche`: `paginaApp` a sessione attiva apre il canale
   Realtime.
+
+## Appuntamenti scaduti senza risposta (T431)
+
+**File coinvolti:** `apps/web/src/pagine/appuntamenti.ts`, `apps/web/src/pagine/appuntamenti.test.ts`,
+`DOCS/pilota/guida-officina.md`.
+**Come funziona:** `mostraAppuntamenti` (ramo officina) calcola `scadute` sul caricamento degli ultimi 30
+giorni (`aggiungiGiorni(oggi, -30)`, `oggi = oggiInItalia()`): la sezione «Scadute senza risposta» elenca le
+RICHIESTE con il giorno passato e le PROPOSTE con l'orario proposto passato, che prima sparivano mentre il
+cliente le vedeva ancora aperte. `tc-scadute` è l'ultima sezione; lo stato vuoto compare solo se tutte e
+quattro le liste sono vuote. Nella pagina del singolo (`azioniOfficina`) una RICHIESTA passata non mostra il
+modulo di conferma (CONFERMA darebbe `ORARIO_NON_VALIDO`) ma un avviso giallo con il link a proponi e
+rifiuta; per una PROPOSTA passata cambia solo il testo dell'avviso. Lato cliente nessun cambiamento. 8 unit
+test nuovi.
+
+### Codice complesso
+- Per la RICHIESTA conta `giorno`, per la PROPOSTA il giorno proposto (`giornoProposto`, da `appuntamento`):
+  PROPONI in `rispondi_prenotazione` non cambia `giorno`. Per questo anche `prossimi` usa `giornoProposto`
+  per la PROPOSTA: una proposta futura su una richiesta passata sta in «Prossimi appuntamenti» e non
+  sparisce (unica deroga a «le sezioni esistenti non cambiano»).

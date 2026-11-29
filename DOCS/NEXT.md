@@ -22,12 +22,11 @@
 > pubblico negli errori), T427 (focus dopo attiva/disattiva push), T428 (test della traduzione errori di
 > `lib/affiliazione.ts`).
 >
-> Ultima sessione: ciclo agenti 20261129-03 (T405 T407): unit test di Commento, Cambia password, Nuova
-> password e dei componenti `ui/storico` e `ui/cruscotto`.
+> Ultima sessione: ciclo agenti 20261129-09 (T431 T432): «Scadute senza risposta» nell'elenco
+> dell'officina (richieste e proposte passate) e testo digitato nello stato vuoto della ricerca officine.
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 0 compiti `pronto` (giro 5 della pianificazione del 22 novembre finito; nuova
-> pianificazione domenica 29 novembre).
+> In coda (ai-org): 10 compiti `pronto` (primi: T433, T434, T435).
 
 **0 — Da chiedere al titolare**
 

@@ -216,6 +216,8 @@ I clienti chiedono un giorno e una fascia. Le richieste sono in **Appuntamenti**
   confermato è "Annulla l'appuntamento".
 - **Dopo la data:** nella sezione "Passati: com'è andata?" premi "Completato" se il cliente è venuto,
   "Non presentato" se no.
+- **Richieste scadute:** se il giorno chiesto passa senza risposta, la richiesta resta in "Scadute senza
+  risposta" (per 30 giorni): proponi un altro orario o rifiutala, così il cliente sa come è andata.
 
 Il **Calendario** (in Appuntamenti, accanto a "Elenco") mostra la settimana: tocca un giorno per vedere
 mattina e pomeriggio. Con la capienza impostata ogni fascia riporta "n su c richieste" e "piena" quando
