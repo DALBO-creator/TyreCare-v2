@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { conRiprova, erroreDiRete } from './rete';
+import { conRiprova, erroreDiConnessione, erroreDiRete } from './rete';
 
 const errRete = { message: 'TypeError: Failed to fetch', details: '', hint: '', code: '' };
 const errDb = { message: 'duplicate key value', details: '', hint: '', code: '23505' };
@@ -16,6 +16,23 @@ describe('erroreDiRete', () => {
   it('non confonde gli errori del database', () => {
     expect(erroreDiRete(errDb)).toBe(false);
     expect(erroreDiRete(null)).toBe(false);
+  });
+});
+
+describe('erroreDiConnessione', () => {
+  it('riconosce gli errori di fetch dei vari browser', () => {
+    expect(erroreDiConnessione(new TypeError('Failed to fetch'))).toBe(true);
+    expect(
+      erroreDiConnessione(new TypeError('NetworkError when attempting to fetch resource.')),
+    ).toBe(true);
+    expect(erroreDiConnessione(new TypeError('Load failed'))).toBe(true);
+    expect(erroreDiConnessione(errRete)).toBe(true);
+  });
+
+  it('non scambia per rete un errore di programma o del database', () => {
+    expect(erroreDiConnessione(new TypeError('Cannot read properties of undefined'))).toBe(false);
+    expect(erroreDiConnessione({ message: 'x', code: '23505' })).toBe(false);
+    expect(erroreDiConnessione(null)).toBe(false);
   });
 });
 

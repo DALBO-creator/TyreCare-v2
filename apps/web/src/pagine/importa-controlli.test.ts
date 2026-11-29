@@ -200,6 +200,19 @@ describe('Importa i controlli: anteprima', () => {
     expect(testo(anteprima())).toContain('106 righe lette: 1 pronta da importare, 105 con errori.');
   });
 
+  it('con 101 errori: «E un altro errore.» al singolare', async () => {
+    const righe = [buona(2)];
+    for (let n = 3; n < 3 + 101; n++) righe.push(cattiva(n));
+    leggiTabella.mockResolvedValue(tabella(righe));
+    importaControlli.mockResolvedValue(conteggi({ controlli_nuovi: 1 }));
+    await apriEScegliFile(app);
+    await vi.waitFor(() => expect(app.querySelector('[data-conteggi]')).not.toBeNull());
+
+    expect(app.querySelectorAll('[aria-label="Righe con errori"] li')).toHaveLength(100);
+    expect(testo(anteprima())).toContain('E un altro errore.');
+    expect(testo(anteprima())).not.toContain('E altri');
+  });
+
   it('con 100 errori esatti non compare «E altri»', async () => {
     const righe = [buona(2)];
     for (let n = 3; n < 103; n++) righe.push(cattiva(n));
@@ -233,6 +246,33 @@ describe('Importa i controlli: anteprima', () => {
       ),
     );
     expect(app.querySelector('[data-importa]')).toBeNull();
+  });
+});
+
+describe('Importa i controlli: errori di programma', () => {
+  const generico =
+    "Qualcosa è andato storto durante l'import. Riprova tra poco; se succede ancora, scrivici dal Profilo con «Invia un commento su TyreCare».";
+
+  it("errore di programma nell'anteprima: messaggio generico, non di connessione", async () => {
+    leggiTabella.mockResolvedValue(tabella([buona(2)]));
+    importaControlli.mockRejectedValue(new TypeError('Cannot read properties of undefined'));
+    await apriEScegliFile(app);
+    await vi.waitFor(() =>
+      expect(anteprima().querySelector('[role="alert"]')!.textContent).toContain(generico),
+    );
+    expect(anteprima().textContent).not.toContain('Controlla la connessione');
+  });
+
+  it("errore di programma nell'import: messaggio generico", async () => {
+    leggiTabella.mockResolvedValue(tabella([buona(2)]));
+    importaControlli.mockResolvedValueOnce(conteggi());
+    await apriEScegliFile(app);
+    await vi.waitFor(() => expect(app.querySelector('[data-importa]')).not.toBeNull());
+    importaControlli.mockRejectedValueOnce(new TypeError('Cannot read properties of undefined'));
+    app.querySelector<HTMLButtonElement>('[data-importa]')!.click();
+    await vi.waitFor(() =>
+      expect(app.querySelector('[data-errore-import]')!.textContent).toContain(generico),
+    );
   });
 });
 

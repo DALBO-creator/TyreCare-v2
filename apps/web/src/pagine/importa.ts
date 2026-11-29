@@ -29,6 +29,7 @@ import {
   type MappaturaSalvata,
 } from '../lib/importa';
 import { caricaContestoOfficina, eTitolare } from '../lib/officina';
+import { erroreDiConnessione } from '../lib/rete';
 import { scaricaCsv } from '../lib/scarica';
 import { ancoraAttuale, visualizzazioneCorrente } from '../lib/router';
 import { icona } from '../ui/icone';
@@ -191,12 +192,15 @@ const avvisoErrore = (messaggio: string) => `
   <div class="tc-avviso tc-avviso--rosso" role="alert"><p class="mb-0">${esc(messaggio)}</p></div>`;
 
 /** Messaggio leggibile per un errore della funzione d'import. */
-function messaggioErrore(errore: unknown): string {
+export function messaggioErrore(errore: unknown): string {
   if (codiceErrore(errore) === '42501') {
     return "Solo il titolare dell'officina può importare i dati dal gestionale.";
   }
-  if (errore instanceof TypeError || codiceErrore(errore) === undefined) {
+  if (erroreDiConnessione(errore)) {
     return 'Non riusciamo a contattare il server. Controlla la connessione e riprova.';
+  }
+  if (codiceErrore(errore) === undefined) {
+    return "Qualcosa è andato storto durante l'import. Riprova tra poco; se succede ancora, scrivici dal Profilo con «Invia un commento su TyreCare».";
   }
   return `Il database ha rifiutato i dati (${String((errore as Error).message)}). Controlla il file e riprova.`;
 }
@@ -507,7 +511,7 @@ function elencoErrori(errori: { numero: number; messaggio: string }[], scartate:
     ${
       errori.length > mostrati.length
         ? `<p class="text-body-secondary small mb-0">
-            E altri ${errori.length - mostrati.length} errori.
+            ${errori.length - mostrati.length === 1 ? 'E un altro errore.' : `E altri ${errori.length - mostrati.length} errori.`}
           </p>`
         : ''
     }
