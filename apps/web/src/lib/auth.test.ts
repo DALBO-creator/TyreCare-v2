@@ -156,4 +156,88 @@ describe('esci', () => {
       expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
     });
   });
+
+  describe('bozze tolte alla fine della sessione', () => {
+    type Callback = (evento: string, nuova: unknown) => void;
+    let dati: Map<string, string>;
+    let callback: Callback;
+    const sessioneDi = (id: string) => ({ access_token: 't', user: { id } });
+
+    beforeEach(() => {
+      dati = new Map([
+        ['tc-bozza-controllo:u1:v1', '{}'],
+        ['tc-bozza-controllo:u1:v2', '{}'],
+        ['tc-bozza-controllo:u10:v1', '{}'],
+        ['tc-altro', 'x'],
+      ]);
+      vi.stubGlobal('localStorage', {
+        getItem: (k: string) => dati.get(k) ?? null,
+        removeItem: (k: string) => void dati.delete(k),
+        key: (i: number) => [...dati.keys()][i] ?? null,
+        get length() {
+          return dati.size;
+        },
+      });
+      vi.doMock('./supabase', async (originale) => ({
+        ...(await originale<typeof Supabase>()),
+        getSupabase: () => ({
+          auth: {
+            signOut,
+            getSession,
+            onAuthStateChange: vi.fn((cb: Callback) => {
+              callback = cb;
+            }),
+          },
+        }),
+      }));
+      vi.resetModules();
+    });
+
+    afterEach(() => vi.useRealTimers());
+
+    it("SIGNED_OUT toglie le bozze dell'utente che c'era, non quelle di u10 né le altre chiavi", async () => {
+      getSession.mockResolvedValue({ data: { session: sessioneDi('u1') } });
+      const { inizializzaAuth } = await import('./auth');
+      await inizializzaAuth(() => {});
+      callback('SIGNED_OUT', null);
+      expect([...dati.keys()].sort()).toEqual(['tc-altro', 'tc-bozza-controllo:u10:v1']);
+    });
+
+    it('TOKEN_REFRESHED non toglie nulla', async () => {
+      getSession.mockResolvedValue({ data: { session: sessioneDi('u1') } });
+      const { inizializzaAuth } = await import('./auth');
+      await inizializzaAuth(() => {});
+      callback('TOKEN_REFRESHED', sessioneDi('u1'));
+      expect(dati.size).toBe(4);
+    });
+
+    it('SIGNED_OUT senza sessione precedente non toglie nulla e non lancia', async () => {
+      getSession.mockResolvedValue({ data: { session: null } });
+      const { inizializzaAuth } = await import('./auth');
+      await inizializzaAuth(() => {});
+      expect(() => callback('SIGNED_OUT', null)).not.toThrow();
+      expect(dati.size).toBe(4);
+    });
+
+    it('con localStorage che lancia il callback non lancia e avvisa lo stesso', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout'] });
+      getSession.mockResolvedValue({ data: { session: sessioneDi('u1') } });
+      vi.stubGlobal('localStorage', {
+        get length(): number {
+          throw new Error('negato');
+        },
+        removeItem: () => {
+          throw new Error('negato');
+        },
+      });
+      const suCambio = vi.fn();
+      const { inizializzaAuth, sessioneCorrente } = await import('./auth');
+      await inizializzaAuth(suCambio);
+      expect(() => callback('SIGNED_OUT', null)).not.toThrow();
+      vi.runAllTimers();
+      expect(suCambio).toHaveBeenCalledTimes(1);
+      expect(suCambio).toHaveBeenCalledWith('SIGNED_OUT');
+      expect(sessioneCorrente()).toBeNull();
+    });
+  });
 });
