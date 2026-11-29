@@ -21,8 +21,8 @@ Il piano generale è in [`piano-pilota.md`](piano-pilota.md).
   `progetti/tyrecare/decisioni-rimandate.md` nel repository ai-org (le voci R, dalla più recente in
   cima): leggile e conferma o cambia. Una volta sola.
 - [ ] **DPA firmato.** Fai firmare all'officina l'accordo sul trattamento dei dati, nella versione rivista.
-  Documento: [`../legale/dpa-officine.md`](../legale/dpa-officine.md). Una volta per officina. Senza, niente dati
-  veri dei clienti.
+  Documento: [`../legale/dpa-officine.md`](../legale/dpa-officine.md). Una volta per officina.
+  Senza, niente dati veri dei clienti.
 - [ ] **Account ADMIN in produzione (D9).** Rendi amministratore il tuo account nel progetto Supabase di
   produzione, così usi la pagina "Officine da attivare" senza scrivere SQL ogni volta:
   1. registrati nell'app pubblicata con la tua email;
