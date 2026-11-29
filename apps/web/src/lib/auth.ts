@@ -22,6 +22,8 @@ export function sessioneCorrente(): Session | null {
 /**
  * Legge la sessione salvata (o quella arrivata nell'URL da un link email) e resta in ascolto dei
  * cambiamenti: accesso, uscita, rinnovo del token, recupero password.
+ * Anche l'uscita senza «Esci» (sessione scaduta o chiusa dall'amministratore, `SIGNED_OUT`) toglie
+ * le bozze dei controlli dell'utente che c'era.
  */
 export async function inizializzaAuth(suCambio: (evento: AuthChangeEvent) => void): Promise<void> {
   const supabase = getSupabase();
@@ -29,6 +31,9 @@ export async function inizializzaAuth(suCambio: (evento: AuthChangeEvent) => voi
   sessione = data.session;
 
   supabase.auth.onAuthStateChange((evento, nuova) => {
+    // Dopo `esci()` riuscito è una seconda pulizia, innocua; `pulisciBozzeUtente` non lancia mai
+    const precedente = sessione?.user.id;
+    if (evento === 'SIGNED_OUT' && precedente) pulisciBozzeUtente(precedente);
     sessione = nuova;
     // Mai chiamare Supabase dentro questo callback (si bloccherebbe): si rimanda al giro successivo
     setTimeout(() => suCambio(evento), 0);

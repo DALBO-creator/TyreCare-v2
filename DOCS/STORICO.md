@@ -4,6 +4,27 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-11-29 — ciclo 20261129-18 — T436 T435
+
+**Fatto**
+
+- T436: le bozze del «Nuovo controllo» si tolgono anche quando la sessione finisce senza «Esci» (scaduta o
+  chiusa dall'amministratore): `inizializzaAuth` le pulisce nel callback di `onAuthStateChange` con l'evento
+  `SIGNED_OUT`, se la sessione precedente aveva un utente. 4 unit test in `auth.test.ts`, con prova di
+  mutazione; JS iniziale +48 byte.
+- T435: lista di controllo del lancio (`DOCS/pilota/lista-lancio.md`) allineata: tolta D8 (Stripe), D11
+  (impostazioni di sicurezza sul cloud) in una voce sola dopo D10, voci nuove «Dati del fornitore nell'app»
+  e «Demo per LA SANTI GOMME»; ogni voce dice se è «una volta sola».
+
+**Verifica**
+
+- Corsia C1 coordinata dal direttore (create_session non disponibile); revisione a coppia: 1 giro per
+  compito; gate del supervisore: approvati entrambi al primo giro (rilievo `nota` su T435: la voce del
+  fornitore dice «email» ma `DATI_FORNITORE` ne ha due, `emailContatti` ed `emailPrivacy`). Prova d'insieme
+  verde (1369 test, JS iniziale 69,1 kB).
+- Idee accodate: T446 (e2e: bozza tolta quando la sessione scade sul tablet), T447 (lista-lancio: voce
+  fornitore con le due email; togliere da NEXT la voce «Fase 7: Stripe» con D8, superata da PLAN P25).
+
 ### Sessione agenti — 2026-11-29 — ciclo 20261129-15 — T433 T434
 
 **Fatto**
