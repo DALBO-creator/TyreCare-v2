@@ -4,6 +4,26 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-11-30 — ciclo 20261130-00 — T449 T448
+
+**Fatto**
+
+- T449: `rispondi_proposta` rifiuta con `PROPOSTA_SCADUTA` l'accettazione di una PROPOSTA con l'orario già
+  passato (R52); rifiutarla resta possibile. Migrazione `20261130000100_proposta_scaduta.sql`, pgTAP
+  `proposta-scaduta.test.sql` (10 asserzioni).
+- T448: la proposta spostata a più di 30 giorni dal giorno chiesto non sparisce più dagli «Appuntamenti»
+  dell'officina (`caricaPrenotazioniOfficina` filtra con `giorno` oppure `appuntamento`); `PROPOSTA_SCADUTA`
+  tradotta in app; il Supabase finto dei test ha più metodi di catena.
+
+**Verifica**
+
+- Corsia C1 coordinata dal direttore (create_session non disponibile); revisione a coppia: 1 giro per
+  compito; gate del supervisore: approvati entrambi al primo giro (2/2). Prova d'insieme verde (124 file,
+  1370 test; JS iniziale 69,2 kB). pgTAP di T449 non eseguito in sandbox (niente Docker): lo verifica la CI
+  del treno. Nessuna decisione presa al posto di Davide.
+- Idee emerse (accodate come T482 e T483): nascondere «Accetta» quando l'orario della PROPOSTA è
+  già passato; e2e della proposta spostata a più di 30 giorni.
+
 ### Sessione agenti — 2026-11-29 — ciclo 20261129-18 — T436 T435
 
 **Fatto**

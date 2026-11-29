@@ -4939,3 +4939,33 @@ solo con capienza 1 («1 su 1 richiesta»), con capienza maggiore resta «richie
 - `dataEsistente`: `new Date('<s>T12:00:00Z')` non `NaN` e `toISOString().slice(0, 10)` uguale alla
   stringa. Così 2026-02-30 non rotola a marzo e 2026-13-45 non lancia `RangeError`; il 29 febbraio di un
   anno bisestile resta valido.
+
+## Proposta scaduta (T449, R52)
+
+**File coinvolti:** `supabase/migrations/20261130000100_proposta_scaduta.sql`,
+`supabase/tests/database/proposta-scaduta.test.sql`.
+**Come funziona:** `rispondi_proposta` controlla nell'ordine: proprietario della prenotazione (`42501`),
+ritorno anticipato se lo stato è già quello chiesto, `STATO_NON_VALIDO` se non è PROPOSTA,
+`PROPOSTA_SCADUTA` (P0001) se si accetta con `appuntamento <= now()`. La riprova dopo un'accettazione
+riuscita non dà errore; rifiutare è sempre ammesso. La firma non cambia: `database.types.ts` resta com'è.
+pgTAP: 10 asserzioni (non eseguite in sandbox, le prova la CI).
+
+### Codice complesso
+- Il ritorno anticipato sta **prima** del controllo dell'orario: chi accetta due volte (doppio tocco, riprova
+  di rete) dopo che l'orario è passato trova la prenotazione già accettata e non un errore.
+
+## Elenco appuntamenti dell'officina: proposta spostata in avanti (T448)
+
+**File coinvolti:** `apps/web/src/lib/prenotazioni.ts`, `apps/web/src/lib/prenotazioni.test.ts`,
+`apps/web/src/test/supabase-finto.ts`.
+**Come funziona:** `caricaPrenotazioniOfficina(officinaId, dal)` prende le righe con `giorno >= dal` oppure
+`appuntamento >= dal`, come `caricaSettimana` di `lib/calendario.ts` (dritta T431): una PROPOSTA con
+l'orario spostato a più di 30 giorni dal giorno chiesto non sparisce più. `ERRORI` traduce `PROPOSTA_SCADUTA`
+in un `ErroreModulo` con `codice`. 1 unit test nuovo e 1 aggiornato (dritta T094: l'attesa su `gte` diventa
+quella su `or`, con `gte` assente).
+
+### Codice complesso
+- Il filtro su `appuntamento` è un `timestamptz`: il confronto con `dal` (data) parte da mezzanotte UTC,
+  scarto irrilevante su 30 giorni.
+- `test/supabase-finto.ts` registra anche `or`, `lt`, `gt`, `is`, `neq`, `range`, `single`, `update`,
+  `insert`, `upsert`, `delete`: i compiti dopo T448 non lo estendono.
