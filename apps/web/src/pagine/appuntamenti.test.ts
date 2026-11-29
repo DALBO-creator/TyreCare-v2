@@ -287,6 +287,13 @@ describe('appuntamento: pulsanti dell’officina', () => {
     expect(pulsanti()).toEqual(['Proponi un altro orario', 'Rifiuta la richiesta']);
   });
 
+  it('PROPOSTA con orario futuro su una richiesta di ieri: il cliente deve ancora accettare', async () => {
+    await apri({ stato: 'PROPOSTA', giorno: IERI, appuntamento: `${DOMANI}T14:00:00Z` }, true);
+    expect(norm(azioni().querySelector('.tc-avviso')?.textContent)).toBe(
+      "Il cliente deve ancora accettare l'orario proposto.",
+    );
+  });
+
   it('PROPOSTA futura: «Il cliente deve ancora accettare l’orario proposto.»', async () => {
     await apri({ stato: 'PROPOSTA', appuntamento: `${DOMANI}T14:00:00Z` }, true);
     expect(norm(azioni().querySelector('.tc-avviso')?.textContent)).toBe(
@@ -499,6 +506,23 @@ describe('elenco appuntamenti', () => {
     );
     expect(titoliH2()).toEqual(['Scadute senza risposta']);
     expect(linkDi('tc-scadute')).toEqual([href(1)]);
+  });
+
+  it('officina: PROPOSTA su una richiesta di ieri ma con orario futuro va in «Prossimi»', async () => {
+    await apriElenco(
+      [
+        prenotazione({
+          id: idRiga(1),
+          stato: 'PROPOSTA',
+          giorno: IERI,
+          appuntamento: `${DOMANI}T14:00:00Z`,
+        }),
+      ],
+      true,
+    );
+    expect(titoliH2()).toEqual(['Prossimi appuntamenti']);
+    expect(linkDi('tc-prossimi')).toEqual([href(1)]);
+    expect(app().querySelector('#tc-scadute')).toBeNull();
   });
 
   it('officina con sole prenotazioni scadute: niente stato vuoto', async () => {
