@@ -4,6 +4,29 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-11-29 — ciclo 20261129-03 — T405 T407
+
+**Fatto**
+
+- T407: unit test di `ui/storico` (8) e `ui/cruscotto` (10), 18 test: storico vuoto, ordine dei controlli
+  conservato (l'ordinamento lo fa chi chiama), misure ordinate per posizione, «Km non indicati», link
+  «Apri il report» e «Correggi o elimina», note con escape; cruscotto con stati verde/giallo/rosso dalle
+  soglie vere di `statoBattistrada` (ESTIVO 7/2,5/1,2/3,0 mm, INVERNALE 3,5 mm), `''` con una ruota
+  mancante, `ultimo: false` e `collegamenti: false`. Una prova di mutazione per file; componenti invariati.
+- T405: unit test DOM di Commento (6), Cambia password (5) e Nuova password (4), 15 test, con `lib/auth.ts`,
+  `messaggioErrore` e `inviaCommento` veri e Supabase finto: `password_attuale_errata` da
+  `invalid_credentials`, `weak_password` con il testo dei requisiti (T362), 9 caratteri rifiutati senza
+  chiamate, `TROPPI_COMMENTI`, conferma di Nuova password con focus sull'h1, «Link non valido» senza
+  sessione. Una prova di mutazione per file.
+
+**Verifica**
+
+- Corsia C5 coordinata dal direttore (create_session non disponibile); revisione a coppia: 1 giro T407, 2
+  giri T405 (ordine degli import); gate del supervisore: approvati entrambi al primo giro (rilievi `nota`:
+  finto di `../lib/notifiche` senza `importOriginal` in `cambia-password.test.ts`; selettori
+  `a.btn-primary` e `.tc-auth__conferma p` in `nuova-password.test.ts` invece di ruolo e testo). Prova
+  d'insieme verde (124 file, 1343 test, build verde, JS iniziale 69,0 kB).
+
 ### Sessione agenti — 2026-11-29 — ciclo 20261129-00 — T403 T404
 
 **Fatto**
