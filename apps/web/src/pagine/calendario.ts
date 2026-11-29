@@ -38,6 +38,11 @@ import { gestisciErroreCaricamento, parametro } from './comune';
 // giorno scelto sotto, divisa in mattina e pomeriggio. `?giorno=AAAA-MM-GG` apre un giorno preciso.
 
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
+/** Vero solo per una data che esiste davvero (scarta 2026-02-30, 2026-13-45, 2026-00-10). */
+function dataEsistente(s: string): boolean {
+  const d = new Date(`${s}T12:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+}
 const SIGLE = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'];
 
 const FORMATO_MESE = new Intl.DateTimeFormat('it-IT', {
@@ -61,7 +66,7 @@ export async function mostraCalendario(app: HTMLElement): Promise<void> {
   app.innerHTML = paginaApp(caricamento());
   const oggi = oggiInItalia();
   const richiesto = parametro('giorno');
-  let giorno = richiesto && DATA.test(richiesto) ? richiesto : oggi;
+  let giorno = richiesto && DATA.test(richiesto) && dataEsistente(richiesto) ? richiesto : oggi;
 
   let officinaId: string;
   let officina: string;
@@ -156,7 +161,7 @@ export async function mostraCalendario(app: HTMLElement): Promise<void> {
       const conteggio =
         capienza === null
           ? ''
-          : ` · ${occupate} su ${capienza} richieste${occupate >= capienza ? ' · piena' : ''}`;
+          : ` · ${occupate} su ${capienza} ${capienza === 1 ? 'richiesta' : 'richieste'}${occupate >= capienza ? ' · piena' : ''}`;
       return `
         <section aria-labelledby="tc-fascia-${f}">
           <h3 id="tc-fascia-${f}" class="tc-etichetta">${ETICHETTE_FASCIA[f]}${conteggio}</h3>
