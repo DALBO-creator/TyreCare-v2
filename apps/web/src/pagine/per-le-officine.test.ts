@@ -14,7 +14,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../lib/supabase', () => ({ getSupabase: () => ({}), chiaveSessione: () => 'chiave' }));
 
-import { mostraPerLeOfficine } from './per-le-officine';
+import { PASSI, VANTAGGI, mostraPerLeOfficine } from './per-le-officine';
 
 const app = () => document.getElementById('app')!;
 const testo = (el: Element) => el.textContent!.replace(/\s+/g, ' ').trim();
@@ -42,6 +42,23 @@ describe('Per le officine: prezzi', () => {
   it('installazione e giorni di prova vengono dalle costanti', () => {
     expect(testo(app())).toContain(`Installazione e avvio: ${formattaEuro(PREZZO_INSTALLAZIONE)}`);
     expect(testo(app())).toContain(`${GIORNI_PROVA} giorni di prova gratuita`);
+  });
+});
+
+describe('Per le officine: vantaggi e passi', () => {
+  it('titoli e testi dei vantaggi sono quelli delle costanti, in ordine', () => {
+    const titoli = [...app().querySelectorAll('.tc-officine__vantaggio-titolo')];
+    const testi = [...app().querySelectorAll('.tc-officine__vantaggio-testo')];
+    expect(titoli.map((el) => el.textContent)).toEqual(VANTAGGI.map((v) => v.titolo));
+    expect(testi.map((el) => el.textContent)).toEqual(VANTAGGI.map((v) => v.testo));
+  });
+
+  it('i passi sono quelli della costante, con l’apostrofo tipografico intatto', () => {
+    const passi = [...app().querySelectorAll('ol.tc-officine__passi > li')].map(
+      (li) => li.textContent,
+    );
+    expect(passi).toEqual(PASSI);
+    expect(passi).toContain('Firmiamo il DPA e attiviamo l\u2019officina.');
   });
 });
 
