@@ -108,10 +108,18 @@ describe('pagina admin: Registro delle azioni', () => {
     expect(voci).toEqual(['stato: ATTESA → ATTIVA', 'note: x']);
   });
 
+  it('l’elenco dei dettagli ha un’etichetta per il lettore di schermo', async () => {
+    caricaRegistro.mockResolvedValue([voce({ dettagli: { note: 'x' } })]);
+    await mostraAdminRegistro(app);
+    const elenco = app.querySelector('ul');
+    expect(elenco?.getAttribute('aria-label')).toBe("Dettagli dell'azione");
+  });
+
   it('senza dettagli non disegna l’elenco', async () => {
     caricaRegistro.mockResolvedValue([voce({ dettagli: null })]);
     await mostraAdminRegistro(app);
     expect(app.querySelector('ul')).toBeNull();
+    expect(app.querySelector('[aria-label="Dettagli dell\'azione"]')).toBeNull();
   });
 
   it('accesso negato: il registro non viene caricato', async () => {
