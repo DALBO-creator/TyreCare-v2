@@ -29,7 +29,7 @@ function riga(v: VoceRegistro): string {
       </small>
       ${
         dettagli.length
-          ? `<ul class="tc-registro__dettagli">${dettagli.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>`
+          ? `<ul class="tc-registro__dettagli" aria-label="Dettagli dell'azione">${dettagli.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>`
           : ''
       }
     </div>`;
