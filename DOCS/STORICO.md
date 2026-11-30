@@ -4,6 +4,17 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-11-30 — ciclo 20261130-21 — T437 T439
+
+**Fatto**
+
+- T437: nella pagina «Account» un errore imprevisto di una riga mostra il testo chiaro di
+  `messaggioErrore` (solo un `ErroreModulo` mostra il suo messaggio), come il dialogo di conferma; il
+  «Registro delle azioni» ha l'etichetta «Dettagli dell'azione» sull'elenco dei dettagli; 3 test nuovi.
+- T439: 17 voci di `NOTES.md` sul pagamento con Stripe (T180–T272) segnate «Superata (PLAN P25)» con una
+  riga sotto il titolo; testo storico invariato; verifica con `git ls-files`/`git grep` (le migrazioni
+  Stripe le elimina `20261114100000_abbonamento_manuale.sql`).
+
 ### Sessione agenti — 2026-11-30 — ciclo 20261130-18 — T457 T460
 
 **Fatto**

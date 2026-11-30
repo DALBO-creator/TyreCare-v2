@@ -5064,3 +5064,17 @@ pgTAP: 14 asserzioni (non eseguite in sandbox, le prova la CI).
 - La sessione di `cambiaPassword` arriva da `inizializzaAuth` con `getSession` finto; l'ordine signIn →
   update si controlla con `mock.invocationCallOrder`.
 - `invalid_credentials` è riscritto con `code` `password_attuale_errata`.
+
+## Pannello admin: errori della riga e registro accessibile (T437)
+
+**File coinvolti:** `apps/web/src/pagine/admin-utenti.ts`, `admin-utenti.test.ts`, `admin-registro.ts`,
+`admin-registro.test.ts`.
+**Come funziona:** nella pagina «Account» l'esito di un'azione su una riga sceglie il testo come
+`ui/conferma.ts`: un `ErroreModulo` mostra il suo messaggio, ogni altro errore passa da `messaggioErrore`,
+che non mostra mai testi tecnici. L'`ul.tc-registro__dettagli` del «Registro delle azioni» ha
+`aria-label="Dettagli dell'azione"`. 3 test nuovi.
+
+### Codice complesso
+- `esito()` di `admin-utenti.ts`: `ErroreModulo` (da `traduciErrorePannello`: `42501`, `23514`, chiavi di
+  `ERRORI_PANNELLO`) mostra il suo messaggio; per il resto `messaggioErrore` controlla prima
+  `navigator.onLine`.
