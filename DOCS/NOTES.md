@@ -2694,6 +2694,8 @@ così fallisce senza la migrazione a qualsiasi ora.
 
 ## Pagamento dell'abbonamento (pagina Abbonamento, T192)
 
+> **Superata (PLAN P25, 2026-11-16):** Stripe è stato tolto; il codice descritto qui non esiste più. Oggi: «Abbonamento gestito a mano, senza Stripe».
+
 **File coinvolti:** `apps/web/src/lib/abbonamento.ts`, `apps/web/src/pagine/abbonamento.ts`,
 `e2e/tests/abbonamento.spec.ts`.
 **Come funziona:** radio del piano (Starter/Pro) e pulsante "Attiva l'abbonamento" compaiono solo dove
@@ -2711,6 +2713,8 @@ GIA_ATTIVO, ABBONAMENTO_DA_SISTEMARE); ogni altro codice dà "Non riusciamo ad a
 tra poco." I testi stanno in `MESSAGGI_PAGAMENTO` (apostrofi dritti, come il resto dell'app).
 
 ## Abbonamento: Gestisci il pagamento (portale Stripe) (T200)
+
+> **Superata (PLAN P25, 2026-11-16):** Stripe è stato tolto; il codice descritto qui non esiste più. Oggi: «Abbonamento gestito a mano, senza Stripe».
 
 **File coinvolti:** `apps/web/src/lib/abbonamento.ts`, `apps/web/src/pagine/abbonamento.ts`.
 **Come funziona:** `AbbonamentoOfficina` legge anche `stripe_customer_id`; `mostraPortale` è vero se il piano
@@ -3022,6 +3026,8 @@ cambia la forma del file, il test fallisce in modo chiaro. `Disallow: /` da solo
 
 ## Abbonamenti: il database per Stripe (T180, R22)
 
+> **Superata (PLAN P25, 2026-11-16):** Stripe è stato tolto; il codice descritto qui non esiste più. Oggi: «Abbonamento gestito a mano, senza Stripe».
+
 **File coinvolti:** `supabase/migrations/20261102000100_abbonamenti_stripe.sql`,
 `supabase/tests/database/abbonamenti-stripe.test.sql`, `packages/shared/src/database.types.ts`.
 **Come funziona:** le Edge Functions di Stripe (T185, T189) girano con il service role e sono le sole a poter
@@ -3037,6 +3043,8 @@ dal job `pulizia-eventi-stripe` (0:35 UTC, eventi oltre 30 giorni); si toglie co
 `cron.unschedule('pulizia-eventi-stripe')`.
 
 ## Webhook di Stripe (`supabase/functions/stripe-webhook`, T185)
+
+> **Superata (PLAN P25, 2026-11-16):** Stripe è stato tolto; il codice descritto qui non esiste più. Oggi: «Abbonamento gestito a mano, senza Stripe».
 
 **File coinvolti:** `supabase/functions/stripe-webhook/index.ts`, `firma.ts`, `eventi.ts` e i test
 `firma.test.ts`, `eventi.test.ts`.
@@ -3054,6 +3062,8 @@ officina non uuid → null; status da ignorare (`incomplete`) → nessun aggiorn
 
 ## Webhook di Stripe: errori permanenti ed eventi ignorati (T212)
 
+> **Superata (PLAN P25, 2026-11-16):** Stripe è stato tolto; il codice descritto qui non esiste più. Oggi: «Abbonamento gestito a mano, senza Stripe».
+
 **File coinvolti:** `supabase/functions/stripe-webhook/eventi.ts`, `index.ts` e i loro test.
 **Come funziona:** se il database rifiuta un evento con un errore che non cambierà mai, il webhook
 lo scarta: scrive nel log, registra l'evento in `stripe_eventi` e risponde 200
@@ -3068,6 +3078,8 @@ dell'evento (evento ignorato da T224), `console.warn` con le due subscription. �
 questi errori non serve. `subscriptionIgnorata` decide se loggare l'evento ignorato.
 
 ## Stripe: motivo degli eventi scartati (T231)
+
+> **Superata (PLAN P25, 2026-11-16):** Stripe è stato tolto; il codice descritto qui non esiste più. Oggi: «Abbonamento gestito a mano, senza Stripe».
 
 **File coinvolti:** `supabase/migrations/20261108000700_stripe_eventi_motivo.sql`,
 `supabase/functions/stripe-webhook/index.ts`.
@@ -3141,6 +3153,8 @@ lanciano). `OfficinaUtente` arriva dall'helper `officina(id, ruolo)`. Gli errori
 
 ## Checkout di Stripe (T189, R22)
 
+> **Superata (PLAN P25, 2026-11-16):** Stripe è stato tolto; il codice descritto qui non esiste più. Oggi: «Abbonamento gestito a mano, senza Stripe».
+
 **File coinvolti:** `supabase/functions/stripe-checkout/index.ts`, `checkout.ts` (stessa cartella),
 `supabase/functions/_shared/stripe.ts`.
 **Come funziona:** il titolare sceglie STARTER o PRO e l'Edge Function risponde con l'URL del pagamento
@@ -3159,6 +3173,8 @@ subscription per officina: vedi la voce seguente (T189b).
 
 ## Checkout di Stripe: una sola subscription per officina (T189b)
 
+> **Superata (PLAN P25, 2026-11-16):** Stripe è stato tolto; il codice descritto qui non esiste più. Oggi: «Abbonamento gestito a mano, senza Stripe».
+
 **File coinvolti:** `supabase/functions/stripe-checkout/checkout.ts`, `supabase/functions/_shared/stripe.ts`
 e i loro test.
 **Come funziona:** dopo SOLO_TITOLARE, `gestisciCheckout` legge l'officina con `db.officina()`: assente o non
@@ -3174,6 +3190,8 @@ restituisce lo stesso cliente, così due richieste insieme non lasciano clienti 
 diversi, o con la prima richiesta ancora in corso, Stripe dà errore → 502 STRIPE (limite accettato).
 
 ## Stripe: una sola subscription per officina (T224, R30)
+
+> **Superata (PLAN P25, 2026-11-16):** Stripe è stato tolto; il codice descritto qui non esiste più. Oggi: «Abbonamento gestito a mano, senza Stripe».
 
 **File coinvolti:** migrazione `20261106000100`, pgTAP
 `supabase/tests/database/stripe-una-subscription.test.sql` (31 asserzioni, verificate dalla CI).
@@ -3247,6 +3265,8 @@ Ogni voce di `DOMANDE` è una funzione che restituisce HTML con i valori presi d
 in `_pagine.scss` (`.tc-officine__domanda`).
 
 ## Bozze legali: abbonamento e pagamenti con Stripe (T190)
+
+> **Superata (PLAN P25, 2026-11-16):** Stripe è stato tolto; il codice descritto qui non esiste più. Oggi: «Abbonamento gestito a mano, senza Stripe».
 
 **File coinvolti:** `DOCS/legale/` (termini §10, informativa, registro dei trattamenti scheda A7, README
 domanda 16).
@@ -3339,6 +3359,8 @@ chiamato prima di una nuova azione.
 (idea T214).
 
 ## Portale clienti di Stripe (`supabase/functions/stripe-portale/`, T195)
+
+> **Superata (PLAN P25, 2026-11-16):** Stripe è stato tolto; il codice descritto qui non esiste più. Oggi: «Abbonamento gestito a mano, senza Stripe».
 
 **File coinvolti:** `supabase/functions/stripe-portale/index.ts`,
 `supabase/functions/stripe-portale/portale.ts`, `supabase/functions/stripe-portale/portale.test.ts`.
@@ -3468,6 +3490,8 @@ salvataggio l'input è disabilitato; se fallisce torna al valore di prima e comp
 
 ## Guida Stripe in prova (T204)
 
+> **Superata (PLAN P25, 2026-11-16):** Stripe è stato tolto; il codice descritto qui non esiste più. Oggi: «Abbonamento gestito a mano, senza Stripe».
+
 **File coinvolti:** `DOCS/pilota/stripe-prova.md`, `DOCS/pilota/lista-lancio.md` (D8).
 **Come funziona:** la guida porta Davide, passo per passo, a provare l'abbonamento in modalità di prova di
 Stripe: prodotti, segreti, deploy delle funzioni, webhook, portale clienti e pagamento con la carta 4242.
@@ -3508,6 +3532,8 @@ test lo usano per pulire. I test DOM usano `// @vitest-environment happy-dom` pe
 ambiente node.
 
 ## Guida officine: sezione Abbonamento (T205)
+
+> **Superata (PLAN P25, 2026-11-16):** Stripe è stato tolto; il codice descritto qui non esiste più. Oggi: «Abbonamento gestito a mano, senza Stripe».
 
 **File coinvolti:** `DOCS/pilota/guida-officina.md` (sezione 14), `apps/web/src/pagine/abbonamento.ts`.
 **Come funziona:** la sezione 14 «Abbonamento» descrive la pagina: prova di 30 giorni, piani, «Attiva
@@ -3739,6 +3765,8 @@ usa il seed) e verifica i pulsanti «Attiva» e «Rifiuta la richiesta» prima d
 
 ## Bozze legali: Stripe ed email di riserva (T241)
 
+> **Superata (PLAN P25, 2026-11-16):** Stripe è stato tolto; il codice descritto qui non esiste più. Oggi: «Abbonamento gestito a mano, senza Stripe».
+
 **File coinvolti:** `DOCS/legale/termini-di-servizio.md`, `informativa-privacy.md`, `registro-trattamenti.md`,
 `README.md`.
 **Come funziona:** termini §10, informativa, registro A7 e README domanda 16 usano il segnaposto della data
@@ -3768,6 +3796,8 @@ esistono: si leggono con `typeof … === 'string'`. `leggiVersioneDatabase()` ch
 legge in parallelo all'elenco delle officine, con catch locale.
 
 ## Portale Stripe per il pilota con subscription viva (T238)
+
+> **Superata (PLAN P25, 2026-11-16):** Stripe è stato tolto; il codice descritto qui non esiste più. Oggi: «Abbonamento gestito a mano, senza Stripe».
 
 **File coinvolti:** `apps/web/src/lib/abbonamento.ts`, `apps/web/src/pagine/abbonamento.ts`,
 `apps/web/src/pagine/abbonamento.test.ts`.
@@ -3823,6 +3853,8 @@ ancora aggiornato); presente ma non intero >= 0, anche `null`, è un errore che 
 nasce con un primo import a DOT vuoto, poi un secondo file con DOT e documento nuovo la completa.
 
 ## Stripe: ordine degli eventi e cliente unico (T211)
+
+> **Superata (PLAN P25, 2026-11-16):** Stripe è stato tolto; il codice descritto qui non esiste più. Oggi: «Abbonamento gestito a mano, senza Stripe».
 
 **File coinvolti:** `supabase/migrations/20261108000400_stripe_ordine_eventi.sql` (colonna
 `stripe_evento_il`, funzione `aggiorna_abbonamento_stripe_evento`, indice
@@ -3952,6 +3984,8 @@ casella «DOT diverso per ogni ruota» mostra un campo per ruota; col segno di s
   riceve chiavi `dot_*`. `modificaPneumatici` esclude i `dot_*` dal tipo.
 
 ## Abbonamento: pilota con subscription viva (T272)
+
+> **Superata (PLAN P25, 2026-11-16):** Stripe è stato tolto; il codice descritto qui non esiste più. Oggi: «Abbonamento gestito a mano, senza Stripe».
 
 **File coinvolti:** `apps/web/src/pagine/abbonamento.ts` (`testoPilotaConSubscription`),
 `apps/web/src/pagine/abbonamento.test.ts`.
