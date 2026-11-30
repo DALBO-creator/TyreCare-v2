@@ -4,6 +4,31 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-11-30 — ciclo 20261130-18 — T457 T460
+
+**Fatto**
+
+- T457: nuova funzione `elimina_errori_app(text)`: l'admin con 2FA cancella tutte le segnalazioni con lo
+  stesso messaggio senza aspettare la pulizia dei 30 giorni; se toglie righe lo annota nel registro admin.
+  14 test pgTAP (non eseguiti in sandbox). Chiude l'idea T280.
+- T460: `auth.test.ts` copre `registrati` (argomenti di `signUp`, redirect con `?dopo=` senza redirect
+  aperto, esito true/false, errori), `inviaRecuperoPassword`, `impostaNuovaPassword` e `cambiaPassword`;
+  +15 test, `auth.ts` invariato; mutazioni su `startsWith('//')`, `password: attuale` e
+  `password_attuale_errata` fanno fallire un test ciascuna.
+
+**Verifica**
+
+- Corsia C1 coordinata dal direttore (create_session assente); revisione a coppia: T457 e T460 1 giro;
+  gate del supervisore: entrambi approvati al primo giro. Prova d'insieme verde (124 file, 1411 test; JS
+  iniziale 69,2 kB). pgTAP non eseguito in sandbox (lo verifica la CI). Nessuna decisione presa al posto
+  di Davide.
+- Decisione dello sviluppatore accettata al gate: T457 annota l'eliminazione in `admin_registro` solo se
+  toglie almeno una riga (+3 test pgTAP).
+- Idea emersa: T486 (etichette italiane di `elimina_errori_app` nel «Registro delle azioni»; il pulsante
+  nel pannello è già T461).
+- Note del supervisore: il pannello mostra l'azione grezza «elimina_errori_app · errori_app» (→ T486);
+  `vi.unstubAllEnvs()` superfluo nell'`afterEach` del nuovo describe di T460.
+
 ### Sessione agenti — 2026-11-30 — ciclo 20261130-15 — T452 T454
 
 **Fatto**

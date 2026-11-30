@@ -5001,3 +5001,32 @@ e `caricaCommentiAdmin` (18 `it(` nuovi, 3 prove di mutazione). Gli errori sono 
   sia l'`await` dopo `.eq` sia quello dopo `.range` di `leggiTutte`. I test controllano `from(...)`,
   `select('id', { count: 'exact', head: true })`, `eq('stato_affiliazione', 'IN_ATTESA')` e `order` prima
   di `range(0, 999)`.
+
+## Eliminare un gruppo di errori dell'app (admin) (T457)
+
+**File coinvolti:** `supabase/migrations/20261130000300_elimina_errori_app.sql`,
+`supabase/tests/database/errori-app-elimina.test.sql`, `packages/shared/src/database.types.ts`.
+**Come funziona:** `public.elimina_errori_app(p_messaggio)` cancella da `errori_app` le righe con quel
+messaggio esatto e restituisce quante (0 se nessuna). Il primo passo è `richiedi_admin()`: un non admin o
+una sessione aal1 riceve `42501`; anon non ha `execute`. Se toglie almeno una riga scrive in
+`admin_registro` (azione `elimina_errori_app`, tabella `errori_app`, dettagli `{messaggio, righe}`).
+pgTAP: 14 asserzioni (non eseguite in sandbox, le prova la CI).
+
+### Codice complesso
+- È `security definer` perché nessun ruolo ha `delete` su `errori_app`: nessun grant o policy nuova sulla
+  tabella.
+- La scrittura nel registro è dentro la funzione perché `errori_app` non ha il trigger del registro.
+
+## Unit test di accesso: registrazione, recupero, cambio password (T460)
+
+**File coinvolti:** `apps/web/src/lib/auth.test.ts`.
+**Come funziona:** il file prova `registrati`, `inviaRecuperoPassword`, `impostaNuovaPassword` e
+`cambiaPassword` (15 `it(` nuovi, `auth.ts` invariato, 3 prove di mutazione).
+
+### Codice complesso
+- `getSupabase` è finto con `vi.doMock('./supabase')` più `resetModules`, e `./auth` è importato di nuovo in
+  ogni test.
+- `location` è finto con `vi.stubGlobal({ origin, search })`: `?dopo=//…` torna alla home.
+- La sessione di `cambiaPassword` arriva da `inizializzaAuth` con `getSession` finto; l'ordine signIn →
+  update si controlla con `mock.invocationCallOrder`.
+- `invalid_credentials` è riscritto con `code` `password_attuale_errata`.
