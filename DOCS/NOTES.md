@@ -4969,3 +4969,35 @@ quella su `or`, con `gte` assente).
   scarto irrilevante su 30 giorni.
 - `test/supabase-finto.ts` registra anche `or`, `lt`, `gt`, `is`, `neq`, `range`, `single`, `update`,
   `insert`, `upsert`, `delete`: i compiti dopo T448 non lo estendono.
+
+## Sospensione con motivo (T450)
+
+**File coinvolti:** `supabase/migrations/20261130000200_sospendi_officina_motivo.sql`,
+`supabase/tests/database/sospendi-officina-motivo.test.sql`, `packages/shared/src/database.types.ts`.
+**Come funziona:** `sospendi_officina(p_officina_id, p_motivo)` (senza default) sospende l'officina e avvisa i
+titolari (R53). Il motivo è ripulito come in `rifiuta_affiliazione` (solo spazi diventa null); oltre 300
+caratteri dà `MOTIVO_TROPPO_LUNGO`, dopo il controllo admin (un non admin riceve `42501`). Senza motivo il
+testo resta «Per sapere perché scrivici…»; con motivo è «Per domande scrivici con «Invia un
+commento». Motivo: …», tagliato a 600. L'avviso parte solo da ATTIVA (R43) e il motivo non va in
+`admin_registro`.
+L'app chiama ancora la firma a un argomento: il campo nel pannello manca. pgTAP: 27 asserzioni (non
+eseguite in sandbox, le prova la CI).
+
+### Codice complesso
+- Niente default su `p_motivo`: con un default la chiamata `sospendi_officina(uuid)` sarebbe ambigua tra le
+  due firme. `sospendi_officina(uuid)` è un involucro `security definer` che passa `null::text`: un solo
+  corpo, permessi ripetuti su entrambe le firme.
+- `database.types.ts`: le due firme sono un'unione di oggetti `{ Args; Returns }` interi, non due `Args`.
+
+## Test del pannello admin (T453)
+
+**File coinvolti:** `apps/web/src/lib/admin.test.ts`.
+**Come funziona:** il file finge `getSupabase()` con `{ rpc, from }` e prova `attivaOfficina`,
+`sospendiOfficina`, i casi mancanti di `rifiutaAffiliazione`, `contaOfficineInAttesa`, `caricaOfficineAdmin`
+e `caricaCommentiAdmin` (18 `it(` nuovi, 3 prove di mutazione). Gli errori sono oggetti `{ message, code }`.
+
+### Codice complesso
+- `catena(risposta)` è una catena PostgREST finta e thenable (`select`, `eq`, `order`, `range`): funzionano
+  sia l'`await` dopo `.eq` sia quello dopo `.range` di `leggiTutte`. I test controllano `from(...)`,
+  `select('id', { count: 'exact', head: true })`, `eq('stato_affiliazione', 'IN_ATTESA')` e `order` prima
+  di `range(0, 999)`.
