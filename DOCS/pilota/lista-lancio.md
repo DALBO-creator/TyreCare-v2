@@ -37,9 +37,14 @@ Il piano generale è in [`piano-pilota.md`](piano-pilota.md).
 - [ ] **Copie di sicurezza provate.** Una volta sola: fai una copia a mano e prova il ripristino in locale.
   Documento: [`copie-di-sicurezza.md`](copie-di-sicurezza.md).
 - [ ] **Dati del fornitore nell'app.** Una volta sola. Dai agli agenti i dati veri: compileranno i segnaposto
-  di `DATI_FORNITORE` in `packages/shared/src/fornitore.ts` (nome, indirizzo, partita IVA, registro, email,
-  PEC: compaiono nelle pagine legali dell'app, che finché ne manca uno mostrano un avviso) e
-  `CONTATTO_EMAIL` in `packages/shared/src/contatti.ts`, come per i dati di D5.
+  di `DATI_FORNITORE` in `packages/shared/src/fornitore.ts`, che sono sette: `nome`, `indirizzo`,
+  `partitaIva`, `registroImprese`, `emailContatti`, `emailPrivacy` e `pec`. Servono **due email** (possono
+  coincidere): `emailContatti` compare nei termini di servizio (`/termini`: contatti, disdetta, chiusura
+  dell'account, reclami); `emailPrivacy` nell'informativa (`/privacy`: richieste sui dati personali e
+  cancellazione) e nella cookie policy (`/cookie`). Finché ne manca anche uno solo, le tre pagine legali
+  mostrano un avviso. In più `CONTATTO_EMAIL` in `packages/shared/src/contatti.ts`: la casella a cui le
+  officine scrivono per attivare o rinnovare l'abbonamento (pagine «Abbonamento» e «Per le officine»);
+  oggi è il segnaposto `info@tyrecare.it`, da confermare. Come per i dati di D5.
 - [ ] **Demo per LA SANTI GOMME.** Da fare dopo D10 (voce nella sezione sotto): la demo vuole il database
   pubblicato. Una volta sola, prima di mostrare l'app al titolare.
   Documento: [`demo-la-santi.md`](demo-la-santi.md).
