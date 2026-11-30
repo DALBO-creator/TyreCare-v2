@@ -4,6 +4,27 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-11-30 — ciclo 20261130-15 — T452 T454
+
+**Fatto**
+
+- T452: voce «Dati del fornitore nell'app» di `DOCS/pilota/lista-lancio.md`: i sette campi di
+  `DATI_FORNITORE`, le due email (`emailContatti` nei termini, `emailPrivacy` in informativa e cookie),
+  `CONTATTO_EMAIL` per abbonamento e disdetta, segnaposto da confermare. Chiude l'idea T447.
+- T454: in «Per le officine» titoli e testi dei vantaggi e i passi passano da `esc()`; `VANTAGGI` e `PASSI`
+  esportati per i test; 2 test nuovi sui testi esatti con l'apostrofo tipografico. Chiude l'idea T430.
+
+**Verifica**
+
+- Corsia C4 coordinata dal direttore (create_session assente); revisione a coppia: T452 2 giri
+  (`CONTATTO_EMAIL` in «Per le officine» serve per la disdetta), T454 1 giro; gate del supervisore: entrambi
+  approvati al primo giro. Prova d'insieme verde (124 file, 1396 test; build verde; JS iniziale 69,2 kB).
+  Nessuna decisione presa al posto di Davide.
+- Idee emerse: T484 (disdetta con due indirizzi diversi tra termini e «Per le officine»), T485
+  (`CONTATTO_EMAIL` non segnalato quando è ancora il segnaposto).
+- Nota del supervisore: in lista-lancio «Come per i dati di D5.» è rimasto su una riga a sé dopo il
+  paragrafo su `CONTATTO_EMAIL`.
+
 ### Sessione agenti — 2026-11-30 — ciclo 20261130-03 — T450 T453
 
 **Fatto**
@@ -23,7 +44,7 @@
   interi, fatta), T453 approvato al primo giro. Prova d'insieme verde (124 file, 1394 test; build verde).
   pgTAP di T450 non eseguito (niente Docker): lo verifica la CI del treno. Nessuna decisione presa al posto
   di Davide.
-- Idea emersa: campo facoltativo «Motivo» nel dialogo di sospensione del pannello admin (forse già in
+- Idea emersa: campo facoltativo «Motivo» nel dialogo di sospensione del pannello admin (già previsto da
   T458).
 - Nota del supervisore: le righe 109–143 di `admin.test.ts` quasi duplicano test di `rifiutaAffiliazione`
   (non bloccante: T458 lavora sullo stesso file).
