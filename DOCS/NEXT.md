@@ -21,19 +21,20 @@
 > `lib/affiliazione.ts`). Dal ciclo 15 (20261129): T444 (`messaggioErrore` ed `elencoErrori` duplicate in
 > `importa.ts` e `importa-controlli.ts`: un modulo comune), T445 (un errore con `code: ''` che non è di
 > rete trattato come «senza codice» in `messaggioErrore`). Dal ciclo 18 (20261129): T446 (e2e: bozza tolta
-> quando la sessione scade sul tablet), T447 (lista-lancio: voce fornitore con le due email contatti e
-> privacy). Dal ciclo 00 (20261130): T482 (nascondere «Accetta» o avvisare quando
+> quando la sessione scade sul tablet). Dal ciclo 00 (20261130): T482 (nascondere «Accetta» o avvisare quando
 > l'orario di una PROPOSTA è già passato, invece di aspettare l'errore `PROPOSTA_SCADUTA`), T483 (e2e della
 > proposta spostata a più di 30 giorni dal giorno chiesto che resta negli Appuntamenti dell'officina).
 > Dal ciclo 03 (20261130): campo facoltativo «Motivo» (max 300) nel dialogo di sospensione di
 > `pagine/admin-officine.ts`, con `rpc('sospendi_officina', { p_officina_id, p_motivo })` e
-> `MOTIVO_TROPPO_LUNGO` tradotto (forse già previsto da T458).
+> `MOTIVO_TROPPO_LUNGO` tradotto (previsto da T458).
+> Dal ciclo 15 (20261130): T484 (disdetta con due indirizzi diversi: termini → `emailContatti`, «Per le
+> officine» → `CONTATTO_EMAIL`), T485 (`CONTATTO_EMAIL` non segnalato quando resta il segnaposto).
 >
-> Ultima sessione: ciclo agenti 20261130-03 (T450 T453): `sospendi_officina(uuid, text)` manda il motivo ai
-> titolari (R53; il campo nel pannello admin manca) e `admin.test.ts` copre tutte le azioni del pannello.
+> Ultima sessione: ciclo agenti 20261130-15 (T452 T454): la lista di lancio spiega le due email del
+> fornitore e `CONTATTO_EMAIL`; «Per le officine» passa tutti i testi da `esc()`.
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 36 compiti `pronto` (primi: T451, T452, T454).
+> In coda (ai-org): 34 compiti `pronto` (primi: T451, T437, T439).
 
 **0 — Da chiedere al titolare**
 

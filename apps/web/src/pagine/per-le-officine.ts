@@ -27,7 +27,7 @@ import { piedeLegale } from '../ui/piede-legale';
 
 const DOPO = '?dopo=/officina/registra';
 
-const VANTAGGI: { icona: IconNode; titolo: string; testo: string }[] = [
+export const VANTAGGI: { icona: IconNode; titolo: string; testo: string }[] = [
   {
     icona: FileSpreadsheet,
     titolo: 'Importa dal tuo gestionale',
@@ -55,7 +55,7 @@ const VANTAGGI: { icona: IconNode; titolo: string; testo: string }[] = [
   },
 ];
 
-const PASSI = [
+export const PASSI = [
   'Crea il tuo account.',
   'Registra la tua officina.',
   'Firmiamo il DPA e attiviamo l’officina.',
@@ -130,8 +130,8 @@ export function mostraPerLeOfficine(app: HTMLElement): void {
       <li class="tc-officine__vantaggio">
         <span class="tc-officine__icona">${icona(v.icona)}</span>
         <div>
-          <p class="tc-officine__vantaggio-titolo">${v.titolo}</p>
-          <p class="tc-officine__vantaggio-testo">${v.testo}</p>
+          <p class="tc-officine__vantaggio-titolo">${esc(v.titolo)}</p>
+          <p class="tc-officine__vantaggio-testo">${esc(v.testo)}</p>
         </div>
       </li>`,
   ).join('');
@@ -142,7 +142,7 @@ export function mostraPerLeOfficine(app: HTMLElement): void {
         <p class="tc-officine__risposta">${d.risposta()}</p>
       </details>`,
   ).join('');
-  const passi = PASSI.map((p) => `<li>${p}</li>`).join('');
+  const passi = PASSI.map((p) => `<li>${esc(p)}</li>`).join('');
 
   app.innerHTML = paginaAuth({
     titolo: 'TyreCare per le officine',
