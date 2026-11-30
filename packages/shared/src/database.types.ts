@@ -1352,6 +1352,7 @@ export type Database = {
         Returns: number;
       };
       elimina_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      elimina_errori_app: { Args: { p_messaggio: string }; Returns: number };
       fasce_aperte: {
         Args: { p_giorno: string; p_orari: Json };
         Returns: Database['public']['Enums']['fascia_oraria'][];

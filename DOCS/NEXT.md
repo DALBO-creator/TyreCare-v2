@@ -29,12 +29,15 @@
 > `MOTIVO_TROPPO_LUNGO` tradotto (previsto da T458).
 > Dal ciclo 15 (20261130): T484 (disdetta con due indirizzi diversi: termini → `emailContatti`, «Per le
 > officine» → `CONTATTO_EMAIL`), T485 (`CONTATTO_EMAIL` non segnalato quando resta il segnaposto).
+> Dal ciclo 18 (20261130): T486 (etichette italiane di `elimina_errori_app` nel «Registro delle azioni»
+> del pannello admin).
 >
-> Ultima sessione: ciclo agenti 20261130-15 (T452 T454): la lista di lancio spiega le due email del
-> fornitore e `CONTATTO_EMAIL`; «Per le officine» passa tutti i testi da `esc()`.
+> Ultima sessione: ciclo agenti 20261130-18 (T457 T460): l'admin elimina un gruppo di errori dell'app con
+> `elimina_errori_app(text)` (il pulsante nel pannello è T461); `auth.test.ts` copre registrazione,
+> recupero e cambio password.
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 34 compiti `pronto` (primi: T451, T437, T439).
+> In coda (ai-org): 32 compiti `pronto` (primi: T451, T437, T439).
 
 **0 — Da chiedere al titolare**
 
