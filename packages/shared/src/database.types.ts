@@ -1509,7 +1509,10 @@ export type Database = {
       rispondi_proposta: { Args: { p_accetta: boolean; p_id: string }; Returns: undefined };
       scadi_abbonamenti: { Args: { p_oggi?: string }; Returns: number };
       scollega_cliente: { Args: { p_cliente_id: string }; Returns: undefined };
-      sospendi_officina: { Args: { p_officina_id: string }; Returns: undefined };
+      sospendi_officina: {
+        Args: { p_officina_id: string } | { p_motivo: string; p_officina_id: string };
+        Returns: undefined;
+      };
       stato_abbonamento_da_date: {
         Args: { p_oggi?: string; p_prova_fino_al: string; p_scade_il: string };
         Returns: string;
