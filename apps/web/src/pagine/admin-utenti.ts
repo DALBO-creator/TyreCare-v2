@@ -10,6 +10,8 @@ import {
   type UtenteAdmin,
 } from '../lib/admin-pannello';
 import { formattaDataOra } from '../lib/admin';
+import { messaggioErrore } from '../lib/auth';
+import { ErroreModulo } from '../lib/errori';
 import { esc } from '../lib/html';
 import { ancoraAttuale, visualizzazioneCorrente } from '../lib/router';
 import { chiediConferma } from '../ui/conferma';
@@ -192,7 +194,7 @@ export async function mostraAdminUtenti(app: HTMLElement): Promise<void> {
     boxOk.hidden = ok === undefined;
     if (errore !== undefined) {
       boxErr.textContent =
-        errore instanceof Error ? errore.message : 'Operazione non riuscita. Riprova.';
+        errore instanceof ErroreModulo ? errore.message : messaggioErrore(errore);
     }
     if (ok !== undefined) boxOk.textContent = ok;
   };

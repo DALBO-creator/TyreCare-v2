@@ -5,6 +5,7 @@ import type * as M_router from '../lib/router';
 import type { UtenteAdmin } from '../lib/admin-pannello';
 import { formattaDataOra } from '../lib/admin';
 import { traduciErrorePannello } from '../lib/admin-pannello';
+import { messaggioErrore } from '../lib/auth';
 
 const {
   bloccaUtente,
@@ -303,5 +304,41 @@ describe('Account: blocca, sblocca, sessioni', () => {
     );
     expect(disconnettiUtente).toHaveBeenCalledTimes(1);
     expect(disconnettiUtente).toHaveBeenCalledWith('u-1');
+  });
+});
+
+describe('Account: errori della riga', () => {
+  const salva = (id: string) =>
+    riga(id)
+      .querySelector<HTMLFormElement>('[data-form-profilo]')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  const erroreRiga = (id: string) => riga(id).querySelector<HTMLElement>('[data-errore-utente]')!;
+
+  it('un errore tradotto del database mostra il suo testo nella riga', async () => {
+    // L'errore tradotto nasce dal codice d'origine (42501 del database), non dal testo scritto qui
+    let atteso = '';
+    correggiProfilo.mockImplementation(async () => {
+      try {
+        traduciErrorePannello({ code: '42501' });
+      } catch (errore) {
+        atteso = (errore as Error).message;
+        throw errore;
+      }
+    });
+    await monta([MARIO]);
+    salva('u-1');
+    await vi.waitFor(() => expect(erroreRiga('u-1').hidden).toBe(false));
+    expect(atteso).toContain('verifica in due passaggi');
+    expect(erroreRiga('u-1').textContent).toBe(atteso);
+  });
+
+  it('un errore imprevisto mostra il testo chiaro, non quello tecnico', async () => {
+    correggiProfilo.mockRejectedValue(new Error('boom interno'));
+    await monta([MARIO]);
+    salva('u-1');
+    await vi.waitFor(() => expect(erroreRiga('u-1').hidden).toBe(false));
+    expect(erroreRiga('u-1').textContent).toBe(messaggioErrore(new Error('boom interno')));
+    expect(erroreRiga('u-1').textContent).toBe('Qualcosa è andato storto. Riprova tra poco.');
+    expect(erroreRiga('u-1').textContent).not.toContain('boom');
   });
 });
