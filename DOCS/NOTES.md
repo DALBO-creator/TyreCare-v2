@@ -5051,6 +5051,36 @@ pgTAP: 14 asserzioni (non eseguite in sandbox, le prova la CI).
   tabella.
 - La scrittura nel registro è dentro la funzione perché `errori_app` non ha il trigger del registro.
 
+## Motivo della sospensione (admin officine) (T458)
+
+**File coinvolti:** `apps/web/src/lib/admin.ts`, `apps/web/src/pagine/admin-officine.ts`,
+`apps/web/src/pagine/admin-officine.test.ts`.
+**Come funziona:** il dialogo «Sospendere l'officina?» ha il campo facoltativo «Motivo» (max 300). La pagina
+passa il testo a `sospendiOfficina(id, motivo?)`, che chiama `sospendi_officina` con `p_motivo` (T450).
+Il motivo arriva nell'avviso ai titolari. Errori: `MOTIVO_TROPPO_LUNGO` riusa il testo di `ERRORI_RIFIUTO`,
+42501 e OFFICINA_NON_TROVATA passano da `traduciErrore`.
+
+### Codice complesso
+- `sospendiOfficina` fa `trim()` e manda `p_motivo` solo se non vuoto (come `rifiutaAffiliazione`).
+- In `admin-officine.ts` il campo c'è solo per Sospendi e `azione(motivo)` lo passa solo a
+  `sospendiOfficina`; Attiva non lo riceve.
+- Se la ricarica fallisce dopo l'azione riuscita, `gestisciErroreCaricamento` mostra l'errore nella pagina.
+
+## Errori dell'app: elimina un gruppo (T461)
+
+**File coinvolti:** `apps/web/src/lib/admin-errori.ts`, `apps/web/src/pagine/admin-errori.ts`,
+`apps/web/src/pagine/admin-errori.test.ts`.
+**Come funziona:** ogni gruppo di /admin/errori ha «Elimina questi errori» con conferma. La conferma chiama
+`eliminaGruppoErrori(messaggio)` (`rpc('elimina_errori_app')`, T457) e la pagina si ridisegna senza il
+gruppo. Un errore dell'eliminazione resta nel dialogo; uno della rilettura va a `gestisciErroreCaricamento`.
+12 test nuovi.
+
+### Codice complesso
+- `eliminaGruppoErrori` traduce gli errori con `traduciErrorePannello` e restituisce il numero di righe.
+- `disegna()` aggancia `[data-elimina-gruppo=indice]` dopo ogni `innerHTML`: il ridisegno perde i listener.
+- Il pulsante sta fuori dal `<summary>` (lo cerca l'e2e); alla chiusura del dialogo (evento `close`) il
+  focus va all'h1.
+
 ## Unit test di accesso: registrazione, recupero, cambio password (T460)
 
 **File coinvolti:** `apps/web/src/lib/auth.test.ts`.
