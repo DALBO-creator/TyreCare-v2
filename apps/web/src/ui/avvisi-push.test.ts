@@ -138,6 +138,26 @@ describe('avvisi push: invito dopo una richiesta', () => {
     expect(pulsante().textContent).toBe(ATTIVA);
     expect(pulsante().disabled).toBe(false);
   });
+  it("invito: dopo l'attivazione il focus passa al titolo «Avvisi attivi» (il «fatto» non ha pulsante)", async () => {
+    statoPush.mockResolvedValue('spente');
+    attivaPush.mockResolvedValue('attive');
+    await monta({ invito: true });
+    pulsante().focus();
+    pulsante().click();
+    await attendi();
+    expect(titolo()).toBe('Avvisi attivi');
+    expect(document.activeElement).toBe(contenitore.querySelector('#tc-push-titolo'));
+  });
+
+  it('invito: se attivaPush fallisce il focus va sul pulsante ridisegnato', async () => {
+    statoPush.mockResolvedValue('spente');
+    attivaPush.mockRejectedValue(new Error('rete'));
+    await monta({ invito: true });
+    pulsante().click();
+    await attendi();
+    expect(allarme()).toBe(ERRORE);
+    expect(document.activeElement).toBe(pulsante());
+  });
 });
 
 describe('avvisi push: azioni', () => {
@@ -201,5 +221,61 @@ describe('avvisi push: azioni', () => {
     expect(pulsanti()).toHaveLength(1);
     expect(pulsante().textContent).toBe(DISATTIVA);
     expect(pulsante().disabled).toBe(false);
+  });
+
+  it('dopo «attiva» il focus passa al nuovo pulsante «disattiva»', async () => {
+    statoPush.mockResolvedValue('spente');
+    attivaPush.mockResolvedValue('attive');
+    await monta();
+    pulsante().focus();
+    pulsante().click();
+    await attendi();
+    expect(pulsante().textContent).toBe(DISATTIVA);
+    expect(document.activeElement).toBe(pulsante());
+  });
+
+  it('dopo uno stato senza pulsante («bloccate») il focus passa al titolo', async () => {
+    statoPush.mockResolvedValue('spente');
+    attivaPush.mockResolvedValue('bloccate');
+    await monta();
+    pulsante().focus();
+    pulsante().click();
+    await attendi();
+    expect(pulsanti()).toHaveLength(0);
+    const h2 = contenitore.querySelector<HTMLElement>('#tc-push-titolo')!;
+    expect(h2.getAttribute('tabindex')).toBe('-1');
+    expect(document.activeElement).toBe(h2);
+  });
+
+  it('«attiva» che rifiuta: errore esatto e focus sul pulsante ridisegnato', async () => {
+    statoPush.mockResolvedValue('spente');
+    attivaPush.mockRejectedValue(new Error('rete'));
+    await monta();
+    pulsante().focus();
+    pulsante().click();
+    await attendi();
+    expect(allarme()).toBe(ERRORE);
+    expect(document.activeElement).toBe(pulsante());
+  });
+
+  it('«disattiva» riuscita: il focus passa al nuovo pulsante «attiva»', async () => {
+    statoPush.mockResolvedValue('attive');
+    disattivaPush.mockResolvedValue('spente');
+    await monta();
+    pulsante().focus();
+    pulsante().click();
+    await attendi();
+    expect(pulsante().textContent).toBe(ATTIVA);
+    expect(document.activeElement).toBe(pulsante());
+  });
+
+  it("all'apertura il focus non viene spostato nella sezione", async () => {
+    document.body.insertAdjacentHTML('afterbegin', '<button id="fuori">fuori</button>');
+    document.getElementById('fuori')!.focus();
+    statoPush.mockResolvedValue('spente');
+    await monta();
+    expect(pulsanti()).toHaveLength(1);
+    expect(contenitore.contains(document.activeElement)).toBe(false);
+    expect(document.activeElement?.id).toBe('fuori');
   });
 });
