@@ -81,11 +81,12 @@ function rigaAppuntamento(p: Prenotazione, perOfficina: boolean): string {
     </a>`;
 }
 
-function sezione(id: string, titolo: string, righe: string[]): string {
+function sezione(id: string, titolo: string, righe: string[], intro = ''): string {
   if (!righe.length) return '';
   return `
     <section aria-labelledby="${id}">
       <h2 id="${id}" class="tc-etichetta">${esc(titolo)}</h2>
+      ${intro}
       <div class="tc-lista">${righe.join('')}</div>
     </section>`;
 }
@@ -112,6 +113,13 @@ const passatoOOggi = (p: Prenotazione, oggi: string) =>
 /** Il giorno che conta per una PROPOSTA: PROPONI cambia `appuntamento`, non `giorno`. */
 const giornoProposto = (p: Prenotazione) =>
   p.appuntamento ? inItalia(p.appuntamento).data : p.giorno;
+
+/** Senza risposta e già passata: RICHIESTA col giorno passato, PROPOSTA con l'orario passato (R55/T455). */
+const scaduta = (p: Prenotazione, oggi: string, adesso = Date.now()) =>
+  p.stato === 'RICHIESTA'
+    ? p.giorno < oggi
+    : p.stato === 'PROPOSTA' &&
+      (p.appuntamento ? Date.parse(p.appuntamento) <= adesso : p.giorno < oggi);
 
 export async function mostraAppuntamenti(app: HTMLElement): Promise<void> {
   const n = visualizzazioneCorrente();
@@ -163,20 +171,28 @@ export async function mostraAppuntamenti(app: HTMLElement): Promise<void> {
         : nessunAppuntamento(true);
     corpo += `<a class="btn btn-outline-light btn-lg w-100" href="/servizi">${icona(Wrench)} Servizi dell'officina</a>`;
   } else {
+    const scaduteCliente = prenotazioni.filter((p) => scaduta(p, oggi));
     const inCorso = prenotazioni
       .filter(
         (p) =>
           IN_CORSO.includes(p.stato) &&
+          !scaduteCliente.includes(p) &&
           (p.appuntamento ? inItalia(p.appuntamento).data : p.giorno) >= oggi,
       )
       .reverse();
-    const altri = prenotazioni.filter((p) => !inCorso.includes(p));
+    const altri = prenotazioni.filter((p) => !inCorso.includes(p) && !scaduteCliente.includes(p));
     const riga = (p: Prenotazione) => rigaAppuntamento(p, false);
     corpo = `
       <a class="btn btn-primary btn-lg w-100" href="/officine">${icona(CalendarPlus)} Nuovo appuntamento</a>
       ${
         prenotazioni.length
           ? sezione('tc-in-corso', 'In programma', inCorso.map(riga)) +
+            sezione(
+              'tc-scadute-cliente',
+              'Scadute senza risposta',
+              scaduteCliente.map(riga),
+              `<p class="small text-body-secondary">L'officina non ha risposto in tempo: annulla la richiesta e chiedine un'altra.</p>`,
+            ) +
             sezione('tc-storico-app', 'Passati e annullati', altri.map(riga))
           : nessunAppuntamento(false)
       }`;
@@ -375,15 +391,27 @@ function azioniCliente(p: Prenotazione, oggi: string): string {
     ? `<a class="btn btn-outline-light btn-lg w-100" href="${esc(telefonoHref(p.officina.telefono))}">
         ${icona(Phone)} Chiama ${esc(p.officina.ragione_sociale)}</a>`
     : '';
+  const avvisoScaduta = (testo: string) => `
+      <div class="tc-avviso tc-avviso--giallo" role="status">
+        ${icona(CalendarClock)}
+        <p class="mb-0">${testo}</p>
+      </div>`;
+  const eScaduta = scaduta(p, oggi);
   if (p.stato === 'PROPOSTA') {
     return `
-      <div class="tc-avviso tc-avviso--giallo" role="status">
+      ${
+        eScaduta
+          ? avvisoScaduta(
+              "L'orario proposto è già passato: annulla e chiedi un nuovo appuntamento.",
+            )
+          : `<div class="tc-avviso tc-avviso--giallo" role="status">
         ${icona(CalendarClock)}
         <p class="mb-0">L'officina ti propone questo orario. Va bene per te?</p>
       </div>
       <button type="button" class="btn btn-primary btn-lg w-100" data-accetta>
         ${icona(CalendarCheck)} Accetta il nuovo orario
-      </button>
+      </button>`
+      }
       <button type="button" class="btn btn-outline-light btn-lg w-100" data-rifiuta-proposta>
         Non va bene, annulla
       </button>
@@ -392,6 +420,13 @@ function azioniCliente(p: Prenotazione, oggi: string): string {
   const annullabile =
     p.stato === 'RICHIESTA' || (p.stato === 'CONFERMATA' && !passatoOOggi(p, oggi));
   return `
+    ${
+      eScaduta
+        ? avvisoScaduta(
+            "Il giorno chiesto è passato senza una risposta dell'officina: annulla la richiesta e chiedi un nuovo appuntamento.",
+          )
+        : ''
+    }
     ${officina}
     ${
       annullabile
