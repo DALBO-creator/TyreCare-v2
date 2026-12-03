@@ -4,6 +4,22 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-03 — ciclo 20261203-18 — T451 T456
+
+**Fatto**
+
+- T451: le due pagine d'import condividono `pagine/importa-errori.ts` (`messaggioErrore`, `righeErrori`,
+  `MAX_ERRORI_MOSTRATI`), testi invariati; un errore con `code: ''` non di rete dà il messaggio generico
+  «Invia un commento» invece di «Il database ha rifiutato i dati»; 9 test nuovi. Chiude le idee T444 e T445.
+- T456: la home dell'officina mostra l'avviso giallo «N richieste scadute senza risposta» con link a
+  `/appuntamenti`; `contaRichiesteScadute` (RICHIESTA per `giorno`, PROPOSTA per `appuntamento`, ultimi 30
+  giorni); 7 test nuovi.
+
+**Verifica**
+
+- Prova d'insieme verde: format, lint, typecheck; 125 file, 1430 test; build ok, JS iniziale 69,3 kB gzip
+  (soglia 137).
+
 ### Sessione agenti — 2026-11-30 — ciclo 20261130-21 — T437 T439
 
 **Fatto**

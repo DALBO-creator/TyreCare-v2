@@ -5078,3 +5078,36 @@ che non mostra mai testi tecnici. L'`ul.tc-registro__dettagli` del «Registro de
 - `esito()` di `admin-utenti.ts`: `ErroreModulo` (da `traduciErrorePannello`: `42501`, `23514`, chiavi di
   `ERRORI_PANNELLO`) mostra il suo messaggio; per il resto `messaggioErrore` controlla prima
   `navigator.onLine`.
+
+## Import: messaggi d'errore comuni (T451)
+
+**File coinvolti:** `apps/web/src/pagine/importa-errori.ts`, `importa-errori.test.ts`, `importa.ts`,
+`importa-controlli.ts`.
+**Come funziona:** `pagine/importa-errori.ts` è l'unico punto per i messaggi d'errore dell'import (42501,
+rete, generico, rifiuto del database) e per l'elenco delle righe con errori. Le due pagine d'import lo
+usano al posto delle copie che avevano; i testi non cambiano. `importa.ts` ri-esporta `messaggioErrore` per
+`importa.test.ts`; il modulo è in `pagine/` e lo importano solo le due pagine (dritta T046).
+
+### Codice complesso
+- «Senza codice» vuol dire `codiceErrore()` `undefined` oppure `''`: un errore con `code: ''` che non è di
+  rete dà il messaggio generico «Invia un commento», non «Il database ha rifiutato i dati».
+- `righeErrori` mostra al massimo `MAX_ERRORI_MOSTRATI` (100) errori, poi «E un altro errore.» o «E altri N
+  errori.». Restituisce solo l'`<ul>` e quella riga: l'avviso iniziale e il pulsante «Scarica le righe con
+  errori» restano nelle pagine.
+
+## Avviso richieste scadute nella home dell'officina (T456, R55)
+
+**File coinvolti:** `apps/web/src/lib/prenotazioni.ts`, `prenotazioni.test.ts`, `pagine/home-officina.ts`,
+`home-officina.test.ts`.
+**Come funziona:** il database non fa scadere le richieste senza risposta (R51). La home dell'officina
+conta quelle scadute con `contaRichiesteScadute(officinaId, oggi)` e, se sono più di 0, mostra sotto
+«da confermare» il link giallo «N richieste scadute senza risposta» verso `/appuntamenti`. 7 test nuovi.
+
+### Codice complesso
+- `contaRichiesteScadute`: select con count esatto e `head`, `eq` su `officina_id` e
+  `or(and(RICHIESTA, giorno ≥ dal e < oggi), and(PROPOSTA, appuntamento ≥ dal e < oggi))`; `dal = oggi − 30`
+  come la sezione «Scadute senza risposta» di `pagine/appuntamenti.ts`.
+- Per la PROPOSTA `appuntamento` è un timestamp: il confronto è a mezzanotte UTC, scarto di 1–2 ore
+  accettato.
+- `home-officina.ts` la legge nel `Promise.all` con `.catch(() => 0)`: è solo un avviso, la home si mostra
+  anche se il conteggio fallisce.
