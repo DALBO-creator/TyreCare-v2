@@ -5111,3 +5111,30 @@ conta quelle scadute con `contaRichiesteScadute(officinaId, oggi)` e, se sono pi
   accettato.
 - `home-officina.ts` la legge nel `Promise.all` con `.catch(() => 0)`: è solo un avviso, la home si mostra
   anche se il conteggio fallisce.
+
+## Appuntamenti del cliente: scadute senza risposta (T455)
+
+**File coinvolti:** `apps/web/src/pagine/appuntamenti.ts`, `appuntamenti.test.ts`.
+**Come funziona:** nell'elenco del cliente le richieste col giorno passato e le proposte con l'orario
+passato escono da «In programma» e da «Passati e annullati» e vanno nella sezione `tc-scadute-cliente`
+(«Scadute senza risposta»), con il paragrafo «L'officina non ha risposto in tempo…» su cosa fare. Nel
+dettaglio un avviso giallo, diverso per RICHIESTA e PROPOSTA; la PROPOSTA scaduta non ha `[data-accetta]`
+(resta «Non va bene, annulla»). L'officina usa ancora le sue regole (`giornoProposto`, giorno < oggi). 5 test.
+
+### Codice complesso
+- `scaduta(p, oggi, adesso)`: RICHIESTA se `giorno < oggi`; PROPOSTA se `Date.parse(appuntamento) <= adesso`
+  (conta l'orario, dritta T431); PROPOSTA senza `appuntamento` come la RICHIESTA, `giorno < oggi`.
+- Il paragrafo è il parametro `intro` di `sezione()`: va dopo l'h2 e solo se la sezione ha righe.
+
+## Avvisi sul telefono: focus dopo il clic (T438)
+
+**File coinvolti:** `apps/web/src/ui/avvisi-push.ts`, `avvisi-push.test.ts`.
+**Come funziona:** dopo il clic su «Attiva» o «Disattiva» (riuscito o fallito) il focus passa al nuovo
+pulsante `[data-push]` o, se la sezione non ha più azioni, al titolo `h2#tc-push-titolo`. All'apertura la
+sezione non sposta il focus. 7 test nuovi.
+
+### Codice complesso
+- `collegaAvvisiPush` ridisegna con `innerHTML`: il pulsante premuto sparisce e il focus andrebbe perso.
+  `disegna(stato, errore, focus)` riceve `focus = true` solo da `.then`/`.catch` del clic.
+- Con `focus` va al nuovo `[data-push]` o al titolo (`tabindex="-1"`): vale per gli stati senza azione e per
+  «fatto» dell'invito. Il focus è sincrono perché non c'è un dialogo modale (diverso da `chiediConferma`).
