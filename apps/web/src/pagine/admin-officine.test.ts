@@ -206,9 +206,53 @@ describe('admin officine: azioni', () => {
     await attendi();
 
     expect(sospendiOfficina).toHaveBeenCalledTimes(1);
-    expect(sospendiOfficina).toHaveBeenCalledWith(ID_B);
+    expect(sospendiOfficina).toHaveBeenCalledWith(ID_B, '');
     expect(caricaOfficineAdmin).toHaveBeenCalledTimes(1);
     expect(testoPulsanti(righe()[0]!)).toEqual(['Attiva']);
+  });
+
+  it('il dialogo di «Sospendi» ha la casella «Motivo (facoltativo)», quello di «Attiva» no', async () => {
+    await monta([
+      officina({ id: ID_A, stato_affiliazione: 'SOSPESA' }),
+      officina({ id: ID_B, stato_affiliazione: 'ATTIVA' }),
+    ]);
+    clic(app().querySelector('[data-attiva]'));
+    expect(dialogo()!.querySelector('h2')?.textContent).toBe('Attivare l’officina?');
+    expect(dialogo()!.querySelector('#tc-dialogo-campo')).toBeNull();
+    clic(dialogo()!.querySelector('[data-annulla]'));
+
+    clic(app().querySelector('[data-sospendi]'));
+    expect(dialogo()!.querySelector('h2')?.textContent).toBe('Sospendere l’officina?');
+    expect(dialogo()!.querySelector('label')?.textContent).toBe('Motivo (facoltativo)');
+    expect(dialogo()!.querySelector('textarea#tc-dialogo-campo')).not.toBeNull();
+  });
+
+  it('«Sospendi» con un motivo lo passa a sospendiOfficina', async () => {
+    await monta([officina({ id: ID_B, stato_affiliazione: 'ATTIVA' })]);
+    clic(app().querySelector('[data-sospendi]'));
+    dialogo()!.querySelector<HTMLTextAreaElement>('textarea#tc-dialogo-campo')!.value =
+      'Chiusa per ferie';
+    caricaOfficineAdmin.mockResolvedValue([officina({ id: ID_B, stato_affiliazione: 'SOSPESA' })]);
+    clic(dialogo()!.querySelector('[data-conferma]'));
+    await attendi();
+    expect(sospendiOfficina).toHaveBeenCalledTimes(1);
+    expect(sospendiOfficina).toHaveBeenCalledWith(ID_B, 'Chiusa per ferie');
+  });
+
+  it('«Attiva» riuscito ma ricarica fallita: stato d’errore della pagina, attiva chiamata una volta', async () => {
+    caricaOfficineAdmin.mockResolvedValueOnce([
+      officina({ id: ID_A, stato_affiliazione: 'SOSPESA' }),
+    ]);
+    await mostraAdminOfficine(app());
+    caricaOfficineAdmin.mockRejectedValueOnce(new ErroreModulo('Ricarica non riuscita'));
+    clic(app().querySelector('[data-attiva]'));
+    clic(dialogo()!.querySelector('[data-conferma]'));
+    await attendi();
+
+    expect(attivaOfficina).toHaveBeenCalledTimes(1);
+    expect(attivaOfficina).toHaveBeenCalledWith(ID_A);
+    expect(testo(app().querySelector('[role="alert"]')!)).toBe('Ricarica non riuscita');
+    expect(righe()).toHaveLength(0);
   });
 
   it('errore di attivaOfficina: resta nel dialogo aperto, niente ricarica', async () => {

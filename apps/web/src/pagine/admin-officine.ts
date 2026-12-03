@@ -156,9 +156,10 @@ export async function mostraAdminOfficine(app: HTMLElement): Promise<void> {
             iconaPulsante: attiva ? Check : Pause,
             inCorso: attiva ? 'Attivazione…' : 'Sospensione…',
             origine: pulsante,
-            azione: async () => {
+            ...(attiva ? {} : { campo: { etichetta: 'Motivo (facoltativo)', max: 300 } }),
+            azione: async (motivo) => {
               // Un errore dell'azione resta nel dialogo; quello della ricarica no (l'azione è fatta)
-              await (attiva ? attivaOfficina(o.id) : sospendiOfficina(o.id));
+              await (attiva ? attivaOfficina(o.id) : sospendiOfficina(o.id, motivo));
               try {
                 officine = await caricaOfficineAdmin();
               } catch (errore) {
