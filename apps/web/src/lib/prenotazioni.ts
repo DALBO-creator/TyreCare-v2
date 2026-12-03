@@ -1,4 +1,5 @@
 import {
+  aggiungiGiorni,
   dividiVeicolo,
   normalizzaTarga,
   oggiInItalia,
@@ -373,6 +374,25 @@ export async function contaRichiesteDaConfermare(officinaId: string, dal: string
     .eq('officina_id', officinaId)
     .eq('stato', 'RICHIESTA')
     .gte('giorno', dal);
+  if (error) throw error;
+  return count ?? 0;
+}
+
+/**
+ * Richieste scadute senza risposta (il database non le fa scadere, R51), per l'avviso nella home
+ * dell'officina. Stessa finestra di «Scadute senza risposta» di `pagine/appuntamenti.ts`: gli ultimi 30
+ * giorni. Per la RICHIESTA conta `giorno`, per la PROPOSTA `appuntamento` (dritta T431); essendo un
+ * timestamp, il confronto con `oggi` è a mezzanotte UTC (scarto di 1–2 ore accettato).
+ */
+export async function contaRichiesteScadute(officinaId: string, oggi: string): Promise<number> {
+  const dal = aggiungiGiorni(oggi, -30);
+  const { count, error } = await getSupabase()
+    .from('prenotazioni')
+    .select('id', { count: 'exact', head: true })
+    .eq('officina_id', officinaId)
+    .or(
+      `and(stato.eq.RICHIESTA,giorno.gte.${dal},giorno.lt.${oggi}),and(stato.eq.PROPOSTA,appuntamento.gte.${dal},appuntamento.lt.${oggi})`,
+    );
   if (error) throw error;
   return count ?? 0;
 }

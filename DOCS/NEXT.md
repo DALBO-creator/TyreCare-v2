@@ -18,9 +18,7 @@
 > Dal ciclo 09: T423 (unit test di «Elimina controllo» in Modifica controllo), T424 (rilettura periodica di
 > Richieste su strada che fallisce in silenzio). Dal ciclo 18: T426 (titolo del report pubblico negli
 > errori), T427 (focus dopo attiva/disattiva push), T428 (test della traduzione errori di
-> `lib/affiliazione.ts`). Dal ciclo 15 (20261129): T444 (`messaggioErrore` ed `elencoErrori` duplicate in
-> `importa.ts` e `importa-controlli.ts`: un modulo comune), T445 (un errore con `code: ''` che non è di
-> rete trattato come «senza codice» in `messaggioErrore`). Dal ciclo 18 (20261129): T446 (e2e: bozza tolta
+> `lib/affiliazione.ts`). Dal ciclo 18 (20261129): T446 (e2e: bozza tolta
 > quando la sessione scade sul tablet). Dal ciclo 00 (20261130): T482 (nascondere «Accetta» o avvisare quando
 > l'orario di una PROPOSTA è già passato, invece di aspettare l'errore `PROPOSTA_SCADUTA`), T483 (e2e della
 > proposta spostata a più di 30 giorni dal giorno chiesto che resta negli Appuntamenti dell'officina).
@@ -32,11 +30,11 @@
 > Dal ciclo 18 (20261130): T486 (etichette italiane di `elimina_errori_app` nel «Registro delle azioni»
 > del pannello admin).
 >
-> Ultima sessione: ciclo agenti 20261130-21 (T437 T439): errori della riga «Account» in italiano e
-> «Dettagli dell'azione» accessibili nel registro admin; 17 voci Stripe di `NOTES.md` segnate «Superata».
+> Ultima sessione: ciclo agenti 20261203-18 (T451 T456): messaggi d'errore comuni nelle due pagine d'import;
+> avviso «richieste scadute senza risposta» nella home dell'officina (la parte cliente è T455).
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 30 compiti `pronto` (primi: T451, T455, T456).
+> In coda (ai-org): 28 compiti `pronto`.
 
 **0 — Da chiedere al titolare**
 
