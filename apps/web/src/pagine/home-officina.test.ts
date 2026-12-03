@@ -15,6 +15,7 @@ vi.mock('../lib/officina', () => ({
 }));
 vi.mock('../lib/prenotazioni', () => ({
   contaRichiesteDaConfermare: vi.fn().mockResolvedValue(0),
+  contaRichiesteScadute: vi.fn().mockResolvedValue(0),
 }));
 vi.mock('../lib/dati-officina', () => ({ officinaOffreStrada: vi.fn().mockResolvedValue(false) }));
 vi.mock('../lib/strada-conta', () => ({
@@ -34,6 +35,7 @@ vi.mock('../lib/router', () => ({
 vi.mock('../lib/auth', () => ({ messaggioErrore: () => 'Errore', esci: vi.fn() }));
 vi.mock('../lib/supabase', () => ({ getSupabase: () => ({}), chiaveSessione: () => 'chiave' }));
 
+import { contaRichiesteScadute } from '../lib/prenotazioni';
 import { mostraHomeOfficina, titoloVisibile } from './home-officina';
 
 const dati = {
@@ -77,6 +79,49 @@ describe('link al garage nella home dell’officina', () => {
   it('con più veicoli il testo è al plurale', async () => {
     await monta(3);
     expect(link()?.textContent).toBe('Il tuo garage · 3 veicoli');
+  });
+});
+
+describe('avviso delle richieste scadute nella home dell’officina', () => {
+  const avviso = () =>
+    Array.from(document.querySelectorAll<HTMLAnchorElement>('a.tc-avviso--link')).find((a) =>
+      a.textContent?.includes('senza risposta'),
+    );
+  const testo = () => avviso()?.textContent?.replace(/\s+/g, ' ').trim();
+
+  beforeEach(() => {
+    history.replaceState(null, '', '/');
+    vi.mocked(contaRichiesteScadute).mockReset();
+  });
+
+  it('senza richieste scadute non c’è l’avviso (a titolo disegnato)', async () => {
+    vi.mocked(contaRichiesteScadute).mockResolvedValue(0);
+    await monta();
+    expect(document.querySelector('h1')?.textContent?.trim()).toBe('Ciao, Mario');
+    expect(avviso()).toBeUndefined();
+  });
+
+  it('con una richiesta scaduta il testo è al singolare e porta agli appuntamenti', async () => {
+    vi.mocked(contaRichiesteScadute).mockResolvedValue(1);
+    await monta();
+    expect(testo()).toBe('1 richiesta scaduta senza risposta');
+    expect(avviso()?.getAttribute('href')).toBe('/appuntamenti');
+    expect(avviso()?.querySelector('strong')?.textContent).toBe('1 richiesta scaduta');
+  });
+
+  it('con tre richieste scadute il testo è al plurale', async () => {
+    vi.mocked(contaRichiesteScadute).mockResolvedValue(3);
+    await monta();
+    expect(testo()).toBe('3 richieste scadute senza risposta');
+    expect(avviso()?.getAttribute('href')).toBe('/appuntamenti');
+    expect(avviso()?.querySelector('strong')?.textContent).toBe('3 richieste scadute');
+  });
+
+  it('se il conteggio rifiuta la home si disegna lo stesso, senza avviso', async () => {
+    vi.mocked(contaRichiesteScadute).mockRejectedValue(new Error('rete'));
+    await monta();
+    expect(document.querySelector('h1')?.textContent?.trim()).toBe('Ciao, Mario');
+    expect(avviso()).toBeUndefined();
   });
 });
 

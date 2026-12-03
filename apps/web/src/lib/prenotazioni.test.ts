@@ -9,6 +9,7 @@ import {
   caricaServizio,
   caricaServizi,
   contaRichiesteDaConfermare,
+  contaRichiesteScadute,
   registraClienteDaPrenotazione,
   richiediPrenotazione,
   rispondiPrenotazione,
@@ -209,6 +210,32 @@ describe('contaRichiesteDaConfermare', () => {
   it('un errore di Supabase arriva al chiamante', async () => {
     finto.risultato = { count: null, error: ERRORE_DB };
     await expect(contaRichiesteDaConfermare('o-1', '2026-11-13')).rejects.toBe(ERRORE_DB);
+  });
+});
+
+describe('contaRichiesteScadute', () => {
+  it('restituisce il count con i filtri esatti (officina, RICHIESTA per giorno, PROPOSTA per appuntamento, ultimi 30 giorni)', async () => {
+    finto.risultato = { count: 2, error: null };
+    expect(await contaRichiesteScadute('o-1', '2026-12-03')).toBe(2);
+    expect(from).toHaveBeenCalledWith('prenotazioni');
+    expect(chiamate).toEqual([
+      ['select', 'id', { count: 'exact', head: true }],
+      ['eq', 'officina_id', 'o-1'],
+      [
+        'or',
+        'and(stato.eq.RICHIESTA,giorno.gte.2026-11-03,giorno.lt.2026-12-03),and(stato.eq.PROPOSTA,appuntamento.gte.2026-11-03,appuntamento.lt.2026-12-03)',
+      ],
+    ]);
+  });
+
+  it('count null → 0', async () => {
+    finto.risultato = { count: null, error: null };
+    expect(await contaRichiesteScadute('o-1', '2026-12-03')).toBe(0);
+  });
+
+  it('un errore di Supabase arriva al chiamante', async () => {
+    finto.risultato = { count: null, error: ERRORE_DB };
+    await expect(contaRichiesteScadute('o-1', '2026-12-03')).rejects.toBe(ERRORE_DB);
   });
 });
 
