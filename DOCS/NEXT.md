@@ -21,16 +21,15 @@
 > `lib/affiliazione.ts`). Dal ciclo 18 (20261129): T446 (e2e: bozza tolta
 > quando la sessione scade sul tablet). Dal ciclo 00 (20261130): T483 (e2e della
 > proposta spostata a più di 30 giorni dal giorno chiesto che resta negli Appuntamenti dell'officina).
-> Dal ciclo 03 (20261130): campo facoltativo «Motivo» (max 300) nel dialogo di sospensione di
-> `pagine/admin-officine.ts`, con `rpc('sospendi_officina', { p_officina_id, p_motivo })` e
-> `MOTIVO_TROPPO_LUNGO` tradotto (previsto da T458).
 > Dal ciclo 15 (20261130): T484 (disdetta con due indirizzi diversi: termini → `emailContatti`, «Per le
 > officine» → `CONTATTO_EMAIL`), T485 (`CONTATTO_EMAIL` non segnalato quando resta il segnaposto).
 > Dal ciclo 18 (20261130): T486 (etichette italiane di `elimina_errori_app` nel «Registro delle azioni»
 > del pannello admin).
 >
-> Ultima sessione: ciclo agenti 20261203-21 (T455 T438): richieste e proposte scadute del cliente in
-> «Scadute senza risposta», senza «Accetta» sulla proposta scaduta; focus dopo Attiva/Disattiva negli avvisi.
+> Ultima sessione: ciclo agenti 20261204-00 (T458 T461): motivo facoltativo nel dialogo di sospensione
+> dell'officina; «Elimina questi errori» per ogni gruppo in /admin/errori.
+> Idee in coda dal ciclo 00 (20261204): numero del dialogo «Elimina questi errori» (conta 30 giorni, cancella
+> tutto); unit test del focus sull'h1 in admin-errori e admin-officine; e2e che elimina un gruppo di errori.
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
 > In coda (ai-org): 26 compiti `pronto`.

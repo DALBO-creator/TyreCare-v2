@@ -150,10 +150,22 @@ export async function rifiutaAffiliazione(id: string, motivo?: string): Promise<
   throw error;
 }
 
-/** Sospende l'officina: sparisce ai clienti. */
-export async function sospendiOfficina(id: string): Promise<void> {
-  const { error } = await getSupabase().rpc('sospendi_officina', { p_officina_id: id });
-  if (error) traduciErrore(error);
+/** Sospende l'officina: sparisce ai clienti. Il motivo (facoltativo, max 300) arriva ai titolari; solo se non è vuoto. */
+export async function sospendiOfficina(id: string, motivo?: string): Promise<void> {
+  const m = motivo?.trim();
+  const { error } = await getSupabase().rpc(
+    'sospendi_officina',
+    m ? { p_officina_id: id, p_motivo: m } : { p_officina_id: id },
+  );
+  if (!error) return;
+  if (error.message === 'MOTIVO_TROPPO_LUNGO') {
+    throw new ErroreModulo(
+      ERRORI_RIFIUTO['MOTIVO_TROPPO_LUNGO']!,
+      undefined,
+      'MOTIVO_TROPPO_LUNGO',
+    );
+  }
+  traduciErrore(error);
 }
 
 // ---------------------------------------------------------------------------------------------------

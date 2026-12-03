@@ -1,6 +1,7 @@
-import { Bug } from 'lucide';
+import { Bug, Trash2 } from 'lucide';
 import {
   caricaErroriApp,
+  eliminaGruppoErrori,
   raggruppaErrori,
   type GruppoErrori,
   type RigaErrore,
@@ -9,6 +10,7 @@ import { formattaDataOra } from '../lib/admin';
 import { esc } from '../lib/html';
 import { caricaDatiUtente } from '../lib/profilo';
 import { ancoraAttuale, visualizzazioneCorrente } from '../lib/router';
+import { chiediConferma } from '../ui/conferma';
 import { icona } from '../ui/icone';
 import { caricamento, paginaApp } from '../ui/layout';
 import { gestisciErroreCaricamento, intestazioneSottopagina } from './comune';
@@ -36,7 +38,7 @@ function occorrenza(o: RigaErrore): string {
     </div>`;
 }
 
-function gruppo(g: GruppoErrori): string {
+function gruppo(g: GruppoErrori, indice: number): string {
   return `
     <details class="tc-lista__riga flex-column align-items-stretch">
       <summary class="text-break">
@@ -49,6 +51,9 @@ function gruppo(g: GruppoErrori): string {
         </small>
       </summary>
       <div class="tc-lista mt-2">${g.occorrenze.map(occorrenza).join('')}</div>
+      <button type="button" class="btn tc-pulsante-elimina mt-2" data-elimina-gruppo="${indice}">
+        ${icona(Trash2)} Elimina questi errori
+      </button>
     </details>`;
 }
 
@@ -73,16 +78,50 @@ export async function mostraAdminErrori(app: HTMLElement): Promise<void> {
   }
   if (!ancoraAttuale(n)) return;
 
-  app.innerHTML = paginaApp(`
-    ${intestazioneSottopagina(TITOLO, 'Amministratore')}
-    <div class="tc-contenuto">
-      ${
-        gruppi.length
-          ? `<div class="tc-lista">${gruppi.map(gruppo).join('')}</div>`
-          : `<div class="tc-vuoto">
-              <span class="tc-vuoto__icona">${icona(Bug)}</span>
-              <p class="tc-vuoto__titolo">Nessun errore negli ultimi 30 giorni</p>
-            </div>`
-      }
-    </div>`);
+  const disegna = () => {
+    app.innerHTML = paginaApp(`
+      ${intestazioneSottopagina(TITOLO, 'Amministratore')}
+      <div class="tc-contenuto">
+        ${
+          gruppi.length
+            ? `<div class="tc-lista">${gruppi.map(gruppo).join('')}</div>`
+            : `<div class="tc-vuoto">
+                <span class="tc-vuoto__icona">${icona(Bug)}</span>
+                <p class="tc-vuoto__titolo">Nessun errore negli ultimi 30 giorni</p>
+              </div>`
+        }
+      </div>`);
+
+    app.querySelectorAll<HTMLButtonElement>('[data-elimina-gruppo]').forEach((pulsante) => {
+      const g = gruppi[Number(pulsante.getAttribute('data-elimina-gruppo'))];
+      if (!g) return;
+      pulsante.addEventListener('click', () =>
+        chiediConferma({
+          titolo: 'Eliminare questi errori?',
+          testo: `Elimini ${g.volte} ${g.volte === 1 ? 'segnalazione' : 'segnalazioni'} di «${g.messaggio}»? Non si possono recuperare.`,
+          pulsante: 'Elimina',
+          origine: pulsante,
+          azione: async () => {
+            // Un errore dell'azione resta nel dialogo; quello della ricarica no (l'azione è fatta)
+            await eliminaGruppoErrori(g.messaggio);
+            try {
+              gruppi = raggruppaErrori(await caricaErroriApp());
+            } catch (errore) {
+              await gestisciErroreCaricamento(app, n, errore);
+              return;
+            }
+            if (!ancoraAttuale(n)) return;
+            disegna();
+            // Il pulsante è sparito: il focus va al titolo. Finché il dialogo modale è aperto la pagina è
+            // inerte e focus() non farebbe nulla: si aspetta la chiusura.
+            const dialogo = document.querySelector<HTMLDialogElement>('dialog.tc-dialogo');
+            const aTitolo = () => app.querySelector<HTMLElement>('h1')?.focus();
+            if (dialogo?.open) dialogo.addEventListener('close', aTitolo, { once: true });
+            else aTitolo();
+          },
+        }),
+      );
+    });
+  };
+  disegna();
 }

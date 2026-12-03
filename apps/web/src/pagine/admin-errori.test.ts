@@ -1,21 +1,25 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { formattaDataOra } from '../lib/admin';
+import { ErroreModulo } from '../lib/errori';
 import type * as M_admin_errori from '../lib/admin-errori';
 import type { RigaErrore } from '../lib/admin-errori';
 import type * as M_profilo from '../lib/profilo';
 import type * as M_router from '../lib/router';
 import type * as M_comune from './comune';
 
-const { caricaDatiUtente, caricaErroriApp, gestisciErroreCaricamento } = vi.hoisted(() => ({
-  caricaDatiUtente: vi.fn(),
-  caricaErroriApp: vi.fn(),
-  gestisciErroreCaricamento: vi.fn(),
-}));
+const { caricaDatiUtente, caricaErroriApp, eliminaGruppoErrori, gestisciErroreCaricamento } =
+  vi.hoisted(() => ({
+    caricaDatiUtente: vi.fn(),
+    caricaErroriApp: vi.fn(),
+    eliminaGruppoErrori: vi.fn(),
+    gestisciErroreCaricamento: vi.fn(),
+  }));
 
 vi.mock('../lib/admin-errori', async (importOriginal) => ({
   ...(await importOriginal<typeof M_admin_errori>()),
   caricaErroriApp,
+  eliminaGruppoErrori,
 }));
 vi.mock('../lib/profilo', async (importOriginal) => ({
   ...(await importOriginal<typeof M_profilo>()),
@@ -156,5 +160,109 @@ describe('pagina admin: Errori dell’app', () => {
     await mostraAdminErrori(app);
     expect(gestisciErroreCaricamento).toHaveBeenCalledWith(app, 1, errore);
     expect(app.querySelector('details')).toBeNull();
+  });
+
+  describe('eliminazione di un gruppo', () => {
+    const dialogo = () => document.querySelector<HTMLDialogElement>('dialog.tc-dialogo');
+    const clic = (el: Element | null | undefined) => (el as HTMLElement).click();
+    const attendi = () => new Promise((r) => setTimeout(r, 0));
+    const testo = (el: Element) => el.textContent!.replace(/\s+/g, ' ').trim();
+    const pulsanti = () => [...app.querySelectorAll<HTMLElement>('[data-elimina-gruppo]')];
+    const messaggi = () => [...app.querySelectorAll('summary strong')].map((e) => e.textContent);
+
+    const DUE_GRUPPI = [
+      riga({ id: 'a', messaggio: 'Vecchio', created_at: '2026-11-01T08:00:00Z' }),
+      riga({ id: 'b', messaggio: 'Nuovo', created_at: '2026-11-27T08:00:00Z' }),
+      riga({ id: 'c', messaggio: 'Nuovo', created_at: '2026-11-26T08:00:00Z' }),
+    ];
+
+    it('un pulsante per gruppo, dentro details e fuori da summary', async () => {
+      caricaErroriApp.mockResolvedValue(DUE_GRUPPI);
+      await mostraAdminErrori(app);
+      expect(pulsanti()).toHaveLength(2);
+      expect(pulsanti().map(testo)).toEqual(['Elimina questi errori', 'Elimina questi errori']);
+      for (const p of pulsanti()) {
+        expect(p.closest('details')).not.toBeNull();
+        expect(p.closest('summary')).toBeNull();
+      }
+    });
+
+    it('nessun pulsante senza errori', async () => {
+      caricaErroriApp.mockResolvedValue([]);
+      await mostraAdminErrori(app);
+      expect(pulsanti()).toHaveLength(0);
+    });
+
+    it('dialogo: testo al plurale e al singolare', async () => {
+      caricaErroriApp.mockResolvedValue(DUE_GRUPPI);
+      await mostraAdminErrori(app);
+      clic(pulsanti()[0]);
+      expect(testo(dialogo()!.querySelector('h2')!)).toBe('Eliminare questi errori?');
+      expect(testo(dialogo()!.querySelector('#tc-dialogo-testo')!)).toBe(
+        'Elimini 2 segnalazioni di «Nuovo»? Non si possono recuperare.',
+      );
+      expect(testo(dialogo()!.querySelector('[data-conferma]')!)).toBe('Elimina');
+      clic(dialogo()!.querySelector('[data-annulla]'));
+      clic(pulsanti()[1]);
+      expect(testo(dialogo()!.querySelector('#tc-dialogo-testo')!)).toBe(
+        'Elimini 1 segnalazione di «Vecchio»? Non si possono recuperare.',
+      );
+    });
+
+    it('«Annulla» non elimina né ricarica', async () => {
+      caricaErroriApp.mockResolvedValue(DUE_GRUPPI);
+      await mostraAdminErrori(app);
+      caricaErroriApp.mockClear();
+      clic(pulsanti()[0]);
+      clic(dialogo()!.querySelector('[data-annulla]'));
+      await attendi();
+      expect(eliminaGruppoErrori).not.toHaveBeenCalled();
+      expect(caricaErroriApp).not.toHaveBeenCalled();
+      expect(dialogo()).toBeNull();
+      expect(messaggi()).toEqual(['Nuovo', 'Vecchio']);
+    });
+
+    it('conferma: elimina una volta, rilegge e il gruppo sparisce', async () => {
+      caricaErroriApp.mockResolvedValueOnce(DUE_GRUPPI);
+      await mostraAdminErrori(app);
+      eliminaGruppoErrori.mockResolvedValue(2);
+      caricaErroriApp.mockResolvedValueOnce([DUE_GRUPPI[0]]);
+      clic(pulsanti()[0]);
+      expect(eliminaGruppoErrori).not.toHaveBeenCalled();
+      clic(dialogo()!.querySelector('[data-conferma]'));
+      await attendi();
+      expect(eliminaGruppoErrori).toHaveBeenCalledTimes(1);
+      expect(eliminaGruppoErrori).toHaveBeenCalledWith('Nuovo');
+      expect(caricaErroriApp).toHaveBeenCalledTimes(2);
+      expect(messaggi()).toEqual(['Vecchio']);
+      expect(pulsanti()).toHaveLength(1);
+      expect(dialogo()).toBeNull();
+    });
+
+    it('errore dell’eliminazione: nel dialogo ancora aperto, niente ricarica', async () => {
+      caricaErroriApp.mockResolvedValue(DUE_GRUPPI);
+      await mostraAdminErrori(app);
+      eliminaGruppoErrori.mockRejectedValue(new ErroreModulo('Non consentito'));
+      caricaErroriApp.mockClear();
+      clic(pulsanti()[0]);
+      clic(dialogo()!.querySelector('[data-conferma]'));
+      await attendi();
+      expect(testo(dialogo()!.querySelector('[role="alert"]')!)).toBe('Non consentito');
+      expect(dialogo()!.hasAttribute('open')).toBe(true);
+      expect(caricaErroriApp).not.toHaveBeenCalled();
+      expect(messaggi()).toEqual(['Nuovo', 'Vecchio']);
+    });
+
+    it('ricarica fallita dopo l’eliminazione: gestisciErroreCaricamento', async () => {
+      caricaErroriApp.mockResolvedValueOnce(DUE_GRUPPI);
+      await mostraAdminErrori(app);
+      eliminaGruppoErrori.mockResolvedValue(2);
+      const errore = new Error('rete');
+      caricaErroriApp.mockRejectedValueOnce(errore);
+      clic(pulsanti()[0]);
+      clic(dialogo()!.querySelector('[data-conferma]'));
+      await attendi();
+      expect(gestisciErroreCaricamento).toHaveBeenCalledWith(app, 1, errore);
+    });
   });
 });

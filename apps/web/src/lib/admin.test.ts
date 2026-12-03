@@ -257,6 +257,38 @@ describe.each([
   });
 });
 
+describe('sospendiOfficina con motivo', () => {
+  beforeEach(() => {
+    rpc.mockReset();
+  });
+
+  it('il motivo ripulito va in p_motivo', async () => {
+    rpc.mockResolvedValueOnce({ error: null });
+    await expect(sospendiOfficina('o1', '  Chiusa  ')).resolves.toBeUndefined();
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith('sospendi_officina', {
+      p_officina_id: 'o1',
+      p_motivo: 'Chiusa',
+    });
+  });
+
+  it('un motivo di soli spazi non manda p_motivo', async () => {
+    rpc.mockResolvedValueOnce({ error: null });
+    await sospendiOfficina('o1', '   ');
+    expect(rpc).toHaveBeenCalledWith('sospendi_officina', { p_officina_id: 'o1' });
+  });
+
+  it('MOTIVO_TROPPO_LUNGO → testo e codice esatti', async () => {
+    rpc.mockResolvedValueOnce({ error: { message: 'MOTIVO_TROPPO_LUNGO', code: 'P0001' } });
+    const e = await sospendiOfficina('o1', 'x'.repeat(301)).catch((x: unknown) => x);
+    expect(e).toBeInstanceOf(ErroreModulo);
+    expect((e as ErroreModulo).message).toBe(
+      'Il motivo è troppo lungo (al massimo 300 caratteri).',
+    );
+    expect((e as ErroreModulo).codice).toBe('MOTIVO_TROPPO_LUNGO');
+  });
+});
+
 describe('contaOfficineInAttesa', () => {
   beforeEach(() => {
     rpc.mockReset();

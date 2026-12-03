@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { caricaErroriApp, raggruppaErrori, type RigaErrore } from './admin-errori';
+import {
+  caricaErroriApp,
+  eliminaGruppoErrori,
+  raggruppaErrori,
+  type RigaErrore,
+} from './admin-errori';
+import { ErroreModulo } from './errori';
 
 const catena = {
   select: vi.fn(),
@@ -8,7 +14,8 @@ const catena = {
   range: vi.fn(),
 };
 const from = vi.fn();
-vi.mock('./supabase', () => ({ getSupabase: () => ({ from }) }));
+const rpc = vi.fn();
+vi.mock('./supabase', () => ({ getSupabase: () => ({ from, rpc }) }));
 
 const r = (id: string, over: Partial<RigaErrore> = {}): RigaErrore => ({
   id,
@@ -101,5 +108,36 @@ describe('caricaErroriApp', () => {
   it('lancia l’errore del database', async () => {
     catena.range.mockResolvedValue({ data: null, error: new Error('no') });
     await expect(caricaErroriApp()).rejects.toThrow('no');
+  });
+});
+
+describe('eliminaGruppoErrori', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('chiama elimina_errori_app con il messaggio e restituisce il numero', async () => {
+    rpc.mockResolvedValue({ data: 3, error: null });
+    await expect(eliminaGruppoErrori('guasto')).resolves.toBe(3);
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith('elimina_errori_app', { p_messaggio: 'guasto' });
+  });
+
+  it('dato nullo → 0', async () => {
+    rpc.mockResolvedValue({ data: null, error: null });
+    await expect(eliminaGruppoErrori('x')).resolves.toBe(0);
+  });
+
+  it('42501 → testo del pannello', async () => {
+    rpc.mockResolvedValue({ data: null, error: { message: 'denied', code: '42501' } });
+    const esito = eliminaGruppoErrori('x');
+    await expect(esito).rejects.toBeInstanceOf(ErroreModulo);
+    await expect(esito).rejects.toThrow(
+      'Serve l’accesso da amministratore con la verifica in due passaggi: ricarica la pagina.',
+    );
+  });
+
+  it('altro errore → rilanciato così com’è', async () => {
+    const errore = { message: 'boom', code: 'XX000' };
+    rpc.mockResolvedValue({ data: null, error: errore });
+    await expect(eliminaGruppoErrori('x')).rejects.toBe(errore);
   });
 });

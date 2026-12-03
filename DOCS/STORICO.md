@@ -4,6 +4,28 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-04 — ciclo 20261204-00 — T458 T461
+
+**Fatto**
+
+- T458: il dialogo «Sospendere l'officina?» ha il campo facoltativo «Motivo» (max 300) che
+  `sospendiOfficina(id, motivo?)` manda a `sospendi_officina` come `p_motivo`; provato anche «azione riuscita,
+  ricarica fallita». Chiude le idee T276 e T422.
+- T461: nella pagina /admin/errori ogni gruppo ha «Elimina questi errori» con conferma: chiama
+  `elimina_errori_app` e ridisegna senza il gruppo; 12 test nuovi.
+
+**Verifica**
+
+- Gate del supervisore approvato al primo giro (2/2). Prova d'insieme verde: 1459 test; JS iniziale 69,3 kB
+  gzip.
+
+**Idee nuove**
+
+- Dialogo «Elimina questi errori»: «N segnalazioni» conta solo gli ultimi 30 giorni ma `elimina_errori_app`
+  cancella tutte le righe del messaggio: mostrare il numero restituito o togliere il numero.
+- Unit test del focus sull'h1 dopo la chiusura del dialogo in admin-errori e admin-officine.
+- e2e che elimina un gruppo di errori (serve un errore di prova).
+
 ### Sessione agenti — 2026-12-03 — ciclo 20261203-21 — T455 T438
 
 **Fatto**
