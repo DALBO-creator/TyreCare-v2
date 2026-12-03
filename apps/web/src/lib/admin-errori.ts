@@ -1,4 +1,5 @@
 import { leggiTutte } from './a-pagine';
+import { traduciErrorePannello } from './admin-pannello';
 import { getSupabase } from './supabase';
 
 /**
@@ -73,4 +74,11 @@ export async function caricaErroriApp(adesso: Date = new Date()): Promise<RigaEr
       .order('id')
       .range(inizio, fine),
   );
+}
+
+/** Elimina tutte le segnalazioni con quel messaggio (T461); restituisce quante ne ha tolte. */
+export async function eliminaGruppoErrori(messaggio: string): Promise<number> {
+  const { data, error } = await getSupabase().rpc('elimina_errori_app', { p_messaggio: messaggio });
+  if (error) traduciErrorePannello(error);
+  return data ?? 0;
 }
