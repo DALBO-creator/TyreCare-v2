@@ -34,7 +34,7 @@ import {
   passiPrimiPassi,
   type PassoPrimiPassi,
 } from '../lib/primi-passi';
-import { contaRichiesteDaConfermare } from '../lib/prenotazioni';
+import { contaRichiesteDaConfermare, contaRichiesteScadute } from '../lib/prenotazioni';
 import type { DatiUtente } from '../lib/profilo';
 import { ancoraAttuale, mostraPagina } from '../lib/router';
 import { contaRichiesteStradaVicine } from '../lib/strada-conta';
@@ -78,14 +78,16 @@ export async function mostraHomeOfficina(
 
   let veicoli: VeicoloInElenco[];
   let richieste: number;
+  let scadute: number;
   let passi: PassoPrimiPassi[] | null;
   let strada: boolean;
   let vicine: number;
   try {
-    [veicoli, richieste, passi, { strada, vicine }] = await Promise.all([
+    [veicoli, richieste, scadute, passi, { strada, vicine }] = await Promise.all([
       caricaVeicoli({ officinaId: attiva.officina.id }),
       // Solo un avviso: se non si legge, la home si mostra lo stesso
       contaRichiesteDaConfermare(attiva.officina.id, oggiInItalia()).catch(() => 0),
+      contaRichiesteScadute(attiva.officina.id, oggiInItalia()).catch(() => 0),
       // Solo per il titolare, ed è un aiuto: se non si legge, la home si mostra senza la carta
       eTitolare(dati.officine, attiva.officina.id)
         ? leggiStatoPrimiPassi(attiva.officina.id).then(passiPrimiPassi, () => null)
@@ -141,6 +143,18 @@ export async function mostraHomeOfficina(
               <p class="mb-0">
                 <strong>${richieste === 1 ? '1 richiesta' : `${richieste} richieste`} di appuntamento</strong>
                 da confermare
+              </p>
+              ${icona(ChevronRight)}
+            </a>`
+          : ''
+      }
+      ${
+        scadute
+          ? `<a class="tc-avviso tc-avviso--giallo tc-avviso--link" href="/appuntamenti">
+              ${icona(CalendarClock)}
+              <p class="mb-0">
+                <strong>${scadute === 1 ? '1 richiesta scaduta' : `${scadute} richieste scadute`}</strong>
+                senza risposta
               </p>
               ${icona(ChevronRight)}
             </a>`
