@@ -4,6 +4,22 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-03 — ciclo 20261203-21 — T455 T438
+
+**Fatto**
+
+- T455: nell'elenco del cliente le richieste col giorno passato e le proposte con l'orario passato vanno in
+  «Scadute senza risposta», con un paragrafo su cosa fare; nel dettaglio avviso giallo e la proposta scaduta
+  non offre più «Accetta il nuovo orario» (resta «Non va bene, annulla»); 5 test nuovi, prova di mutazione.
+  Chiude le idee T443 e T482.
+- T438: la sezione «Avvisi sul telefono» dopo il clic su «Attiva»/«Disattiva» (riuscito o fallito) porta il
+  focus sul nuovo pulsante o, se non c'è, sul titolo; all'apertura non sposta il focus; 7 test nuovi, prova
+  di mutazione. Chiude l'idea T427.
+
+**Verifica**
+
+- Gate del supervisore approvato al primo giro. Prova d'insieme verde: 125 file, 1442 test.
+
 ### Sessione agenti — 2026-12-03 — ciclo 20261203-18 — T451 T456
 
 **Fatto**

@@ -232,6 +232,47 @@ describe('appuntamento: pulsanti del cliente', () => {
   });
 });
 
+describe('appuntamento: richieste e proposte scadute (cliente)', () => {
+  const avviso = () => norm(azioni().querySelector('[role="status"]')?.textContent);
+
+  it('RICHIESTA di ieri: avviso giallo e «Annulla la richiesta»', async () => {
+    await apri({ stato: 'RICHIESTA', giorno: IERI });
+    expect(avviso()).toBe(
+      "Il giorno chiesto è passato senza una risposta dell'officina: annulla la richiesta e chiedi un nuovo appuntamento.",
+    );
+    expect(pulsanti()).toEqual(['Annulla la richiesta']);
+  });
+
+  it('PROPOSTA con l’orario già passato: avviso, nessun «Accetta», resta «Non va bene, annulla» e il telefono', async () => {
+    await apri({
+      stato: 'PROPOSTA',
+      giorno: DOMANI,
+      appuntamento: new Date(Date.now() - 3600_000).toISOString(),
+      officina: {
+        ragione_sociale: 'Gomme Rossi',
+        indirizzo: 'Via Roma 1',
+        citta: 'Milano',
+        telefono: '02 123 456',
+      },
+    });
+    expect(avviso()).toBe(
+      "L'orario proposto è già passato: annulla e chiedi un nuovo appuntamento.",
+    );
+    expect(app().querySelector('[data-accetta]')).toBeNull();
+    expect(pulsanti()).toEqual(['Non va bene, annulla', 'Chiama Gomme Rossi']);
+    expect(trova('Chiama Gomme Rossi')?.getAttribute('href')).toBe('tel:02123456');
+  });
+
+  it('PROPOSTA con l’orario fra un’ora: «Accetta il nuovo orario» c’è ancora, senza avviso di scadenza', async () => {
+    await apri({
+      stato: 'PROPOSTA',
+      appuntamento: new Date(Date.now() + 3600_000).toISOString(),
+    });
+    expect(pulsanti()).toEqual(['Accetta il nuovo orario', 'Non va bene, annulla']);
+    expect(avviso()).toBe("L'officina ti propone questo orario. Va bene per te?");
+  });
+});
+
 describe('appuntamento: pulsanti dell’officina', () => {
   it('RICHIESTA: modulo con «Ora, …», «Conferma appuntamento», proponi e rifiuta', async () => {
     await apri({ stato: 'RICHIESTA' }, true);
@@ -574,6 +615,44 @@ describe('elenco appuntamenti', () => {
     expect(norm(riga.querySelector('small')?.textContent)).toBe('Gomme Rossi');
     expect(app().querySelector('a[href="/officine"]')).not.toBeNull();
     expect(app().querySelector('a[href="/servizi"]')).toBeNull();
+  });
+});
+
+describe('elenco appuntamenti: scadute del cliente', () => {
+  it('cliente: richiesta di ieri e proposta di un’ora fa vanno in «Scadute senza risposta», tra le due sezioni', async () => {
+    await apriElenco(
+      [
+        prenotazione({ id: idRiga(1), stato: 'RICHIESTA', giorno: IERI }),
+        prenotazione({
+          id: idRiga(2),
+          stato: 'PROPOSTA',
+          giorno: OGGI,
+          appuntamento: new Date(Date.now() - 3600_000).toISOString(),
+        }),
+        prenotazione({
+          id: idRiga(3),
+          stato: 'CONFERMATA',
+          giorno: DOMANI,
+          appuntamento: `${DOMANI}T09:30:00Z`,
+        }),
+        prenotazione({ id: idRiga(4), stato: 'ANNULLATA', giorno: DOMANI }),
+      ],
+      false,
+    );
+    expect(titoliH2()).toEqual(['In programma', 'Scadute senza risposta', 'Passati e annullati']);
+    expect(linkDi('tc-in-corso')).toEqual([href(3)]);
+    expect(linkDi('tc-scadute-cliente')).toEqual([href(1), href(2)]);
+    expect(linkDi('tc-storico-app')).toEqual([href(4)]);
+    expect(norm(app().querySelector('#tc-scadute-cliente ~ p')?.textContent)).toBe(
+      "L'officina non ha risposto in tempo: annulla la richiesta e chiedine un'altra.",
+    );
+  });
+
+  it('cliente senza scadute: niente sezione e niente paragrafo di spiegazione', async () => {
+    await apriElenco([prenotazione({ id: idRiga(1), stato: 'RICHIESTA', giorno: DOMANI })], false);
+    expect(titoliH2()).toEqual(['In programma']);
+    expect(app().querySelector('#tc-scadute-cliente')).toBeNull();
+    expect(app().textContent).not.toContain("L'officina non ha risposto in tempo");
   });
 });
 

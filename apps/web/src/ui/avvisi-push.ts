@@ -62,7 +62,7 @@ function sezione(t: Testo, errore: string): string {
     <section class="tc-push" aria-labelledby="tc-push-titolo">
       <span class="tc-lista__icona">${icona(Smartphone)}</span>
       <div class="tc-push__testo">
-        <h2 id="tc-push-titolo" class="tc-push__titolo">${esc(t.titolo)}</h2>
+        <h2 id="tc-push-titolo" class="tc-push__titolo" tabindex="-1">${esc(t.titolo)}</h2>
         <p class="mb-0">${esc(t.testo)}</p>
         ${errore ? `<p class="tc-push__errore mb-0" role="alert">${esc(errore)}</p>` : ''}
         ${
@@ -85,7 +85,7 @@ export async function collegaAvvisiPush(
   { invito = false } = {},
 ): Promise<void> {
   const testi = invito ? INVITO : PUSH;
-  const disegna = (stato: StatoPush, errore = '') => {
+  const disegna = (stato: StatoPush, errore = '', focus = false) => {
     const t = testi[stato] ?? PUSH[stato];
     contenitore.innerHTML = sezione(t, errore);
     contenitore.querySelector<HTMLButtonElement>('[data-push]')?.addEventListener('click', (e) => {
@@ -93,14 +93,22 @@ export async function collegaAvvisiPush(
       pulsante.disabled = true;
       const azione = pulsante.dataset.push === 'attiva' ? attivaPush : disattivaPush;
       azione()
-        .then((nuovo) => disegna(nuovo))
+        .then((nuovo) => disegna(nuovo, '', true))
         .catch(() =>
           disegna(
             stato,
             'Non è stato possibile cambiare gli avvisi. Controlla la connessione e riprova.',
+            true,
           ),
         );
     });
+    // Dopo un clic il pulsante vecchio sparisce: il focus passa al nuovo pulsante o al titolo
+    if (focus) {
+      (
+        contenitore.querySelector<HTMLElement>('[data-push]') ??
+        contenitore.querySelector<HTMLElement>('#tc-push-titolo')
+      )?.focus();
+    }
   };
   let stato: StatoPush;
   try {

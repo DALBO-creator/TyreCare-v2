@@ -17,10 +17,9 @@
 > Idee in coda dai test del ciclo 21: T417 (test del titolare di un'altra officina in Proponi/Rifiuta).
 > Dal ciclo 09: T423 (unit test di «Elimina controllo» in Modifica controllo), T424 (rilettura periodica di
 > Richieste su strada che fallisce in silenzio). Dal ciclo 18: T426 (titolo del report pubblico negli
-> errori), T427 (focus dopo attiva/disattiva push), T428 (test della traduzione errori di
+> errori), T428 (test della traduzione errori di
 > `lib/affiliazione.ts`). Dal ciclo 18 (20261129): T446 (e2e: bozza tolta
-> quando la sessione scade sul tablet). Dal ciclo 00 (20261130): T482 (nascondere «Accetta» o avvisare quando
-> l'orario di una PROPOSTA è già passato, invece di aspettare l'errore `PROPOSTA_SCADUTA`), T483 (e2e della
+> quando la sessione scade sul tablet). Dal ciclo 00 (20261130): T483 (e2e della
 > proposta spostata a più di 30 giorni dal giorno chiesto che resta negli Appuntamenti dell'officina).
 > Dal ciclo 03 (20261130): campo facoltativo «Motivo» (max 300) nel dialogo di sospensione di
 > `pagine/admin-officine.ts`, con `rpc('sospendi_officina', { p_officina_id, p_motivo })` e
@@ -30,11 +29,11 @@
 > Dal ciclo 18 (20261130): T486 (etichette italiane di `elimina_errori_app` nel «Registro delle azioni»
 > del pannello admin).
 >
-> Ultima sessione: ciclo agenti 20261203-18 (T451 T456): messaggi d'errore comuni nelle due pagine d'import;
-> avviso «richieste scadute senza risposta» nella home dell'officina (la parte cliente è T455).
+> Ultima sessione: ciclo agenti 20261203-21 (T455 T438): richieste e proposte scadute del cliente in
+> «Scadute senza risposta», senza «Accetta» sulla proposta scaduta; focus dopo Attiva/Disattiva negli avvisi.
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 28 compiti `pronto`.
+> In coda (ai-org): 26 compiti `pronto`.
 
 **0 — Da chiedere al titolare**
 
