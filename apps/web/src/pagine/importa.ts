@@ -10,7 +10,6 @@ import {
   type RigaImport,
   type Tabella,
 } from '@tyrecare/shared';
-import { codiceErrore } from '../lib/errori';
 import { esc } from '../lib/html';
 import {
   annullaImport,
@@ -29,7 +28,6 @@ import {
   type MappaturaSalvata,
 } from '../lib/importa';
 import { caricaContestoOfficina, eTitolare } from '../lib/officina';
-import { erroreDiConnessione } from '../lib/rete';
 import { scaricaCsv } from '../lib/scarica';
 import { ancoraAttuale, visualizzazioneCorrente } from '../lib/router';
 import { icona } from '../ui/icone';
@@ -49,6 +47,10 @@ import {
   intestazioneSottopagina,
   vaiConConferma,
 } from './comune';
+import { messaggioErrore, righeErrori } from './importa-errori';
+
+// Il test di `messaggioErrore` la importa da qui.
+export { messaggioErrore } from './importa-errori';
 
 // Import di clienti e veicoli dal gestionale (PLAN P8): `/clienti/importa`, solo per il TITOLARE.
 // 1. si sceglie il file CSV o Excel (letto nel browser); se le intestazioni non sono tutte riconosciute
@@ -56,9 +58,6 @@ import {
 //    chiede al database una simulazione;
 // 2. l'anteprima mostra quanti clienti e veicoli sarebbero nuovi o aggiornati e le righe con errori;
 // 3. "Importa" scrive tutto in una transazione; sotto, il registro degli import passati.
-
-/** Errori mostrati nell'anteprima: oltre, si chiede di correggere il file e riprovare. */
-const MAX_ERRORI_MOSTRATI = 100;
 
 const plurale = (n: number, uno: string, tanti: string) => (n === 1 ? `1 ${uno}` : `${n} ${tanti}`);
 
@@ -190,20 +189,6 @@ const pulsanteCambia = () =>
 /** Avviso rosso dentro l'anteprima. */
 const avvisoErrore = (messaggio: string) => `
   <div class="tc-avviso tc-avviso--rosso" role="alert"><p class="mb-0">${esc(messaggio)}</p></div>`;
-
-/** Messaggio leggibile per un errore della funzione d'import. */
-export function messaggioErrore(errore: unknown): string {
-  if (codiceErrore(errore) === '42501') {
-    return "Solo il titolare dell'officina può importare i dati dal gestionale.";
-  }
-  if (erroreDiConnessione(errore)) {
-    return 'Non riusciamo a contattare il server. Controlla la connessione e riprova.';
-  }
-  if (codiceErrore(errore) === undefined) {
-    return "Qualcosa è andato storto durante l'import. Riprova tra poco; se succede ancora, scrivici dal Profilo con «Invia un commento su TyreCare».";
-  }
-  return `Il database ha rifiutato i dati (${String((errore as Error).message)}). Controlla il file e riprova.`;
-}
 
 /** Tutto ciò che serve per mostrare i passi dopo la lettura del file. */
 interface ContestoImport {
@@ -489,7 +474,6 @@ function riepilogo(c: ConteggiImport): string {
 }
 
 function elencoErrori(errori: { numero: number; messaggio: string }[], scartate: number): string {
-  const mostrati = errori.slice(0, MAX_ERRORI_MOSTRATI);
   return `
     <div class="tc-avviso tc-avviso--giallo" role="status">
       <p class="mb-0">
@@ -498,23 +482,7 @@ function elencoErrori(errori: { numero: number; messaggio: string }[], scartate:
         e, dopo averle corrette nel file, ricaricarlo: le righe già importate non si duplicano.
       </p>
     </div>
-    <ul class="tc-lista tc-import__errori" aria-label="Righe con errori">
-      ${mostrati
-        .map(
-          (e) => `
-        <li class="tc-lista__riga">
-          <span class="tc-lista__testo">Riga ${e.numero}<small>${esc(e.messaggio)}</small></span>
-        </li>`,
-        )
-        .join('')}
-    </ul>
-    ${
-      errori.length > mostrati.length
-        ? `<p class="text-body-secondary small mb-0">
-            ${errori.length - mostrati.length === 1 ? 'E un altro errore.' : `E altri ${errori.length - mostrati.length} errori.`}
-          </p>`
-        : ''
-    }
+    ${righeErrori(errori)}
     <button type="button" class="btn btn-outline-light w-100" data-scarica-errori>
       ${icona(Download)} Scarica le righe con errori
     </button>`;
