@@ -14,6 +14,7 @@ const {
   rispondiPrenotazione,
   rispondiProposta,
   annullaPrenotazione,
+  registraClienteDaPrenotazione,
   caricaDatiUtente,
   rpc,
   vaiA,
@@ -25,6 +26,7 @@ const {
   rispondiPrenotazione: vi.fn(),
   rispondiProposta: vi.fn(),
   annullaPrenotazione: vi.fn(),
+  registraClienteDaPrenotazione: vi.fn(),
   caricaDatiUtente: vi.fn(),
   rpc: vi.fn(),
   vaiA: vi.fn(),
@@ -40,6 +42,7 @@ vi.mock('../lib/prenotazioni', async (importOriginal) => ({
   rispondiPrenotazione,
   rispondiProposta,
   annullaPrenotazione,
+  registraClienteDaPrenotazione,
 }));
 vi.mock('../lib/profilo', async (importOriginal) => ({
   ...(await importOriginal<typeof M_profilo>()),
@@ -164,6 +167,7 @@ beforeEach(() => {
     rispondiPrenotazione,
     rispondiProposta,
     annullaPrenotazione,
+    registraClienteDaPrenotazione,
     caricaDatiUtente,
     rpc,
     vaiA,
@@ -174,6 +178,7 @@ beforeEach(() => {
   rispondiPrenotazione.mockResolvedValue(undefined);
   rispondiProposta.mockResolvedValue(undefined);
   annullaPrenotazione.mockResolvedValue(undefined);
+  registraClienteDaPrenotazione.mockResolvedValue('44444444-4444-4444-8444-444444444444');
   // happy-dom: showModal/close minimi se mancano
   const proto = HTMLDialogElement.prototype;
   if (typeof proto.showModal !== 'function') {
@@ -430,6 +435,97 @@ describe('appuntamento: azioni', () => {
     dialogo()!.querySelector<HTMLButtonElement>('[data-annulla]')!.click();
     expect(dialogo()).toBeNull();
     expect(annullaPrenotazione).not.toHaveBeenCalled();
+  });
+
+  it('«Conferma appuntamento» con l’ora 15:30: CONFERMA con l’istante italiano e messaggio di conferma', async () => {
+    await apri({ stato: 'RICHIESTA', giorno: DOMANI }, true);
+    const modulo = app().querySelector<HTMLFormElement>('form[data-conferma]')!;
+    modulo.querySelector<HTMLInputElement>('input[name="ora"]')!.value = '15:30';
+    modulo.requestSubmit();
+    await vi.waitFor(() => expect(vaiA).toHaveBeenCalledTimes(1));
+    expect(rispondiPrenotazione).toHaveBeenCalledTimes(1);
+    const [id, azione, dati] = rispondiPrenotazione.mock.calls[0]!;
+    expect(id).toBe(ID);
+    expect(azione).toBe('CONFERMA');
+    // 15:30 a Roma in inverno sono le 14:30 UTC: valore scritto a mano per provare il fuso
+    expect(dati).toEqual({ appuntamento: '2026-12-11T14:30:00.000Z', messaggio: '' });
+    expect(dati.appuntamento).toBe(istanteItaliano(DOMANI, '15:30'));
+    expect(vaiA).toHaveBeenCalledWith(`/appuntamento?id=${ID}`, { sostituisci: true });
+    expect(avvisoConferma()).toContain('Appuntamento confermato.');
+  });
+
+  it('«Conferma appuntamento» senza ora: errore sul campo e nessuna chiamata', async () => {
+    await apri({ stato: 'RICHIESTA', giorno: DOMANI }, true);
+    const modulo = app().querySelector<HTMLFormElement>('form[data-conferma]')!;
+    const campoOra = modulo.querySelector<HTMLInputElement>('input[name="ora"]')!;
+    expect(campoOra.value).toBe('');
+    modulo.requestSubmit();
+    await vi.waitFor(() => expect(campoOra.getAttribute('aria-invalid')).toBe('true'));
+    expect(rispondiPrenotazione).not.toHaveBeenCalled();
+    expect(vaiA).not.toHaveBeenCalled();
+  });
+
+  it('«Aggiungi cliente e veicolo»: il dialogo chiede conferma e registra la prenotazione una volta', async () => {
+    await apri({ stato: 'RICHIESTA' }, true);
+    const aggiungi = app().querySelector<HTMLButtonElement>('[data-registra]')!;
+    expect(norm(aggiungi.textContent)).toBe('Aggiungi cliente e veicolo');
+    aggiungi.click();
+    expect(dialogo()!.querySelector('h2')!.textContent).toBe('Aggiungere cliente e veicolo?');
+    expect(norm(confermaDialogo().textContent)).toBe('Aggiungi');
+    expect(registraClienteDaPrenotazione).not.toHaveBeenCalled();
+    confermaDialogo().click();
+    await vi.waitFor(() => expect(vaiA).toHaveBeenCalledTimes(1));
+    expect(registraClienteDaPrenotazione).toHaveBeenCalledTimes(1);
+    expect(registraClienteDaPrenotazione).toHaveBeenCalledWith(
+      expect.objectContaining({ id: ID, targa: 'AB123CD' }),
+    );
+    expect(vaiA).toHaveBeenCalledWith('/veicolo?id=44444444-4444-4444-8444-444444444444', {
+      sostituisci: false,
+    });
+    expect(avvisoConferma()).toContain(
+      'Cliente e veicolo aggiunti. Controlla i dati e monta gli pneumatici.',
+    );
+  });
+
+  it('con il cliente già collegato: «Aggiungi il veicolo» e messaggio «Veicolo aggiunto.»', async () => {
+    caricaClienteDellaPrenotazione.mockResolvedValue({ nome: 'Mario', cognome: 'Rossi' });
+    await apri({ stato: 'RICHIESTA' }, true);
+    const aggiungi = app().querySelector<HTMLButtonElement>('[data-registra]')!;
+    expect(norm(aggiungi.textContent)).toBe('Aggiungi il veicolo');
+    aggiungi.click();
+    expect(dialogo()!.querySelector('h2')!.textContent).toBe('Aggiungere il veicolo?');
+    expect(norm(confermaDialogo().textContent)).toBe('Aggiungi il veicolo');
+    confermaDialogo().click();
+    await vi.waitFor(() => expect(vaiA).toHaveBeenCalledTimes(1));
+    expect(registraClienteDaPrenotazione).toHaveBeenCalledTimes(1);
+    expect(vaiA).toHaveBeenCalledWith('/veicolo?id=44444444-4444-4444-8444-444444444444', {
+      sostituisci: false,
+    });
+    expect(avvisoConferma()).toContain(
+      'Veicolo aggiunto. Controlla i dati e monta gli pneumatici.',
+    );
+  });
+
+  it('«Non va bene, annulla» apre il dialogo e solo la conferma chiama rispondiProposta(id, false)', async () => {
+    await apri({ stato: 'PROPOSTA', appuntamento: `${DOMANI}T14:00:00Z` });
+    (trova('Non va bene, annulla') as HTMLButtonElement).click();
+    expect(dialogo()!.querySelector('h2')!.textContent).toBe("Annullare l'appuntamento?");
+    expect(rispondiProposta).not.toHaveBeenCalled();
+    confermaDialogo().click();
+    await vi.waitFor(() => expect(vaiA).toHaveBeenCalledTimes(1));
+    expect(rispondiProposta).toHaveBeenCalledTimes(1);
+    expect(rispondiProposta).toHaveBeenCalledWith(ID, false);
+    expect(vaiA).toHaveBeenCalledWith(`/appuntamento?id=${ID}`, { sostituisci: true });
+    expect(avvisoConferma()).toContain('Appuntamento annullato.');
+  });
+
+  it('«Non va bene, annulla»: «Annulla» del dialogo non chiama rispondiProposta', async () => {
+    await apri({ stato: 'PROPOSTA', appuntamento: `${DOMANI}T14:00:00Z` });
+    (trova('Non va bene, annulla') as HTMLButtonElement).click();
+    dialogo()!.querySelector<HTMLButtonElement>('[data-annulla]')!.click();
+    expect(dialogo()).toBeNull();
+    expect(rispondiProposta).not.toHaveBeenCalled();
+    expect(vaiA).not.toHaveBeenCalled();
   });
 });
 
@@ -689,6 +785,12 @@ describe('«Proponi un altro orario»', () => {
     expect(app().querySelector('form')).toBeNull();
   });
 
+  it('titolare di un’altra officina: «Appuntamento non trovato» e nessun modulo', async () => {
+    await apriProponi({}, 'altra-officina');
+    expect(titolo()).toBe('Appuntamento non trovato');
+    expect(app().querySelector('form')).toBeNull();
+  });
+
   it('il cliente che l’ha chiesta (non officina) non può proporre: «Appuntamento non trovato»', async () => {
     await apriProponi({ cliente_id: 'cliente-1' }, null);
     expect(titolo()).toBe('Appuntamento non trovato');
@@ -791,6 +893,12 @@ describe('«Rifiuta» / «Annulla l’appuntamento» dell’officina', () => {
 
   it('prenotazione di un altro cliente e officina: «Appuntamento non trovato»', async () => {
     await apriRifiuta({ cliente_id: 'altro-cliente' }, null);
+    expect(titolo()).toBe('Appuntamento non trovato');
+    expect(app().querySelector('form')).toBeNull();
+  });
+
+  it('titolare di un’altra officina: «Appuntamento non trovato» e nessun modulo', async () => {
+    await apriRifiuta({}, 'altra-officina');
     expect(titolo()).toBe('Appuntamento non trovato');
     expect(app().querySelector('form')).toBeNull();
   });
