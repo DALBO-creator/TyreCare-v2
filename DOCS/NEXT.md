@@ -26,13 +26,13 @@
 > Dal ciclo 18 (20261130): T486 (etichette italiane di `elimina_errori_app` nel «Registro delle azioni»
 > del pannello admin).
 >
-> Ultima sessione: ciclo agenti 20261204-00 (T458 T461): motivo facoltativo nel dialogo di sospensione
-> dell'officina; «Elimina questi errori» per ogni gruppo in /admin/errori.
+> Ultima sessione: ciclo agenti 20261204-03 (T440 T459): unit test DOM della pagina «Correggi pneumatici» e
+> del service worker delle push (`sw-push.js`).
 > Idee in coda dal ciclo 00 (20261204): numero del dialogo «Elimina questi errori» (conta 30 giorni, cancella
 > tutto); unit test del focus sull'h1 in admin-errori e admin-officine; e2e che elimina un gruppo di errori.
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 26 compiti `pronto`.
+> In coda (ai-org): 22 compiti `pronto`.
 
 **0 — Da chiedere al titolare**
 

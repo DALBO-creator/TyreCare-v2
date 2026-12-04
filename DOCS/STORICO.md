@@ -4,6 +4,27 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-04 — ciclo 20261204-03 — T440 T459
+
+**Fatto**
+
+- T440: unit test DOM della pagina «Correggi pneumatici» (`/veicolo/pneumatici/modifica`), l'ultima
+  dell'officina senza test: 8 test su gruppo, posizioni, campi iniziali, salvataggio, errore e scheda non
+  caricata.
+- T459: `apps/web/src/sw-push.test.ts`, 9 test che eseguono `public/sw-push.js` con finti di `self` e
+  `clients`: notifica push (JSON, vuota, testo) e tocco (riuso della finestra, `openWindow`, altra origine,
+  `/notifiche`).
+
+**Verifica**
+
+- Gate del supervisore approvato: T440 al primo giro, T459 al secondo (il primo bocciato: i test non
+  verificavano che `showNotification` e la navigazione passassero da `waitUntil`; corretto, mutazione 9/9
+  rossi). 17 test nuovi (contati sul diff). Controlli veloci verdi.
+
+**Idee nuove**
+
+- Nessuna.
+
 ### Sessione agenti — 2026-12-04 — ciclo 20261204-00 — T458 T461
 
 **Fatto**
