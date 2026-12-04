@@ -5224,3 +5224,28 @@ vuota, testo) e tocco (riuso della finestra, `openWindow`, altra origine, `/noti
 - `lancia()` verifica che `waitUntil` sia chiamata una volta con una `Promise` (per la push: proprio quella
   di `showNotification`) e la attende: senza questa verifica un'assenza di `waitUntil` passerebbe.
 - Coperto il ramo `navigate → null` (`f || aperta`).
+
+## Test delle azioni del dettaglio appuntamento (T462)
+
+**File coinvolti:** `apps/web/src/pagine/appuntamenti.test.ts`.
+**Come funziona:** 8 test DOM sulle azioni del dettaglio: conferma (con l'ora e con l'ora vuota), aggiungi
+cliente e veicolo / aggiungi il veicolo, «Non va bene, annulla» e il titolare di un'altra officina.
+
+### Codice complesso
+- `vaiConConferma` resta vero: si finge solo `vaiA` del router; il messaggio si legge con `avvisoConferma()`.
+- `registraClienteDaPrenotazione` è finto in `vi.hoisted`, così il dialogo si prova senza rete.
+- I casi con `datiUtente('altra-officina')` provano che `perOfficina` rifiuta un titolare di un'altra
+  officina: «Proponi» e «Rifiuta» mostrano «Appuntamento non trovato».
+
+## Unit test di ui/prenotazione.ts (T465)
+
+**File coinvolti:** `apps/web/src/ui/prenotazione.test.ts`.
+**Come funziona:** 17 blocchi / 23 casi su badge degli stati (cliente e officina), `formattaGiorno`, `quando`,
+`righeOrari` e `haOrari`. Serve happy-dom perché `badgePrenotazione` usa `icona()` (lucide `createElement`).
+
+### Codice complesso
+- Il badge si legge con una regex sull'HTML intero e aprendolo in un `div`.
+- Attese scritte a mano, più un test sulla costante `STATI_PRENOTAZIONE`.
+- L'escape si prova cambiando per un momento un'etichetta della costante e ripristinandola in un `finally`.
+- Giorno italiano: i casi 23:30Z / 22:30Z cambiano giorno in ora solare e legale.
+- `formattaOra` toglie solo lo zero iniziale («0:30»).

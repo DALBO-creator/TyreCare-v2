@@ -4,6 +4,27 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-04 — ciclo 20261204-18 — T462 T465
+
+**Fatto**
+
+- T462: 8 test DOM in `pagine/appuntamenti.test.ts`: «Conferma appuntamento» con l'ora (istante italiano
+  scritto a mano) e con l'ora vuota, «Aggiungi cliente e veicolo» / «Aggiungi il veicolo» (dialogo,
+  `registraClienteDaPrenotazione`, ritorno alla scheda del veicolo), «Non va bene, annulla» (conferma e
+  annullo del dialogo), titolare di un'altra officina su «Proponi» e «Rifiuta» → «Appuntamento non trovato».
+- T465: nuovo `ui/prenotazione.test.ts` (happy-dom: il badge usa l'icona lucide), 17 blocchi / 23 casi: badge
+  degli stati per cliente e officina, `formattaGiorno`, `quando` in ora legale, solare e a cavallo della
+  mezzanotte UTC, `righeOrari`, `haOrari`.
+
+**Verifica**
+
+- Gate del supervisore approvato al primo giro (2/2). Prova d'insieme verde: 1515 test; JS iniziale 69,3 kB.
+  25 test nuovi (blocchi `it`, contati sul diff).
+
+**Idee nuove**
+
+- T489 — un appuntamento a mezzanotte si legge «ore 0:30» (bassa priorità).
+
 ### Sessione agenti — 2026-12-04 — ciclo 20261204-15 — T441 T442
 
 **Fatto**
