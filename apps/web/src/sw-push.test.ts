@@ -27,7 +27,10 @@ function carica() {
     const gestore = gestori[tipo];
     if (!gestore) throw new Error(`gestore ${tipo} non registrato`);
     gestore(evento);
-    await evento.waitUntil.mock.calls[0]?.[0];
+    expect(evento.waitUntil).toHaveBeenCalledTimes(1);
+    const promessa = evento.waitUntil.mock.calls[0]?.[0];
+    expect(promessa).toBeInstanceOf(Promise);
+    await promessa;
   };
   return { lancia, self, clients };
 }
@@ -35,7 +38,12 @@ function carica() {
 /** Lancia il gestore `push` e attende la promessa passata a `waitUntil`. */
 async function push(data: unknown) {
   const ctx = carica();
-  await ctx.lancia('push', { data, waitUntil: vi.fn() });
+  const evento = { data, waitUntil: vi.fn() };
+  await ctx.lancia('push', evento);
+  // waitUntil riceve proprio la promessa di showNotification
+  expect(evento.waitUntil.mock.calls[0]?.[0]).toBe(
+    ctx.self.registration.showNotification.mock.results[0]?.value,
+  );
   return ctx;
 }
 
