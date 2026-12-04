@@ -5168,3 +5168,29 @@ sezione non sposta il focus. 7 test nuovi.
   `disegna(stato, errore, focus)` riceve `focus = true` solo da `.then`/`.catch` del clic.
 - Con `focus` va al nuovo `[data-push]` o al titolo (`tabindex="-1"`): vale per gli stati senza azione e per
   «fatto» dell'invito. Il focus è sincrono perché non c'è un dialogo modale (diverso da `chiediConferma`).
+
+## Test DOM di Correggi pneumatici (T440)
+
+**File coinvolti:** `apps/web/src/pagine/modifica-pneumatici.test.ts`.
+**Come funziona:** 8 test sulla pagina `/veicolo/pneumatici/modifica`: gruppo, posizioni, campi iniziali,
+salvataggio, errore e scheda non caricata. Il file finge `lib/officina` (`modificaPneumatici`),
+`caricaSchedaDaUrl` e `vaiConConferma`; `chiaveGruppo` e `nonTrovato` restano veri con `importOriginal`.
+
+### Codice complesso
+- `?p=` si imposta con `history.replaceState` prima di `mostraModificaPneumatici`.
+- L'errore viene dalla vera `modificaPneumatici` (`vi.importActual`) con `lib/supabase` finto che aggiorna
+  meno righe del previsto: si prova la traduzione, non un `ErroreModulo` scritto a mano.
+- Le caselle si leggono nell'ordine di `ORDINE_POSIZIONI`.
+
+## Test del service worker delle push (T459)
+
+**File coinvolti:** `apps/web/src/sw-push.test.ts`.
+**Come funziona:** 9 test eseguono `public/sw-push.js` con finti di `self` e `clients`: notifica push (JSON,
+vuota, testo) e tocco (riuso della finestra, `openWindow`, altra origine, `/notifiche`).
+
+### Codice complesso
+- Il file è letto come testo ed eseguito con `new Function('self', 'clients', 'URL', testo)`; `carica()`
+  crea finti nuovi a ogni test.
+- `lancia()` verifica che `waitUntil` sia chiamata una volta con una `Promise` (per la push: proprio quella
+  di `showNotification`) e la attende: senza questa verifica un'assenza di `waitUntil` passerebbe.
+- Coperto il ramo `navigate → null` (`f || aperta`).
