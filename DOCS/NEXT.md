@@ -14,7 +14,6 @@
 > anche in *Preview* su Vercel e controllo della CSP sull'anteprima.
 > Poi: caricare la demo per LA SANTI GOMME (`DOCS/pilota/demo-la-santi.md`) e compilare i segnaposto di
 > `DATI_FORNITORE` (`packages/shared/src/fornitore.ts`) e di `DOCS/legale/README.md`.
-> Idee in coda dai test del ciclo 21: T417 (test del titolare di un'altra officina in Proponi/Rifiuta).
 > Dal ciclo 09: T424 (rilettura periodica di Richieste su strada che fallisce in silenzio).
 > Dal ciclo 18: T426 (titolo del report pubblico negli
 > errori), T428 (test della traduzione errori di
@@ -26,13 +25,14 @@
 > Dal ciclo 18 (20261130): T486 (etichette italiane di `elimina_errori_app` nel «Registro delle azioni»
 > del pannello admin).
 >
-> Ultima sessione: ciclo agenti 20261204-15 (T441 T442): test DOM dell'avviso «periodo sospetto» e della
-> copia negata del link d'invito, e del dialogo «Elimina controllo» in Modifica controllo.
+> Ultima sessione: ciclo agenti 20261204-18 (T462 T465): 8 test DOM delle azioni del dettaglio appuntamento
+> (conferma, aggiungi cliente e veicolo, annulla, altra officina) e unit test di `ui/prenotazione.ts`.
+> Idea nuova: T489 (un appuntamento a mezzanotte si legge «ore 0:30», bassa priorità).
 > Idee in coda dal ciclo 00 (20261204): numero del dialogo «Elimina questi errori» (conta 30 giorni, cancella
 > tutto); unit test del focus sull'h1 in admin-errori e admin-officine; e2e che elimina un gruppo di errori.
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 20 compiti `pronto`.
+> In coda (ai-org): 18 compiti `pronto`.
 
 **0 — Da chiedere al titolare**
 
