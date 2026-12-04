@@ -16,8 +16,7 @@
 > `DATI_FORNITORE` (`packages/shared/src/fornitore.ts`) e di `DOCS/legale/README.md`.
 > Dal ciclo 09: T424 (rilettura periodica di Richieste su strada che fallisce in silenzio).
 > Dal ciclo 18: T426 (titolo del report pubblico negli
-> errori), T428 (test della traduzione errori di
-> `lib/affiliazione.ts`). Dal ciclo 18 (20261129): T446 (e2e: bozza tolta
+> errori). Dal ciclo 18 (20261129): T446 (e2e: bozza tolta
 > quando la sessione scade sul tablet). Dal ciclo 00 (20261130): T483 (e2e della
 > proposta spostata a più di 30 giorni dal giorno chiesto che resta negli Appuntamenti dell'officina).
 > Dal ciclo 15 (20261130): T484 (disdetta con due indirizzi diversi: termini → `emailContatti`, «Per le
@@ -25,14 +24,14 @@
 > Dal ciclo 18 (20261130): T486 (etichette italiane di `elimina_errori_app` nel «Registro delle azioni»
 > del pannello admin).
 >
-> Ultima sessione: ciclo agenti 20261204-18 (T462 T465): 8 test DOM delle azioni del dettaglio appuntamento
-> (conferma, aggiungi cliente e veicolo, annulla, altra officina) e unit test di `ui/prenotazione.ts`.
-> Idea nuova: T489 (un appuntamento a mezzanotte si legge «ore 0:30», bassa priorità).
+> Ultima sessione: ciclo agenti 20261204-21 (T463 T464): unit test di `lib/admin-pannello.ts` e di
+> `lib/affiliazione.ts`; `affiliazione.ts` legge `ERRORI` con `Object.hasOwn` (idea T428 chiusa).
+> Nessuna idea nuova.
 > Idee in coda dal ciclo 00 (20261204): numero del dialogo «Elimina questi errori» (conta 30 giorni, cancella
 > tutto); unit test del focus sull'h1 in admin-errori e admin-officine; e2e che elimina un gruppo di errori.
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 18 compiti `pronto`.
+> In coda (ai-org): 16 compiti `pronto`.
 
 **0 — Da chiedere al titolare**
 
