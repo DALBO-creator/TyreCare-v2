@@ -29,7 +29,9 @@ export async function richiediAffiliazione(dati: RichiestaAffiliazione): Promise
     ...(dati.telefono ? { p_telefono: dati.telefono } : {}),
   });
   if (error) {
-    const voce = codiceErrore(error) === 'P0001' ? ERRORI[String(error.message)] : undefined;
+    const chiave = String(error.message);
+    const voce =
+      codiceErrore(error) === 'P0001' && Object.hasOwn(ERRORI, chiave) ? ERRORI[chiave] : undefined;
     if (voce) throw new ErroreModulo(voce[0], voce[1], error.message);
     throw error;
   }
