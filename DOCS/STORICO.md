@@ -4,6 +4,31 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-04 — ciclo 20261204-21 — T463 T464
+
+**Fatto**
+
+- T463: unit test di `lib/admin-pannello.ts` in `admin-pannello.test.ts` (codice invariato):
+  `traduciErrorePannello` (23514, chiavi di `ERRORI_PANNELLO`, `toString` e sconosciuti invariati),
+  `cercaUtenti` (trim, 100 caratteri, data nulla), `correggiProfilo` / `cambiaRuolo` / `confermaEmail` /
+  `disconnettiUtente` (funzione SQL e argomenti esatti), `inviaReimpostaPassword` (redirect
+  `/nuova-password`, errore con codice `EMAIL`), `caricaRegistro` (ordine, 200 righe, nome dell'admin).
+  Finto esteso con `from` e `auth.resetPasswordForEmail`.
+- T464: `lib/affiliazione.ts` legge `ERRORI` con `Object.hasOwn` (chiavi ereditate come `constructor` non
+  diventano più un messaggio senza senso; idea T428 chiusa); nuovo `affiliazione.test.ts`: argomenti con e
+  senza telefono, 5 chiavi con testo/campo/codice, errori invariati.
+
+**Verifica**
+
+- Revisione a coppia in 1 giro; gate del supervisore approvato al primo giro (2/2) con 7 mutazioni sue tutte
+  colte. Prova d'insieme verde: 1548 test (129 file); JS iniziale 69,3 kB. 22 blocchi `it` / `it.each`
+  nuovi (contati sul diff), 33 casi in più (1548 − 1515).
+
+**Idee nuove**
+
+- Nessuna idea nuova; un rilievo `nota` del gate (nei test di T463 i testi attesi si leggono da
+  `ERRORI_PANNELLO` invece di essere scritti a mano) aggiunto alle note dell'idea T487.
+
 ### Sessione agenti — 2026-12-04 — ciclo 20261204-18 — T462 T465
 
 **Fatto**

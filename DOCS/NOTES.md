@@ -5249,3 +5249,31 @@ cliente e veicolo / aggiungi il veicolo, «Non va bene, annulla» e il titolare 
 - L'escape si prova cambiando per un momento un'etichetta della costante e ripristinandola in un `finally`.
 - Giorno italiano: i casi 23:30Z / 22:30Z cambiano giorno in ora solare e legale.
 - `formattaOra` toglie solo lo zero iniziale («0:30»).
+
+## Test del pannello admin (`admin-pannello.test.ts`)
+
+**File coinvolti:** `apps/web/src/lib/admin-pannello.test.ts`.
+**Come funziona:** unit test di `lib/admin-pannello.ts` (codice invariato). Il finto di `./supabase` espone
+`rpc`, `from` e `auth.{mfa.challengeAndVerify, resetPasswordForEmail}`; ogni funzione si prova controllando la
+funzione SQL chiamata e gli argomenti esatti.
+
+### Codice complesso
+- `caricaRegistro` si prova con una catena finta `from → select → order → limit` costruita nel test
+  (`catena()`): si controllano ordine, 200 righe e nome dell'admin.
+- `traduciErrorePannello` lancia sempre: l'helper `prendi()` cattura l'errore per controllare `instanceof`,
+  `codice`, `campo` e l'identità degli errori invariati.
+- `location.origin` si finge con `vi.stubGlobal` e `unstubAllGlobals` in `afterEach`.
+- Mock `...Once` e `clearAllMocks`, così nessun valore passa da un test all'altro.
+
+## Richiesta di affiliazione: traduzione degli errori (T464)
+
+**File coinvolti:** `apps/web/src/lib/affiliazione.ts`, `apps/web/src/lib/affiliazione.test.ts`.
+**Come funziona:** `richiediAffiliazione` chiama `richiedi_affiliazione` passando `p_telefono` solo se non
+vuoto. Un errore con `code === 'P0001'` e chiave presente in `ERRORI` diventa `ErroreModulo(testo, campo,
+chiave)`; ogni altro errore è rilanciato com'è. Nessun nuovo tentativo (la funzione non è idempotente).
+
+### Codice complesso
+- `lib/affiliazione.ts` legge `ERRORI` solo se `Object.hasOwn(ERRORI, chiave)`: la lettura diretta trova
+  anche le proprietà del prototipo (`constructor`, `toString`) e darebbe un messaggio senza senso.
+- Test con il solo `rpc` finto: argomenti con e senza telefono, 5 chiavi con testo/campo/codice, errori
+  invariati.
