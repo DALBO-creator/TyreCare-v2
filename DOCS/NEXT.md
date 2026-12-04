@@ -24,14 +24,13 @@
 > Dal ciclo 18 (20261130): T486 (etichette italiane di `elimina_errori_app` nel «Registro delle azioni»
 > del pannello admin).
 >
-> Ultima sessione: ciclo agenti 20261204-21 (T463 T464): unit test di `lib/admin-pannello.ts` e di
-> `lib/affiliazione.ts`; `affiliazione.ts` legge `ERRORI` con `Object.hasOwn` (idea T428 chiusa).
-> Nessuna idea nuova.
+> Ultima sessione: ciclo agenti 20261205-00 (T466 T467): e2e della sospensione con motivo letta dal titolare
+> nelle notifiche e e2e dell'eliminazione di un gruppo di errori dal pannello admin. Nessuna idea nuova.
 > Idee in coda dal ciclo 00 (20261204): numero del dialogo «Elimina questi errori» (conta 30 giorni, cancella
-> tutto); unit test del focus sull'h1 in admin-errori e admin-officine; e2e che elimina un gruppo di errori.
+> tutto); unit test del focus sull'h1 in admin-errori e admin-officine.
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 16 compiti `pronto`.
+> In coda (ai-org): 14 compiti `pronto`.
 
 **0 — Da chiedere al titolare**
 

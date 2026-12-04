@@ -5277,3 +5277,22 @@ chiave)`; ogni altro errore è rilanciato com'è. Nessun nuovo tentativo (la fun
   anche le proprietà del prototipo (`constructor`, `toString`) e darebbe un messaggio senza senso.
 - Test con il solo `rpc` finto: argomenti con e senza telefono, 5 chiavi con testo/campo/codice, errori
   invariati.
+
+## e2e: sospensione con motivo letta dal titolare (T466)
+
+**File coinvolti:** `e2e/tests/admin-sospensione.spec.ts`.
+**Come funziona:** un account nuovo registra un'officina; l'admin la attiva e la sospende scrivendo un motivo
+unico in «Motivo (facoltativo)». Il titolare apre `/notifiche` e legge «La tua officina è sospesa» con il testo
+completo che termina con «Motivo: …», come lo compone `sospendi_officina` (migrazione 20261130000200).
+L'officina resta sospesa e nessuna officina del seed cambia.
+
+## e2e: eliminazione di un gruppo di errori (T467)
+
+**File coinvolti:** `e2e/tests/admin-errori-elimina.spec.ts`.
+**Come funziona:** un cliente provoca un errore con messaggio unico; l'admin lo trova (`toPass` + reload), apre
+il gruppo e usa «Elimina questi errori»: il dialogo «Eliminare questi errori?» dice «Elimini 1 segnalazione di
+«…»» e «Elimina» conferma.
+
+### Codice complesso
+- Dopo la conferma il test attende il focus sull'h1 «Errori dell'app» e solo dopo l'assenza del gruppo, anche
+  dopo un reload: un'assenza si verifica a pagina già disegnata.
