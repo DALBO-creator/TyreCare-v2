@@ -4,6 +4,29 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-05 — ciclo 20261205-00 — T466 T467
+
+**Fatto**
+
+- T466: nuovo e2e `e2e/tests/admin-sospensione.spec.ts`: un account nuovo registra un'officina, l'admin la
+  attiva e la sospende scrivendo un motivo unico in «Motivo (facoltativo)»; il titolare apre `/notifiche` e
+  legge «La tua officina è sospesa» con il testo completo che termina con «Motivo: …» (testo come lo compone
+  `sospendi_officina`, migrazione 20261130000200). L'officina resta sospesa; nessuna officina del seed cambia.
+- T467: nuovo e2e `e2e/tests/admin-errori-elimina.spec.ts`: un cliente provoca un errore con messaggio unico;
+  l'admin lo trova (`toPass` + reload), apre il gruppo, «Elimina questi errori» → dialogo «Eliminare questi
+  errori?» con «Elimini 1 segnalazione di «…»» → «Elimina»; attende il focus sull'h1 «Errori dell'app» e poi
+  l'assenza del gruppo, anche dopo reload.
+
+**Verifica**
+
+- Revisione del coordinatore in 1 giro; gate del supervisore approvato al primo giro (2/2). Controlli veloci
+  verdi: 1548 unit test invariati, JS iniziale 69,3 kB. Gli e2e li verifica la CI (non eseguibili nel cloud).
+  2 `test(` nuovi (contati sul diff), 105 righe in 2 file.
+
+**Idee nuove**
+
+- Nessuna idea nuova.
+
 ### Sessione agenti — 2026-12-04 — ciclo 20261204-21 — T463 T464
 
 **Fatto**
