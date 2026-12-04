@@ -249,6 +249,52 @@ describe('Importa i controlli: anteprima', () => {
   });
 });
 
+describe('Importa i controlli: avviso «periodo sospetto»', () => {
+  const AVVISO_14_06_2011 =
+    'Il controllo più vecchio è del 14 giugno 2011: se non ti torna, controlla che la colonna «Data» del file sia quella giusta.';
+  const conData = (numero: number, data: string) => ({
+    numero,
+    celle: [`D${numero}`, 'AB123CD', data, 'ANT_SX', '4,5'],
+  });
+
+  // Solo `Date` è finta: i timer veri servono a `vi.waitFor`. Oggi in Italia = 2026-06-15,
+  // quindi la soglia dei 15 anni è 2011-06-15 (stretta: «prima di», non «fino a»).
+  // Le date del file devono restare non future rispetto a questo giorno, o la riga è scartata
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-06-15T10:00:00Z'));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('il controllo più vecchio di oltre 15 anni: compare l’avviso con la data', async () => {
+    leggiTabella.mockResolvedValue(tabella([conData(2, '14/06/2011'), conData(3, '10/06/2026')]));
+    importaControlli.mockResolvedValue(conteggi());
+    await apriEScegliFile(app);
+    await vi.waitFor(() => expect(app.querySelector('[data-conteggi]')).not.toBeNull());
+
+    expect(app.querySelector('[data-periodo]')!.textContent).toBe(
+      'Controlli dal 14 giugno 2011 al 10 giugno 2026',
+    );
+    const avviso = app.querySelector('[data-periodo-sospetto]')!;
+    expect(avviso.getAttribute('role')).toBe('status');
+    expect(testo(avviso)).toBe(AVVISO_14_06_2011);
+  });
+
+  it('il controllo più vecchio di esattamente 15 anni: nessun avviso', async () => {
+    leggiTabella.mockResolvedValue(tabella([conData(2, '15/06/2011'), conData(3, '10/06/2026')]));
+    importaControlli.mockResolvedValue(conteggi());
+    await apriEScegliFile(app);
+    await vi.waitFor(() => expect(app.querySelector('[data-conteggi]')).not.toBeNull());
+
+    expect(app.querySelector('[data-periodo]')!.textContent).toBe(
+      'Controlli dal 15 giugno 2011 al 10 giugno 2026',
+    );
+    expect(app.querySelector('[data-periodo-sospetto]')).toBeNull();
+  });
+});
+
 describe('Importa i controlli: errori di programma', () => {
   const generico =
     "Qualcosa è andato storto durante l'import. Riprova tra poco; se succede ancora, scrivici dal Profilo con «Invia un commento su TyreCare».";

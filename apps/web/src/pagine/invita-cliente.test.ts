@@ -182,6 +182,19 @@ describe('invita il cliente nell’app', () => {
     expect(esito.textContent).toBe('Link copiato.');
   });
 
+  it('appunti negati: mostra il link da copiare a mano', async () => {
+    const writeText = vi.fn().mockRejectedValue(new DOMException('negato', 'NotAllowedError'));
+    imposta('clipboard', { writeText });
+    const app = await monta();
+    await creaEAttendi(app);
+    const esito = app.querySelector<HTMLElement>('[data-esito]')!;
+    expect(esito.hidden).toBe(true);
+    pulsante(app, 'Copia il link')!.click();
+    await vi.waitFor(() => expect(esito.hidden).toBe(false));
+    expect(writeText).toHaveBeenCalledTimes(1);
+    expect(esito.textContent).toBe(`${location.origin}/invito?codice=${CODICE}`);
+  });
+
   it('senza navigator.share non c’è «Condividi il link»', async () => {
     const app = await monta();
     await creaEAttendi(app);
