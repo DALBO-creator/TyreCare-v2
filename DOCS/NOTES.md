@@ -5182,6 +5182,36 @@ salvataggio, errore e scheda non caricata. Il file finge `lib/officina` (`modifi
   meno righe del previsto: si prova la traduzione, non un `ErroreModulo` scritto a mano.
 - Le caselle si leggono nell'ordine di `ORDINE_POSIZIONI`.
 
+## Test dell'avviso periodo sospetto e della copia negata del link (T441)
+
+**File coinvolti:** `apps/web/src/pagine/importa-controlli.test.ts`,
+`apps/web/src/pagine/invita-cliente.test.ts`.
+**Come funziona:** il primo file prova l'avviso «periodo sospetto» dell'import dei controlli; il secondo la
+copia negata del link d'invito: con gli appunti negati il `catch` mostra il link in `[data-esito]`, da
+copiare a mano.
+
+### Codice complesso
+- L'avviso dipende da `oggiInItalia()` (`new Date()`): si finge solo `Date` con
+  `vi.useFakeTimers({ toFake: ['Date'] })`, perché `vi.waitFor` vuole i timer veri.
+- Con oggi 2026-06-15 la soglia è 2011-06-15 e il confronto `da < soglia` è stretto.
+- Le date del file non devono essere future rispetto al giorno finto: la validazione le scarta.
+
+## Test di Modifica controllo: elimina e errori (T442)
+
+**File coinvolti:** `apps/web/src/pagine/modifica-controllo.test.ts`.
+**Come funziona:** 5 test sul dialogo «Elimina controllo» (titolo, Annulla, conferma, errore dei permessi
+dal codice d'origine) e sull'errore del salvataggio mostrato come `ErroreModulo`.
+
+### Codice complesso
+- Il dialogo si apre da `[data-elimina]`; i pulsanti si cercano dentro `dialog` (`[data-conferma]`,
+  `[data-annulla]`) perché «Elimina controllo» c'è anche nella pagina.
+- L'errore di `azione` sta nel `[role=alert]` del dialogo, che resta aperto.
+- L'errore dei permessi viene dalla vera `eliminaControllo` (`vi.importActual`) con `getSupabase` finto
+  riconfigurabile (0 righe cancellate, riga ancora presente).
+- La vera `modificaControllo` non lancia `ErroreModulo`: per il riquadro l'errore è costruito nel test.
+- `mockImplementation` sul mock condiviso resta dopo il test (d): `afterEach` fa solo `clearAllMocks`;
+  oggi innocuo, ma servirebbe `mockReset` in `beforeEach` o un `finally`.
+
 ## Test del service worker delle push (T459)
 
 **File coinvolti:** `apps/web/src/sw-push.test.ts`.

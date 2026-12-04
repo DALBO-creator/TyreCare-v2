@@ -4,6 +4,24 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-04 — ciclo 20261204-15 — T441 T442
+
+**Fatto**
+
+- T441: test DOM dell'avviso «periodo sospetto» nell'import dei controlli (soglia stretta a 15 anni, `Date`
+  finta a un giorno fisso) e della copia negata del link d'invito (il link resta da copiare a mano).
+- T442: 5 test DOM in `modifica-controllo.test.ts` per il dialogo «Elimina controllo» (titolo, Annulla,
+  conferma, errore dei permessi dal codice d'origine) e per l'errore del salvataggio come `ErroreModulo`.
+
+**Verifica**
+
+- Gate del supervisore approvato al primo giro (2/2). Prova d'insieme verde: 1484 test; JS iniziale 69,3 kB.
+  8 test nuovi (contati sul diff).
+
+**Idee nuove**
+
+- Nessuna (la nota del gate su T442 è finita nell'idea T487).
+
 ### Sessione agenti — 2026-12-04 — ciclo 20261204-03 — T440 T459
 
 **Fatto**

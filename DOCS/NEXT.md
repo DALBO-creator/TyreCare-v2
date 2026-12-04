@@ -15,8 +15,8 @@
 > Poi: caricare la demo per LA SANTI GOMME (`DOCS/pilota/demo-la-santi.md`) e compilare i segnaposto di
 > `DATI_FORNITORE` (`packages/shared/src/fornitore.ts`) e di `DOCS/legale/README.md`.
 > Idee in coda dai test del ciclo 21: T417 (test del titolare di un'altra officina in Proponi/Rifiuta).
-> Dal ciclo 09: T423 (unit test di «Elimina controllo» in Modifica controllo), T424 (rilettura periodica di
-> Richieste su strada che fallisce in silenzio). Dal ciclo 18: T426 (titolo del report pubblico negli
+> Dal ciclo 09: T424 (rilettura periodica di Richieste su strada che fallisce in silenzio).
+> Dal ciclo 18: T426 (titolo del report pubblico negli
 > errori), T428 (test della traduzione errori di
 > `lib/affiliazione.ts`). Dal ciclo 18 (20261129): T446 (e2e: bozza tolta
 > quando la sessione scade sul tablet). Dal ciclo 00 (20261130): T483 (e2e della
@@ -26,13 +26,13 @@
 > Dal ciclo 18 (20261130): T486 (etichette italiane di `elimina_errori_app` nel «Registro delle azioni»
 > del pannello admin).
 >
-> Ultima sessione: ciclo agenti 20261204-03 (T440 T459): unit test DOM della pagina «Correggi pneumatici» e
-> del service worker delle push (`sw-push.js`).
+> Ultima sessione: ciclo agenti 20261204-15 (T441 T442): test DOM dell'avviso «periodo sospetto» e della
+> copia negata del link d'invito, e del dialogo «Elimina controllo» in Modifica controllo.
 > Idee in coda dal ciclo 00 (20261204): numero del dialogo «Elimina questi errori» (conta 30 giorni, cancella
 > tutto); unit test del focus sull'h1 in admin-errori e admin-officine; e2e che elimina un gruppo di errori.
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 22 compiti `pronto`.
+> In coda (ai-org): 20 compiti `pronto`.
 
 **0 — Da chiedere al titolare**
 
