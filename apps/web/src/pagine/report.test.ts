@@ -56,6 +56,7 @@ import { htmlReport, mostraReport } from './report';
 
 const ID_CONTROLLO = '33333333-3333-4333-8333-333333333333';
 const ID_OFFICINA = '22222222-2222-4222-8222-222222222222';
+const ID_ALTRA_OFFICINA = '55555555-5555-4555-8555-555555555555';
 const ID_VEICOLO = '44444444-4444-4444-8444-444444444444';
 const TARGA = 'AB123CD';
 const CODICE = 'codice-segreto-1';
@@ -87,7 +88,7 @@ const misura = (
     modello: `Cinturato ${posizione}`,
     dot: null,
     montato_il: '2025-03-10',
-    smontato_il: '2025-03-10',
+    smontato_il: null,
   },
 });
 
@@ -288,10 +289,17 @@ describe('mostraReport', () => {
   const printOriginale = typeof window.print === 'function';
   const descrittoreAppunti = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
 
-  const monta = async (r: Report | null, { membro = false, id = ID_CONTROLLO } = {}) => {
+  const monta = async (
+    r: Report | null,
+    {
+      membro = false,
+      id = ID_CONTROLLO,
+      officine = membro ? [ID_OFFICINA] : [],
+    }: { membro?: boolean; id?: string; officine?: string[] } = {},
+  ) => {
     caricaReport.mockResolvedValue(r);
     caricaDatiUtente.mockResolvedValue({
-      officine: membro ? [{ officina: { id: ID_OFFICINA } }] : [],
+      officine: officine.map((idOfficina) => ({ officina: { id: idOfficina } })),
     });
     history.replaceState(null, '', `/controllo?id=${id}`);
     document.body.innerHTML = '<div id="app"></div>';
@@ -347,13 +355,7 @@ describe('mostraReport', () => {
     });
 
     it('chi non è dell’officina del controllo è cliente, anche se è membro di un’altra', async () => {
-      caricaDatiUtente.mockResolvedValue({
-        officine: [{ officina: { id: '55555555-5555-4555-8555-555555555555' } }],
-      });
-      caricaReport.mockResolvedValue(report());
-      history.replaceState(null, '', `/controllo?id=${ID_CONTROLLO}`);
-      document.body.innerHTML = '<div id="app"></div>';
-      await mostraReport(document.getElementById('app')!);
+      await monta(report(), { officine: [ID_ALTRA_OFFICINA] });
       expect(pulsante('Condividi il report')).toBeUndefined();
       expect(link('Torna al veicolo')!.getAttribute('href')).toBe(`/garage/veicolo?targa=${TARGA}`);
     });

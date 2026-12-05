@@ -319,14 +319,14 @@ describe('scheda pneumatico: elenco delle misure', () => {
 });
 
 describe('scheda pneumatico: testata e ritorno al veicolo', () => {
-  const unaMisura = () =>
+  const dueMisure = () =>
     scheda([
       { id: ID_CONTROLLO(1), data: '2026-09-01', mm: 8, km: 10000 },
       { id: ID_CONTROLLO(2), data: '2026-10-31', mm: 2.5, km: 41250 },
     ]);
 
   it('mostra nome, posizione, stagione e misura; l’ultima misura è la più recente', async () => {
-    await monta(unaMisura());
+    await monta(dueMisure());
 
     expect(document.querySelector('h1')?.textContent?.trim()).toBe('Pirelli Cinturato');
     expect(document.querySelector('.tc-etichetta')?.textContent).toBe('Anteriore sinistro');
@@ -343,7 +343,7 @@ describe('scheda pneumatico: testata e ritorno al veicolo', () => {
   });
 
   it('chi lavora nell’officina torna alla scheda del veicolo dell’officina', async () => {
-    await monta(unaMisura(), { membro: true });
+    await monta(dueMisure(), { membro: true });
 
     const link = [...document.querySelectorAll('a')].find((a) =>
       a.textContent?.includes('Torna al veicolo'),
@@ -352,7 +352,7 @@ describe('scheda pneumatico: testata e ritorno al veicolo', () => {
   });
 
   it('il cliente torna al veicolo del garage, per targa', async () => {
-    await monta(unaMisura(), { membro: false });
+    await monta(dueMisure(), { membro: false });
 
     const link = [...document.querySelectorAll('a')].find((a) =>
       a.textContent?.includes('Torna al veicolo'),
