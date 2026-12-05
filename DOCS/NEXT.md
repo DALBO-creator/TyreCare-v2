@@ -23,15 +23,16 @@
 > Dal ciclo 18 (20261130): T486 (etichette italiane di `elimina_errori_app` nel «Registro delle azioni»
 > del pannello admin).
 >
-> Ultima sessione: ciclo agenti 20261205-18 (T472 T475): `lib/inviti.test.ts` da 4 a 27 test; `salvaOrari`
-> traduce `PGRST116`; nuovi test di `orari.ts` (12) e `scarica.ts` (4).
+> Ultima sessione: ciclo agenti 20261205-21 (T476 T477): test di `lib/importa.ts` (+14) e dei dati
+> dell'officina (+9) sul finto comune; `annullaImport` con `Object.hasOwn`.
+> Idee in coda dal ciclo 21 (20261205): `status` in `RisultatoFinto` del finto comune (T492).
 > Idee in coda dal ciclo 18 (20261205): `Object.hasOwn` in `traduci` di `lib/inviti.ts` (T490); test di
 > `eliminaChiusura` (T491).
 > Idee in coda dal ciclo 00 (20261204): numero del dialogo «Elimina questi errori» (conta 30 giorni, cancella
 > tutto); unit test del focus sull'h1 in admin-errori e admin-officine.
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 6 compiti `pronto`.
+> In coda (ai-org): 4 compiti `pronto`.
 
 **0 — Da chiedere al titolare**
 
