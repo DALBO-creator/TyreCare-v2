@@ -5330,3 +5330,30 @@ l'ordine di `ORDINE_POSIZIONI`, singolare e plurale, i link «Prenota la sostitu
 ### Codice complesso
 - L'`href` con `&` e `"` si legge dal DOM e si confronta con l'originale: così si prova `esc`. Il controllo
   su `querySelector('script')` nullo da solo è debole.
+
+## Test degli inviti (`lib/inviti.test.ts`) (T472)
+
+**File coinvolti:** `apps/web/src/lib/inviti.test.ts`.
+**Come funziona:** il finto di Supabase è comune: `chiamate` registra la catena di `inviti_cliente` e il test
+confronta l'intera sequenza. Copre i filtri di `caricaInvitoInCorso`, `creaInvito`, `annullaInvito`,
+`leggiInvito` e `accettaInvito`. `creaInvito` e `accettaInvito` traducono l'errore con `MESSAGGI` (solo
+`EMAIL_NON_VALIDA` porta il campo `email`); `annullaInvito` e `leggiInvito` lasciano passare l'errore.
+
+### Codice complesso
+- `Date` finta con `toFake: ['Date']` per provare il filtro `gt scade_il`.
+- La ripetizione di `conRiprova` si prova con una prima risposta `status: 0` e `toFake: ['setTimeout']` +
+  `advanceTimersByTimeAsync(400)`; un errore senza `status: 0` dà una sola chiamata.
+
+## Orari: errore per chi non è titolare e test di orari e scarica (T475)
+
+**File coinvolti:** `apps/web/src/lib/orari.ts`, `apps/web/src/lib/orari.test.ts`,
+`apps/web/src/lib/scarica.test.ts`.
+**Come funziona:** `salvaOrari` ripete lo schema di `salvaDatiOfficina`: con 0 righe (RLS, chi non è titolare)
+lancia un `ErroreModulo` senza campo e con codice `'PGRST116'`, che `collegaModulo` (`ui/modulo.ts`) mostra nel
+riquadro `[data-errore-modulo]`. `creaChiusura` ignora solo `23505` su `chiusure_officina_pkey`.
+
+### Codice complesso
+- Il test di `caricaOrariEChiusure` usa un finto che sceglie la catena per tabella e `oggiInItalia()` con
+  `Date` finta.
+- `scarica.test.ts` legge il BOM dai byte (`EF BB BF`) perché `Blob.text()` può toglierlo; la revoca
+  dell'URL avviene a 1000 ms.
