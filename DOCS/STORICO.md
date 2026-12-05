@@ -4,6 +4,30 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-05 — ciclo 20261205-15 — T473 T474
+
+**Fatto**
+
+- T473: unit test di `ui/avviso-pneumatici.ts` (`ui/avviso-pneumatici.test.ts`, 13 test): vuoto e verde,
+  rossa e gialla, ordine delle posizioni, singolare e plurale, stagione, pulsante di prenotazione ed escape
+  dell'`href`. Prova di mutazione: sort, singolare, etichette, `esc` e verde+prenota fanno diventare rossi
+  i test.
+- T474: pulizia delle fisse di test: `misura()` di `pagine/report.test.ts` ha `smontato_il: null`, `monta()`
+  accetta `officine` (lo usa il test «chi non è dell'officina…», con `ID_ALTRA_OFFICINA`), `unaMisura()`
+  diventa `dueMisure()` in `pagine/pneumatico.test.ts`. Stesso numero di test e stesse asserzioni.
+
+**Verifica**
+
+- Revisione del coordinatore in 1 giro; gate del supervisore approvato al primo giro (2/2). Controlli veloci
+  verdi: 1572 unit test, JS iniziale 69,4 kB (soglia 137). Test aggiunti: T473 +13, T474 +0 (13 righe
+  `it(` sul diff `git diff origin/main...HEAD`). 145 righe aggiunte e 14 tolte in 3 file. Nessuna decisione al posto di
+  Davide. Rilievo `nota` del supervisore: nel test dell'escape di T473 `querySelector('script')` nullo è una
+  verifica debole; conta l'`href` letto dal DOM uguale all'originale (nessuna azione).
+
+**Idee nuove**
+
+- Nessuna idea nuova. Chiusa T420 (da T474).
+
 ### Sessione agenti — 2026-12-05 — ciclo 20261205-09 — T470 T471
 
 **Fatto**

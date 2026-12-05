@@ -5318,3 +5318,15 @@ il gruppo e usa «Elimina questi errori»: il dialogo «Eliminare questi errori?
 ### Codice complesso
 - Dopo la conferma il test attende il focus sull'h1 «Errori dell'app» e solo dopo l'assenza del gruppo, anche
   dopo un reload: un'assenza si verifica a pagina già disegnata.
+
+## Test di `avvisoPneumatici` (T473)
+
+**File coinvolti:** `apps/web/src/ui/avviso-pneumatici.test.ts`.
+**Come funziona:** il test (happy-dom) disegna l'avviso con `document.body.innerHTML` e confronta il testo di
+`.tc-avviso p` con gli spazi normalizzati. Il battistrada usa le soglie reali (estivo: 1,2 rosso, 2,5 giallo,
+6 verde; invernale: 3,5 giallo). Controlla le classi `tc-avviso--<classe>` di `STATI`, `role="status"`,
+l'ordine di `ORDINE_POSIZIONI`, singolare e plurale, i link «Prenota la sostituzione» e «Prenota un controllo».
+
+### Codice complesso
+- L'`href` con `&` e `"` si legge dal DOM e si confronta con l'originale: così si prova `esc`. Il controllo
+  su `querySelector('script')` nullo da solo è debole.

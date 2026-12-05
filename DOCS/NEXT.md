@@ -23,14 +23,14 @@
 > Dal ciclo 18 (20261130): T486 (etichette italiane di `elimina_errori_app` nel «Registro delle azioni»
 > del pannello admin).
 >
-> Ultima sessione: ciclo agenti 20261205-09 (T470 T471): rilettura periodica di Richieste su strada che
-> fallisce coperta da test; unisci e scollega clienti traducono gli errori con `Object.hasOwn`.
+> Ultima sessione: ciclo agenti 20261205-15 (T473 T474): unit test di `ui/avviso-pneumatici.ts` (13 test);
+> fisse di `report.test.ts` e `pneumatico.test.ts` ripulite.
 > Nessuna idea nuova.
 > Idee in coda dal ciclo 00 (20261204): numero del dialogo «Elimina questi errori» (conta 30 giorni, cancella
 > tutto); unit test del focus sull'h1 in admin-errori e admin-officine.
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 10 compiti `pronto`.
+> In coda (ai-org): 8 compiti `pronto`.
 
 **0 — Da chiedere al titolare**
 
