@@ -152,7 +152,9 @@ export async function annullaImport(id: string): Promise<EsitoAnnullo> {
         error.message,
       );
     }
-    const testo = ERRORI_ANNULLA[error.message];
+    const testo = Object.hasOwn(ERRORI_ANNULLA, error.message)
+      ? ERRORI_ANNULLA[error.message]
+      : undefined;
     throw testo ? new ErroreModulo(testo, undefined, error.message) : error;
   }
   const esito = RispostaAnnullaSchema.safeParse(data);
