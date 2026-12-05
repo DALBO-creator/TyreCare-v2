@@ -5278,6 +5278,28 @@ chiave)`; ogni altro errore è rilanciato com'è. Nessun nuovo tentativo (la fun
 - Test con il solo `rpc` finto: argomenti con e senza telefono, 5 chiavi con testo/campo/codice, errori
   invariati.
 
+## Richieste su strada: rilettura periodica che fallisce (test) (T470)
+
+**File coinvolti:** `apps/web/src/pagine/strada-officina.test.ts`.
+**Come funziona:** `rileggi()` gira dentro un `try/catch` nel `setInterval` di 15 s: un giro fallito non cambia
+nulla (elenco e avvisi restano com'erano) e il timer continua. Il test usa 3 risposte (elenco con `r1`,
+`TypeError('Failed to fetch')`, elenco vuoto) con i fake timer del describe.
+
+### Codice complesso
+- «Nessun avviso» si misura con `[role="alert"]:not([hidden])`: il riquadro `[data-errore]` esiste già, nascosto.
+- Mutazione: togliendo il `try/catch` il run esce con codice ≠ 0 per un errore non gestito (non un `it` rosso).
+
+## Traduzione errori di unisci e scollega clienti (T471)
+
+**File coinvolti:** `apps/web/src/lib/officina.ts`, `apps/web/src/lib/officina.test.ts`.
+**Come funziona:** `ERRORI_UNIONE` e `ERRORI_SCOLLEGA` sono mappe chiave del database → testo. Una chiave nota
+diventa `ErroreModulo(testo, undefined, chiave)` (quindi `codice` = chiave), altrimenti l'errore passa invariato.
+
+### Codice complesso
+- Le mappe si leggono con `Object.hasOwn`, come in `lib/admin.ts` e `lib/admin-pannello.ts`: la lettura diretta
+  troverebbe `constructor` o `toString` del prototipo.
+- I test partono dal finto di `rpc` (`{ error: { message, code: 'P0001' } }`).
+
 ## e2e: sospensione con motivo letta dal titolare (T466)
 
 **File coinvolti:** `e2e/tests/admin-sospensione.spec.ts`.

@@ -14,7 +14,6 @@
 > anche in *Preview* su Vercel e controllo della CSP sull'anteprima.
 > Poi: caricare la demo per LA SANTI GOMME (`DOCS/pilota/demo-la-santi.md`) e compilare i segnaposto di
 > `DATI_FORNITORE` (`packages/shared/src/fornitore.ts`) e di `DOCS/legale/README.md`.
-> Dal ciclo 09: T424 (rilettura periodica di Richieste su strada che fallisce in silenzio).
 > Dal ciclo 18: T426 (titolo del report pubblico negli
 > errori). Dal ciclo 18 (20261129): T446 (e2e: bozza tolta
 > quando la sessione scade sul tablet). Dal ciclo 00 (20261130): T483 (e2e della
@@ -24,13 +23,14 @@
 > Dal ciclo 18 (20261130): T486 (etichette italiane di `elimina_errori_app` nel «Registro delle azioni»
 > del pannello admin).
 >
-> Ultima sessione: ciclo agenti 20261205-03 (T468 T469): guide del pilota aggiornate su richieste scadute
-> (cliente e officina) e sul motivo della sospensione. Nessuna idea nuova.
+> Ultima sessione: ciclo agenti 20261205-09 (T470 T471): rilettura periodica di Richieste su strada che
+> fallisce coperta da test; unisci e scollega clienti traducono gli errori con `Object.hasOwn`.
+> Nessuna idea nuova.
 > Idee in coda dal ciclo 00 (20261204): numero del dialogo «Elimina questi errori» (conta 30 giorni, cancella
 > tutto); unit test del focus sull'h1 in admin-errori e admin-officine.
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 12 compiti `pronto`.
+> In coda (ai-org): 10 compiti `pronto`.
 
 **0 — Da chiedere al titolare**
 
