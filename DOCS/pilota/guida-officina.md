@@ -218,6 +218,7 @@ I clienti chiedono un giorno e una fascia. Le richieste sono in **Appuntamenti**
   "Non presentato" se no.
 - **Richieste scadute:** se il giorno chiesto passa senza risposta, la richiesta resta in "Scadute senza
   risposta" (per 30 giorni): proponi un altro orario o rifiutala, così il cliente sa come è andata.
+  Nella Home un avviso giallo ("2 richieste scadute senza risposta") le conta e porta ad Appuntamenti.
 
 Il **Calendario** (in Appuntamenti, accanto a "Elenco") mostra la settimana: tocca un giorno per vedere
 mattina e pomeriggio. Con la capienza impostata ogni fascia riporta "n su c richieste" e "piena" quando
@@ -236,6 +237,7 @@ Due avvisi riguardano l'officina in sé:
   pagina per registrare l'officina.
 - **"La tua officina è sospesa":** lo ricevono i titolari quando TyreCare sospende l'officina, che da quel
   momento non è più visibile ai clienti. Toccalo per aprire "Invia un commento" e chiedere perché.
+  Se l'amministratore ha scritto un motivo, lo trovi in fondo all'avviso ("Motivo: …").
   Gli operatori non lo ricevono.
 
 ## 13. Aiuto su strada
