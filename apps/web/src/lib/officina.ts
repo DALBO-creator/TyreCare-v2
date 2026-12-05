@@ -473,7 +473,9 @@ const ERRORI_UNIONE: Record<string, string> = {
 export async function unisciClienti(da: string, in_: string): Promise<void> {
   const { error } = await getSupabase().rpc('unisci_clienti', { p_da: da, p_in: in_ });
   if (error) {
-    const testo = ERRORI_UNIONE[error.message];
+    const testo = Object.hasOwn(ERRORI_UNIONE, error.message)
+      ? ERRORI_UNIONE[error.message]
+      : undefined;
     throw testo ? new ErroreModulo(testo, undefined, error.message) : error;
   }
 }
@@ -493,7 +495,9 @@ export async function scollegaCliente(id: string): Promise<void> {
   if (codiceErrore(error) === '42501') {
     throw new ErroreModulo('Solo il titolare può scollegare un cliente.', undefined, error.message);
   }
-  const testo = ERRORI_SCOLLEGA[error.message];
+  const testo = Object.hasOwn(ERRORI_SCOLLEGA, error.message)
+    ? ERRORI_SCOLLEGA[error.message]
+    : undefined;
   throw testo ? new ErroreModulo(testo, undefined, error.message) : error;
 }
 

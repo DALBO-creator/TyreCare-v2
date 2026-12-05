@@ -12,6 +12,7 @@ import {
   officinaAttiva,
   scegliOfficina,
   scollegaCliente,
+  unisciClienti,
 } from './officina';
 
 const officina = (id: string, ruolo: OfficinaUtente['ruolo']): OfficinaUtente => ({
@@ -142,6 +143,43 @@ describe('giaSalvato', () => {
   });
 });
 
+describe('unisciClienti', () => {
+  beforeEach(() => rpc.mockReset());
+
+  it('chiama la funzione con i due clienti', async () => {
+    rpc.mockResolvedValue({ error: null });
+    await unisciClienti('a', 'b');
+    expect(rpc).toHaveBeenCalledWith('unisci_clienti', { p_da: 'a', p_in: 'b' });
+  });
+
+  it('ACCOUNT_DIVERSI: messaggio in italiano e codice', async () => {
+    rpc.mockResolvedValue({ error: { message: 'ACCOUNT_DIVERSI', code: 'P0001' } });
+    const e = await unisciClienti('a', 'b').catch((x: unknown) => x);
+    expect(e).toBeInstanceOf(ErroreModulo);
+    expect((e as Error).message).toBe(
+      "I due clienti sono collegati ad account diversi dell'app: non si possono unire.",
+    );
+    expect((e as ErroreModulo).codice).toBe('ACCOUNT_DIVERSI');
+  });
+
+  it('CLIENTI_NON_VALIDI: messaggio in italiano e codice', async () => {
+    rpc.mockResolvedValue({ error: { message: 'CLIENTI_NON_VALIDI', code: 'P0001' } });
+    const e = await unisciClienti('a', 'b').catch((x: unknown) => x);
+    expect(e).toBeInstanceOf(ErroreModulo);
+    expect((e as Error).message).toBe('Uno dei due clienti non esiste più: ricarica la pagina.');
+    expect((e as ErroreModulo).codice).toBe('CLIENTI_NON_VALIDI');
+  });
+
+  it.each(['boh', 'constructor', 'toString'])(
+    'chiave non propria %s: rilanciato invariato',
+    async (message) => {
+      const errore = { message, code: 'P0001' };
+      rpc.mockResolvedValue({ error: errore });
+      await expect(unisciClienti('a', 'b')).rejects.toBe(errore);
+    },
+  );
+});
+
 describe('scollegaCliente', () => {
   beforeEach(() => rpc.mockReset());
 
@@ -177,6 +215,25 @@ describe('scollegaCliente', () => {
     rpc.mockResolvedValue({ error: errore });
     await expect(scollegaCliente('c1')).rejects.toBe(errore);
   });
+
+  it.each(['CLIENTE_NON_COLLEGATO', 'CLIENTE_NON_TROVATO'])(
+    '%s: codice conservato',
+    async (chiave) => {
+      rpc.mockResolvedValue({ error: { message: chiave, code: 'P0001' } });
+      const e = await scollegaCliente('c1').catch((x: unknown) => x);
+      expect(e).toBeInstanceOf(ErroreModulo);
+      expect((e as ErroreModulo).codice).toBe(chiave);
+    },
+  );
+
+  it.each(['constructor', 'toString'])(
+    'chiave non propria %s: rilanciato invariato',
+    async (message) => {
+      const errore = { message, code: 'P0001' };
+      rpc.mockResolvedValue({ error: errore });
+      await expect(scollegaCliente('c1')).rejects.toBe(errore);
+    },
+  );
 });
 
 describe('montaPneumatici', () => {

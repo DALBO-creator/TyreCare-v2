@@ -243,5 +243,28 @@ describe('pagina «Richieste su strada» dell’officina', () => {
       expect(caricaRichiesteVicine).toHaveBeenCalledTimes(2);
       expect(caricaRichiesteAccettate).toHaveBeenCalledTimes(2);
     });
+
+    it('se la rete cade a un giro l’elenco resta com’era, senza avvisi, e si riprende al giro dopo', async () => {
+      caricaRichiesteVicine
+        .mockResolvedValueOnce([vicina()])
+        .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+        .mockResolvedValueOnce([]);
+      await apri();
+      expect(accetta('r1')).not.toBeNull();
+      // il riquadro d'errore esiste già ma è nascosto: si contano solo gli avvisi visibili
+      const visibili = () => app().querySelectorAll('[role="alert"]:not([hidden])').length;
+      const visibiliPrima = visibili();
+      expect(visibiliPrima).toBe(0);
+
+      await vi.advanceTimersByTimeAsync(INTERVALLO_AGGIORNAMENTO_MS);
+      await vi.waitFor(() => expect(caricaRichiesteVicine).toHaveBeenCalledTimes(2));
+      expect(accetta('r1')).not.toBeNull();
+      expect(visibili()).toBe(visibiliPrima);
+
+      await vi.advanceTimersByTimeAsync(INTERVALLO_AGGIORNAMENTO_MS);
+      await vi.waitFor(() => expect(accetta('r1')).toBeNull());
+      expect(caricaRichiesteVicine).toHaveBeenCalledTimes(3);
+      expect(visibili()).toBe(visibiliPrima);
+    });
   });
 });

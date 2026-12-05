@@ -4,6 +4,29 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-05 — ciclo 20261205-09 — T470 T471
+
+**Fatto**
+
+- T470: nuovo test in `pagine/strada-officina.test.ts` (describe «aggiornamento periodico»): se la rete cade a
+  un giro della rilettura ogni 15 s, l'elenco delle richieste su strada resta com'era, nessun avviso compare e
+  il giro dopo aggiorna. Mutazione: senza il `try/catch` vitest segnala un errore non gestito e il run esce con
+  codice diverso da 0.
+- T471: «Unisci clienti» e «Scollega dall'account» (`lib/officina.ts`) leggono le traduzioni degli errori con
+  `Object.hasOwn`: una chiave ereditata (`constructor`, `toString`) non diventa più un messaggio assurdo ma
+  viene rilanciata invariata. 10 test nuovi in `lib/officina.test.ts` con prova di mutazione.
+
+**Verifica**
+
+- Revisione del coordinatore in 1 giro; gate del supervisore approvato al primo giro (2/2). Controlli veloci
+  verdi: 1559 unit test, JS iniziale 69,4 kB (soglia 137). Test aggiunti: T470 +1, T471 +10 (7 righe
+  `it(`/`it.each(` sul diff: 3 `it.each` danno 3+2+2 casi, più 3 `it` e 1 di T470). 86 righe in 3 file.
+  Nessuna decisione al posto di Davide.
+
+**Idee nuove**
+
+- Nessuna idea nuova. Chiuse T415 (da T471) e T424 (da T470).
+
 ### Sessione agenti — 2026-12-05 — ciclo 20261205-03 — T468 T469
 
 **Fatto**
