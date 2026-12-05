@@ -26,6 +26,17 @@ Bozza del 2026-10-31, da stampare o mandare ai clienti. Pochi passi, nell'ordine
    resta "In attesa di risposta" finché l'officina non la conferma ("Confermato"), non propone un altro
    orario ("Nuovo orario proposto") o non la rifiuta ("Non accettato").
    Gli appuntamenti si cancellano da soli 24 mesi dopo il giorno.
+   - **Richieste scadute:** se l'officina non risponde e il giorno chiesto passa, la richiesta finisce
+     nella sezione "Scadute senza risposta" dell'elenco, con la nota "L'officina non ha risposto in tempo:
+     annulla la richiesta e chiedine un'altra." Aprila: l'avviso dice "Il giorno chiesto è passato senza
+     una risposta dell'officina: annulla la richiesta e chiedi un nuovo appuntamento."
+   - Lo stesso vale per un "Nuovo orario proposto" non accettato in tempo: quando l'orario proposto è
+     passato (o, se non c'è l'orario, il giorno) compare in "Scadute senza risposta" con l'avviso
+     "L'orario proposto è già passato: annulla e chiedi un nuovo appuntamento." Il pulsante "Accetta il
+     nuovo orario" non c'è più: una proposta passata non si accetta.
+   - **Cosa fare:** tocca "Annulla la richiesta" (per una proposta, "Non va bene, annulla") e chiedi un altro
+     appuntamento con "Nuovo appuntamento". Se preferisci parlarne, chiama l'officina: nel dettaglio c'è
+     "Chiama" con il nome dell'officina, se ha indicato un telefono.
 6. **Attiva le notifiche.** Tocca "Notifiche" nella barra. Nella sezione "Avvisi sul telefono" premi
    "Avvisami su questo dispositivo": ti avvisiamo quando l'officina risponde, anche con l'app chiusa.
    - **iPhone:** gli avvisi funzionano solo con l'app nella schermata Home. Apri il sito con Safari, tocca

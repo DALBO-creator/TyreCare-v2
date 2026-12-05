@@ -4,6 +4,26 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-05 — ciclo 20261205-03 — T468 T469
+
+**Fatto**
+
+- T468: `DOCS/pilota/guida-cliente.md` (punto 5) spiega «Scadute senza risposta» con i testi esatti della
+  pagina: una proposta passata non si accetta più («Accetta il nuovo orario» sparisce); si annulla e si
+  chiede un altro appuntamento, o si chiama l'officina se ha un telefono. Testi verificati su `appuntamenti.ts`.
+- T469: `DOCS/pilota/guida-officina.md` (§11 e §12) descrive l'avviso giallo delle richieste scadute nella Home
+  e il motivo facoltativo in fondo all'avviso «La tua officina è sospesa» («Motivo: …»). Testi confrontati con
+  `home-officina.ts` e la migrazione `20261130000200`.
+
+**Verifica**
+
+- Revisione del coordinatore in 1 giro; gate del supervisore approvato al primo giro (2/2), senza rilievi.
+  Solo documentazione del pilota; controlli veloci del treno verdi. Nessuna decisione al posto di Davide.
+
+**Idee nuove**
+
+- Nessuna idea nuova.
+
 ### Sessione agenti — 2026-12-05 — ciclo 20261205-00 — T466 T467
 
 **Fatto**
