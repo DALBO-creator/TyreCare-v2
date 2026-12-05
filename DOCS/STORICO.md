@@ -4,6 +4,30 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-05 — ciclo 20261205-18 — T472 T475
+
+**Fatto**
+
+- T472: `lib/inviti.test.ts` da 4 a 27 test: filtri di `caricaInvitoInCorso` (Date finta), creazione con
+  ripetizione su errore di rete, annullo, lettura e accettazione; ogni chiave di `MESSAGGI` col testo esatto.
+  Prova di mutazione: 6 mutazioni fanno diventare rossi i test.
+- T475: `salvaOrari` (`lib/orari.ts`) traduce `PGRST116` (0 righe per la RLS, chi non è titolare) in un
+  `ErroreModulo` chiaro mostrato nel riquadro del modulo; nuovi `lib/orari.test.ts` (12 test) e
+  `lib/scarica.test.ts` (4 test, happy-dom).
+
+**Verifica**
+
+- Prova d'insieme: format, lint e typecheck verdi; 132 file e 1611 test; build verde, JS iniziale 69,4 kB
+  (soglia 137), CSS 32,0 kB (soglia 40). Gate del supervisore approvato al primo giro per entrambi. Test
+  aggiunti sul diff `git diff origin/main...HEAD`: T472 +23 (18 righe `it(` e una `it.each` con 5 casi),
+  T475 +16. 458 righe aggiunte e 3 tolte in 4 file. Nessuna decisione al posto di Davide. Rilievo `nota`:
+  in `scarica.test.ts` `URL.createObjectURL` e `revokeObjectURL` sono assegnati senza ripristino (effetto
+  confinato al file; in futuro `vi.spyOn` o `vi.stubGlobal`).
+
+**Idee nuove**
+
+- T490: `traduci` di `lib/inviti.ts` con `Object.hasOwn`. T491: test di `eliminaChiusura`.
+
 ### Sessione agenti — 2026-12-05 — ciclo 20261205-15 — T473 T474
 
 **Fatto**
