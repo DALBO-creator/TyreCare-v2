@@ -4,6 +4,28 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-05 — ciclo 20261205-21 — T476 T477
+
+**Fatto**
+
+- T476: i test di `lib/importa.ts` passano al finto comune e coprono import (argomenti, riprova, errore),
+  registro degli import, associazioni salvate ed esportazione a pagine da 1000; `annullaImport` legge la
+  chiave d'errore con `Object.hasOwn` ('constructor' passa invariato).
+- T477: `dati-officina.test.ts` passa al finto comune con 9 test (lettura, salvataggio con `PGRST116`,
+  riprova di rete, `officinaOffreStrada`). Prova di mutazione: 5 mutazioni fanno diventare rossi i test.
+
+**Verifica**
+
+- Prova d'insieme: verde, 1634 test; JS iniziale 69,4 kB. Gate del supervisore approvato al primo giro per
+  entrambi. Test aggiunti sul diff `git diff origin/main...HEAD`: T476 +14, T477 +9. 357 righe aggiunte e 10
+  tolte in 3 file. Nessuna decisione al posto di Davide. Rilievi `nota`: in T476 il test di esportazione non
+  verifica le colonne di `select`; in T477 l'import di `../test/supabase-finto` sta dopo `./errori` e
+  `vi.mock` dopo gli import (da sistemare se si ritocca il file).
+
+**Idee nuove**
+
+- T492: `status?: number` in `RisultatoFinto` di `test/supabase-finto.ts` per togliere i cast `as never`.
+
 ### Sessione agenti — 2026-12-05 — ciclo 20261205-18 — T472 T475
 
 **Fatto**

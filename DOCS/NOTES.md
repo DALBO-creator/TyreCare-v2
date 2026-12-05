@@ -5357,3 +5357,27 @@ riquadro `[data-errore-modulo]`. `creaChiusura` ignora solo `23505` su `chiusure
   `Date` finta.
 - `scarica.test.ts` legge il BOM dai byte (`EF BB BF`) perché `Blob.text()` può toglierlo; la revoca
   dell'URL avviene a 1000 ms.
+
+## Test di `lib/importa.ts` (T476)
+
+**File coinvolti:** `apps/web/src/lib/importa.ts`, `apps/web/src/lib/importa.test.ts`.
+**Come funziona:** il test usa il finto comune di Supabase (`rpc`, `from`, `chiamate`) e confronta l'intera
+sequenza delle chiamate. Copre l'import (argomenti, riprova su errore di rete, errore), il registro degli
+import, le associazioni salvate e l'esportazione a pagine da 1000 righe. `annullaImport` legge la chiave
+d'errore con `Object.hasOwn`: un messaggio come `'constructor'` passa invariato.
+
+### Codice complesso
+- `p_righe` si verifica con `toStrictEqual`, senza il campo `numero` di `RigaImport`, che non viene inviato.
+- `caricaPerEsportazione`: catena locale per tabella e `range` (prova con 1000 + 1 righe); `order('id')`
+  deve precedere `range`, altrimenti le pagine non hanno un ordine stabile.
+
+## Test dei dati dell'officina (T477)
+
+**File coinvolti:** `apps/web/src/lib/dati-officina.test.ts`.
+**Come funziona:** 9 test sul finto comune; `chiamate` fissa l'ordine esatto della catena. `salvaDatiOfficina`
+manda l'`update` esatto con `select('id')` + `single`; `PGRST116` diventa un `ErroreModulo` con `codice`.
+`officinaOffreStrada` dà `false` sull'errore, senza lanciare.
+
+### Codice complesso
+- La riprova si prova con una catena locale che risponde `status: 0` al primo tentativo e con 400 ms di
+  fake timer (`advanceTimersByTimeAsync`).
