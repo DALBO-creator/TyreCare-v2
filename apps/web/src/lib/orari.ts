@@ -1,4 +1,5 @@
 import { oggiInItalia, type NuovaChiusura, type Orari, type Tables } from '@tyrecare/shared';
+import { codiceErrore, ErroreModulo } from './errori';
 import { elimina, giaSalvato } from './officina';
 import { conRiprova } from './rete';
 import { getSupabase } from './supabase';
@@ -47,7 +48,16 @@ export async function salvaOrari(
       .select('id')
       .single(),
   );
-  if (error) throw error;
+  if (!error) return;
+  // 0 righe: officina assente o modifica non permessa dalla RLS (non è il titolare): mai un successo silenzioso
+  if (codiceErrore(error) === 'PGRST116') {
+    throw new ErroreModulo(
+      'Non è stato possibile salvare: solo il titolare può modificare gli orari. Ricarica la pagina e riprova.',
+      undefined,
+      'PGRST116',
+    );
+  }
+  throw error;
 }
 
 export async function creaChiusura(officinaId: string, chiusura: NuovaChiusura): Promise<void> {
