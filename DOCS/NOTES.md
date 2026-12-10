@@ -5381,3 +5381,26 @@ manda l'`update` esatto con `select('id')` + `single`; `PGRST116` diventa un `Er
 ### Codice complesso
 - La riprova si prova con una catena locale che risponde `status: 0` al primo tentativo e con 400 ms di
   fake timer (`advanceTimersByTimeAsync`).
+
+## Test dei componenti di stato e indicatore battistrada (T478)
+
+**File coinvolti:** `apps/web/src/ui/stato.test.ts`, `apps/web/src/ui/indicatore.test.ts`.
+**Come funziona:** `badgeStato` e `indicatoreBattistrada` sono funzioni pure che restituiscono HTML: il test
+lo scrive in un `div` contenitore e lo legge con happy-dom. Le etichette attese sono scritte nel test, non
+rilette da `STATI`. 9 test (stato 2, indicatore 7).
+
+### Codice complesso
+- La proporzione dell'arco si verifica sul primo numero di `stroke-dasharray`: 4 mm = metà del binario, oltre
+  8 mm pieno per `Math.min(1, …)`, 0 mm = 0.
+- `aria-valuetext` atteso: «6,5 millimetri, in buono stato».
+
+## Test del grafico del battistrada (T479)
+
+**File coinvolti:** `apps/web/src/ui/grafico-battistrada.test.ts`.
+**Come funziona:** `graficoBattistrada` è pura (stringa SVG) e viene letta con happy-dom. 8 test: punti e
+stati per stagione, `<title>`, `aria-label`, legenda, scala e stesso giorno. Gli stati vengono da
+`statoBattistrada` con la stagione: 3,5 mm è verde in ESTIVO e giallo in INVERNALE.
+
+### Codice complesso
+- Scala: `max(BATTISTRADA_NUOVO_MM, ceil(mm massimo))` con una riga ogni 2 mm.
+- Date tutte uguali: i punti vanno al centro (`cx = 170`) senza `NaN`.

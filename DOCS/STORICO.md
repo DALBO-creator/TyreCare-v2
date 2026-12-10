@@ -4,6 +4,28 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-10 — ciclo 20261210-18 — T478 T479
+
+**Fatto**
+
+- T478: unit test DOM di `ui/stato.ts` (badge di stato) e `ui/indicatore.ts` (indicatore circolare del
+  battistrada): 2 file nuovi, 9 test, con prove di mutazione.
+- T479: `ui/grafico-battistrada.test.ts` con 8 test (punti e stati per stagione, `<title>`, `aria-label`,
+  legenda, scala, stesso giorno) e quattro prove di mutazione.
+
+**Verifica**
+
+- Controlli veloci verdi sulla prova d'insieme: 135 file, 1654 test; JS iniziale 69,4 kB. Gate del
+  supervisore approvato al primo giro per entrambi. Test aggiunti sul diff `git diff origin/main`: T478 +9
+  (stato 2, indicatore 7), T479 +8. 213 righe aggiunte in 3 file. Nessuna decisione al posto di Davide.
+  Rilievi `nota`: `grafico-battistrada.test.ts` scrive in `document.body` invece che in un contenitore;
+  `indicatore.test.ts` verifica la classe dello stato solo per VERDE.
+
+**Idee nuove**
+
+- T493: `esc()` sul dettaglio di `badgeStato` e su posizione/sigla di `indicatoreBattistrada`; più i due
+  rilievi `nota` sopra.
+
 ### Sessione agenti — 2026-12-05 — ciclo 20261205-21 — T476 T477
 
 **Fatto**
