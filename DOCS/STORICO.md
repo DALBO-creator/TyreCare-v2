@@ -4,6 +4,25 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-10 — ciclo 20261210-21 — T480 T481
+
+**Fatto**
+
+- T480: 4 test di `caricaGarage` in `lib/garage.test.ts`: senza sessione nessuna lettura, filtri
+  `eq('cliente.profile_id', uid)` e `is('pneumatici.smontato_il', null)`, errore rilanciato, unione per
+  targa. Mutazioni su `eq` e `is` rilevate.
+- T481: 7 test in `lib/notifiche.test.ts` per `caricaNotifiche` (order, limit 50, errore) e `segnaLette`
+  (update con data esatta, `is('letta_il', null)`, filtri prenotazione e controllo, contatore riletto solo
+  se riuscito). Mutazioni su `.is`, `await aggiornaContatore` e `limit` rilevate.
+
+**Verifica**
+
+- Prova d'insieme: 1665 test verdi. Gate del supervisore approvato al primo giro per entrambi. Test
+  aggiunti contati sul diff `git diff origin/main...`: T480 +4, T481 +7; 192 righe aggiunte e 5 tolte in
+  2 file. Nessuna decisione al posto di Davide. Rilievi `nota`: in T480 `expect(veicolo).not.toHaveProperty('cliente')` è inerte (`unisciPerTarga`
+  ricostruisce l'oggetto campo per campo); in T481 il campo `chiamate` del finto hoisted non è usato e il
+  compito aveva `corsia: C5` ma è stato fatto da C3 (file disgiunti).
+
 ### Sessione agenti — 2026-12-10 — ciclo 20261210-18 — T478 T479
 
 **Fatto**

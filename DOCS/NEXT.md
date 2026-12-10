@@ -23,7 +23,9 @@
 > Dal ciclo 18 (20261130): T486 (etichette italiane di `elimina_errori_app` nel «Registro delle azioni»
 > del pannello admin).
 >
-> Ultima sessione: ciclo agenti 20261210-18 (T478 T479): unit test di `ui/stato.ts` e `ui/indicatore.ts`
+> Ultima sessione: ciclo agenti 20261210-21 (T480 T481): test di `caricaGarage` (+4) e di
+> `caricaNotifiche`/`segnaLette` (+7).
+> Prima: ciclo agenti 20261210-18 (T478 T479): unit test di `ui/stato.ts` e `ui/indicatore.ts`
 > (+9) e di `ui/grafico-battistrada.ts` (+8).
 > Idee in coda dal ciclo 18 (20261210): `esc()` su `badgeStato` e `indicatoreBattistrada`, più due rilievi
 > sui test (T493).
@@ -34,7 +36,7 @@
 > tutto); unit test del focus sull'h1 in admin-errori e admin-officine.
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 2 compiti `pronto`.
+> In coda (ai-org): 0 compiti `pronto` (la coda va ripianificata dal pianificatore).
 
 **0 — Da chiedere al titolare**
 

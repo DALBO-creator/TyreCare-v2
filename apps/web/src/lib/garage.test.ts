@@ -1,6 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { caricaGarage, unisciPerTarga, type ControlloScheda, type SchedaGarage } from './garage';
 import type { Pneumatico } from './officina';
-import { unisciPerTarga, type ControlloScheda, type SchedaGarage } from './garage';
+
+import { azzeraFinto, chiamate, finto, from } from '../test/supabase-finto';
+
+const sessione = vi.fn();
+
+vi.mock('./supabase', async () => {
+  const f = await import('../test/supabase-finto');
+  return { getSupabase: () => ({ rpc: f.rpc, from: f.from }) };
+});
+vi.mock('./auth', () => ({ sessioneCorrente: () => sessione() }));
 
 const officina = (id: string, ragione_sociale: string) => ({
   id,
@@ -113,5 +123,65 @@ describe('unisciPerTarga', () => {
       ['BB222BB', 'VERDE'],
       ['AA111AA', null],
     ]);
+  });
+});
+
+describe('caricaGarage', () => {
+  beforeEach(() => {
+    azzeraFinto();
+    sessione.mockReturnValue({ user: { id: 'u1' } });
+  });
+
+  it('senza sessione rifiuta e non interroga il database', async () => {
+    sessione.mockReturnValue(null);
+    await expect(caricaGarage()).rejects.toThrow('Nessun utente autenticato');
+    expect(from).not.toHaveBeenCalled();
+  });
+
+  it("legge i veicoli dell'utente e scarta le gomme smontate", async () => {
+    await caricaGarage();
+    expect(from).toHaveBeenCalledWith('veicoli');
+    expect(chiamate).toContainEqual(['eq', 'cliente.profile_id', 'u1']);
+    expect(chiamate).toContainEqual(['is', 'pneumatici.smontato_il', null]);
+  });
+
+  it("rilancia l'errore del database", async () => {
+    const ERRORE = { message: 'X', code: '42501' };
+    finto.risultato = { data: null, error: ERRORE };
+    await expect(caricaGarage()).rejects.toBe(ERRORE);
+  });
+
+  it('unisce per targa le righe di officine diverse e toglie il campo cliente', async () => {
+    finto.risultato = {
+      data: [
+        {
+          ...scheda({
+            id: 'a',
+            targa: 'AB123CD',
+            officina: officina('o1', 'Gomme Rossi'),
+            controlli: [controllo('c1', '2026-03-01', 6)],
+          }),
+          cliente: { profile_id: 'u1' },
+        },
+        {
+          ...scheda({
+            id: 'b',
+            targa: 'AB123CD',
+            officina: officina('o2', 'Pneus Express'),
+            controlli: [controllo('c2', '2026-05-01', 6)],
+          }),
+          cliente: { profile_id: 'u1' },
+        },
+      ],
+      error: null,
+    };
+    const veicoli = await caricaGarage();
+    expect(veicoli).toHaveLength(1);
+    const [veicolo] = veicoli;
+    expect(veicolo!.officine.map((o) => o.ragione_sociale)).toEqual([
+      'Pneus Express',
+      'Gomme Rossi',
+    ]);
+    expect(veicolo).not.toHaveProperty('cliente');
   });
 });
