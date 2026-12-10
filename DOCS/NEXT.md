@@ -23,10 +23,8 @@
 > Dal ciclo 18 (20261130): T486 (etichette italiane di `elimina_errori_app` nel «Registro delle azioni»
 > del pannello admin).
 >
-> Ultima sessione: ciclo agenti 20261210-21 (T480 T481): test di `caricaGarage` (+4) e di
-> `caricaNotifiche`/`segnaLette` (+7).
-> Prima: ciclo agenti 20261210-18 (T478 T479): unit test di `ui/stato.ts` e `ui/indicatore.ts`
-> (+9) e di `ui/grafico-battistrada.ts` (+8).
+> Ultima sessione: ciclo agenti 20261211-00 (T494 T495): `PGRST116` tradotto in `modificaCliente` e
+> `modificaVeicolo` (+15 test) e test delle eliminazioni dell'officina (+8).
 > Idee in coda dal ciclo 18 (20261210): `esc()` su `badgeStato` e `indicatoreBattistrada`, più due rilievi
 > sui test (T493).
 > Idee in coda dal ciclo 21 (20261205): `status` in `RisultatoFinto` del finto comune (T492).

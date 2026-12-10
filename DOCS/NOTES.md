@@ -5429,3 +5429,27 @@ esatta, `is('letta_il', null)`, filtri prenotazione e controllo, contatore rilet
 - `aggiornaContatore` esce se la variabile di modulo `utente` è null: i test mockano `./auth`, chiamano
   `avviaNotifiche()` e azzerano le registrazioni prima di `segnaLette()`; `fermaNotifiche()` in afterEach.
 - File in happy-dom; `Date` finta con `toFake: ['Date']` (dritta T302).
+
+## Officina: modifica di cliente e veicolo e PGRST116 (T494)
+
+**File coinvolti:** `apps/web/src/lib/officina.ts`, `apps/web/src/lib/officina-modifica.test.ts`.
+**Come funziona:** `modificaCliente` e `modificaVeicolo` fanno `update().eq('id').select('id').single()`. Se la
+RLS o l'assenza del record fanno aggiornare 0 righe, PostgREST risponde `PGRST116`: diventa un
+`ErroreModulo(messaggio, undefined, 'PGRST116')`, mai un successo silenzioso (dritta T106). Le pagine lo
+mostrano nel riquadro `[data-errore-modulo]` di `collegaModulo`. 15 test: creazione, lettura e modifica.
+
+### Codice complesso
+- In `modificaVeicolo` il `23505` (targa già usata) ha la precedenza e va sul campo `targa`.
+- Gli altri errori PostgREST sono rilanciati invariati.
+
+## Test delle eliminazioni dell'officina (T495)
+
+**File coinvolti:** `apps/web/src/lib/officina-elimina.test.ts`.
+**Come funziona:** 8 test su `elimina` e sui tre wrapper (cliente, veicolo, controllo), con `it.each`. Fissano
+«già eliminato», «permessi mancanti» ed errori propagati; verificati con 3 mutazioni.
+
+### Codice complesso
+- Due catene con risultati diversi si danno con `from.mockReturnValueOnce(catenaCon(...))`.
+- «Già eliminato» = `data: []` + rilettura `null`; «permesso mancante» = `data: []` + rilettura che trova la
+  riga, quindi `ErroreModulo`.
+- Gli errori PostgREST sono lanciati invariati: `rejects.toBe`.

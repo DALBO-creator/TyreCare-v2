@@ -4,6 +4,20 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-11 — ciclo 20261211-00 — T494 T495
+
+**Fatto**
+
+- T494: `modificaCliente` e `modificaVeicolo` traducono `PGRST116` (0 righe: record assente o RLS) in un
+  `ErroreModulo` con messaggio chiaro e `codice`; nuovo `officina-modifica.test.ts` (15 test) su creazione,
+  lettura e modifica di cliente e veicolo.
+- T495: nuovo `officina-elimina.test.ts` (8 test) che fissa «già eliminato», «permessi mancanti» ed errori
+  propagati di `elimina` e dei tre wrapper (cliente, veicolo, controllo); verificato con 3 mutazioni.
+
+**Verifica**
+
+- Controlli veloci verdi: 137 file, 1688 test. Gate del supervisore approvato al primo giro per entrambi.
+
 ### Sessione agenti — 2026-12-10 — ciclo 20261210-21 — T480 T481
 
 **Fatto**

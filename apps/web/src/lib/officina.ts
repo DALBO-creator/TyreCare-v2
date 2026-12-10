@@ -234,7 +234,16 @@ export async function modificaCliente(id: string, cliente: Cliente): Promise<voi
   const { error } = await conRiprova(() =>
     getSupabase().from('clienti_officina').update(cliente).eq('id', id).select('id').single(),
   );
-  if (error) throw error;
+  if (!error) return;
+  // 0 righe: cliente assente o modifica non permessa dalla RLS: mai un successo silenzioso
+  if (codiceErrore(error) === 'PGRST116') {
+    throw new ErroreModulo(
+      "Non è stato possibile salvare: il cliente non c'è più o non hai i permessi per modificarlo. Ricarica la pagina.",
+      undefined,
+      'PGRST116',
+    );
+  }
+  throw error;
 }
 
 export async function modificaVeicolo(id: string, veicolo: Veicolo): Promise<void> {
@@ -243,6 +252,13 @@ export async function modificaVeicolo(id: string, veicolo: Veicolo): Promise<voi
   );
   if (codiceErrore(error) === '23505') {
     throw new ErroreModulo('Questa targa è già registrata nella tua officina', 'targa');
+  }
+  if (codiceErrore(error) === 'PGRST116') {
+    throw new ErroreModulo(
+      "Non è stato possibile salvare: il veicolo non c'è più o non hai i permessi per modificarlo. Ricarica la pagina.",
+      undefined,
+      'PGRST116',
+    );
   }
   if (error) throw error;
 }
