@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ErroreModulo } from './errori';
 
 const mock = vi.hoisted(() => ({
@@ -10,25 +11,54 @@ const mock = vi.hoisted(() => ({
   update: [] as unknown[],
   eq: [] as unknown[][],
   single: 0,
+  chiamate: [] as unknown[][],
+  sessione: null as { user: { id: string } } | null,
+  from: [] as unknown[],
+  select: [] as unknown[][],
+  order: [] as unknown[][],
+  limit: [] as unknown[],
+  is: [] as unknown[][],
+}));
+vi.mock('./auth', () => ({
+  messaggioErrore: (e: { message: string }) => e.message,
+  sessioneCorrente: () => mock.sessione,
 }));
 vi.mock('./supabase', () => ({
   getSupabase: () => {
     const q: Record<string, unknown> = {};
-    q.select = () => q;
+    q.select = (...args: unknown[]) => (mock.select.push(args), q);
+    q.order = (...args: unknown[]) => (mock.order.push(args), q);
+    q.limit = (n: unknown) => (mock.limit.push(n), q);
+    q.is = (...args: unknown[]) => (mock.is.push(args), q);
+    q.then = (ok: (v: unknown) => unknown, ko: (e: unknown) => unknown) =>
+      Promise.resolve(mock.risposta).then(ok, ko);
     q.update = (dati: unknown) => (mock.update.push(dati), q);
     q.eq = (...args: unknown[]) => (mock.eq.push(args), q);
     q.single = async () => (mock.single++, mock.risposta);
     return {
-      from: () => q,
+      from: (tabella: unknown) => (mock.from.push(tabella), q),
+      channel: () => ({
+        on() {
+          return this;
+        },
+        subscribe() {
+          return this;
+        },
+      }),
+      removeChannel: () => undefined,
       auth: { getUser: async () => ({ data: { user: mock.utente }, error: null }) },
     };
   },
 }));
 
 import {
+  avviaNotifiche,
+  caricaNotifiche,
+  fermaNotifiche,
   leggiEmailNotifiche,
   numeroBadge,
   salvaEmailNotifiche,
+  segnaLette,
   tempoTrascorso,
   testoNonLette,
 } from './notifiche';
@@ -105,5 +135,92 @@ describe('contatore', () => {
   it('oltre 9 il badge mostra "9+"', () => {
     expect(numeroBadge(9)).toBe('9');
     expect(numeroBadge(12)).toBe('9+');
+  });
+});
+
+function azzeraRegistrazioni(): void {
+  mock.risposta = { data: null, error: null };
+  mock.update = [];
+  mock.eq = [];
+  mock.from = [];
+  mock.select = [];
+  mock.order = [];
+  mock.limit = [];
+  mock.is = [];
+}
+
+describe('caricaNotifiche', () => {
+  beforeEach(azzeraRegistrazioni);
+
+  it('legge le ultime 50, dalla più recente, dalla tabella notifiche', async () => {
+    const righe = [{ id: 'n1' }, { id: 'n2' }];
+    mock.risposta = { data: righe, error: null };
+    await expect(caricaNotifiche()).resolves.toBe(righe);
+    expect(mock.from).toEqual(['notifiche']);
+    expect(mock.select).toEqual([['*']]);
+    expect(mock.order).toEqual([['created_at', { ascending: false }]]);
+    expect(mock.limit).toEqual([50]);
+  });
+
+  it('errore → rilancia lo stesso oggetto', async () => {
+    const errore = { code: '500', message: 'boom' };
+    mock.risposta = { data: null, error: errore };
+    await expect(caricaNotifiche()).rejects.toBe(errore);
+  });
+});
+
+describe('segnaLette', () => {
+  beforeEach(() => {
+    azzeraRegistrazioni();
+    mock.sessione = null;
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-10T10:20:30.000Z'));
+  });
+  afterEach(() => {
+    fermaNotifiche();
+    vi.useRealTimers();
+  });
+
+  it('senza filtro: tutte le non lette, nessun eq', async () => {
+    await segnaLette();
+    expect(mock.from).toEqual(['notifiche']);
+    expect(mock.update).toEqual([{ letta_il: '2026-12-10T10:20:30.000Z' }]);
+    expect(mock.is).toEqual([['letta_il', null]]);
+    expect(mock.eq).toEqual([]);
+  });
+
+  it('filtro prenotazione → un solo eq su prenotazione_id', async () => {
+    await segnaLette({ prenotazione: 'p1' });
+    expect(mock.is).toEqual([['letta_il', null]]);
+    expect(mock.eq).toEqual([['prenotazione_id', 'p1']]);
+  });
+
+  it('filtro controllo → un solo eq sulla chiave ESITO_CONTROLLO', async () => {
+    await segnaLette({ controllo: 'c1' });
+    expect(mock.is).toEqual([['letta_il', null]]);
+    expect(mock.eq).toEqual([['chiave', 'ESITO_CONTROLLO:c1']]);
+  });
+
+  it('errore → rilancia lo stesso oggetto e non rilegge il contatore', async () => {
+    mock.sessione = { user: { id: 'u1' } };
+    avviaNotifiche();
+    await vi.advanceTimersByTimeAsync(0);
+    await Promise.resolve();
+    azzeraRegistrazioni();
+    const errore = { message: 'boom' };
+    mock.risposta = { data: null, error: errore };
+    await expect(segnaLette()).rejects.toBe(errore);
+    expect(mock.select).toEqual([]);
+  });
+
+  it("riuscito → rilegge il contatore dopo l'update", async () => {
+    mock.sessione = { user: { id: 'u1' } };
+    avviaNotifiche();
+    await vi.advanceTimersByTimeAsync(0);
+    await Promise.resolve();
+    azzeraRegistrazioni();
+    await segnaLette();
+    expect(mock.update).toHaveLength(1);
+    expect(mock.select).toEqual([['id', { count: 'exact', head: true }]]);
   });
 });
