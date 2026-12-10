@@ -5404,3 +5404,28 @@ stati per stagione, `<title>`, `aria-label`, legenda, scala e stesso giorno. Gli
 ### Codice complesso
 - Scala: `max(BATTISTRADA_NUOVO_MM, ceil(mm massimo))` con una riga ogni 2 mm.
 - Date tutte uguali: i punti vanno al centro (`cx = 170`) senza `NaN`.
+
+## Test di caricaGarage (T480)
+
+**File coinvolti:** `apps/web/src/lib/garage.test.ts`.
+**Come funziona:** si testa con il finto comune `test/supabase-finto.ts` e una sessione finta
+`{ user: { id } }` (mock di `./auth`); le chiamate della catena si leggono da `chiamate`. 4 test: senza
+sessione nessuna lettura, filtri, errore rilanciato, unione per targa.
+
+### Codice complesso
+- Il test sui filtri prova che senza l'`eq('cliente.profile_id', uid)` la RLS aprirebbe anche i veicoli dei
+  clienti dell'officina; `is('pneumatici.smontato_il', null)` esclude le gomme smontate (dritta T143).
+- Il test di unione verifica l'ordine delle officine di `unisciPerTarga` (attività più recente prima).
+
+## Test di notifiche.ts: finto thenable e contatore (T481)
+
+**File coinvolti:** `apps/web/src/lib/notifiche.test.ts`.
+**Come funziona:** 7 test di `caricaNotifiche` (order, limit 50, errore) e `segnaLette` (update con data
+esatta, `is('letta_il', null)`, filtri prenotazione e controllo, contatore riletto solo se riuscito).
+
+### Codice complesso
+- Il finto hoisted del file registra from, select, order, limit, is, eq, update ed è thenable (`await` della
+  catena senza `.single()`).
+- `aggiornaContatore` esce se la variabile di modulo `utente` è null: i test mockano `./auth`, chiamano
+  `avviaNotifiche()` e azzerano le registrazioni prima di `segnaLette()`; `fermaNotifiche()` in afterEach.
+- File in happy-dom; `Date` finta con `toFake: ['Date']` (dritta T302).
