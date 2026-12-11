@@ -138,6 +138,14 @@ describe('traduci', () => {
     expect((traduci({ message: 'NESSUNA_OFFICINA' }) as ErroreModulo).campo).toBeUndefined();
   });
 
+  it.each(['constructor', 'toString'])(
+    "un messaggio come '%s' non è una chiave d'errore: passa invariato",
+    (messaggio) => {
+      const errore = { message: messaggio };
+      expect(traduci(errore)).toBe(errore);
+    },
+  );
+
   it('TROPPE_RICHIESTE: limite orario, testo esatto e nessun campo', () => {
     const e = traduci({ message: 'TROPPE_RICHIESTE' }) as ErroreModulo;
     expect(e).toBeInstanceOf(ErroreModulo);

@@ -61,8 +61,13 @@ export function creaGenerazione() {
 /** Un errore atteso diventa un `ErroreModulo` con il suo messaggio; gli altri restano come sono. */
 export function traduci(errore: { message?: string } | null): unknown {
   const chiave = errore?.message;
-  const messaggio = chiave ? MESSAGGI[chiave] : undefined;
-  return messaggio && chiave ? new ErroreModulo(messaggio, CAMPI[chiave], chiave) : errore;
+  const messaggio = chiave && Object.hasOwn(MESSAGGI, chiave) ? MESSAGGI[chiave] : undefined;
+  if (!messaggio || !chiave) return errore;
+  return new ErroreModulo(
+    messaggio,
+    Object.hasOwn(CAMPI, chiave) ? CAMPI[chiave] : undefined,
+    chiave,
+  );
 }
 
 /** Modulo della richiesta: descrizione 1–500 caratteri, telefono obbligatorio, targa facoltativa. */
