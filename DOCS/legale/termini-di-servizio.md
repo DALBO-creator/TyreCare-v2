@@ -151,10 +151,10 @@ per la propria attività d'impresa.
 - **Attivazione.** L'amministratore di TyreCare attiva l'officina e ne aggiorna lo stato
   dell'abbonamento, visibile nell'app.
 - **Durata e rinnovo.** L'abbonamento mensile si rinnova di mese in mese; quello annuale di anno in anno.
-- **Disdetta.** L'officina può disdire in qualsiasi momento scrivendo a {{fornitore.emailContatti}} o
-  alla PEC: la disdetta vale dalla fine del periodo già pagato e non dà diritto al rimborso di quel
-  periodo né dell'installazione. TyreCare può disdire con 30 giorni di preavviso, restituendo la parte di
-  abbonamento già pagata e non goduta.
+- **Disdetta.** L'officina può disdire in qualsiasi momento scrivendo a {{contatti.email}} o
+  alla PEC {{fornitore.pec}}: la disdetta vale dalla fine del periodo già pagato e non dà diritto al
+  rimborso di quel periodo né dell'installazione. TyreCare può disdire con 30 giorni di preavviso,
+  restituendo la parte di abbonamento già pagata e non goduta.
 - **Mancato pagamento.** Se una fattura resta non pagata oltre 15 giorni dalla scadenza, TyreCare può
   sospendere l'officina dopo un avviso scritto; se il ritardo supera 60 giorni può chiudere il contratto.
 - **Modifica dei prezzi.** TyreCare comunica le modifiche dei prezzi per iscritto almeno 60 giorni prima;
