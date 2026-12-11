@@ -33,7 +33,7 @@
 > tutto); unit test del focus sull'h1 in admin-errori e admin-officine.
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 16 compiti `pronto` (la coda va ripianificata dal pianificatore).
+> In coda (ai-org): 16 compiti `pronto` (T498–T513).
 
 **0 — Da chiedere al titolare**
 
