@@ -105,6 +105,15 @@ describe('richiediPrenotazione', () => {
       codice: 'FASCIA_PIENA',
     });
   });
+
+  it.each(['constructor', 'toString'])(
+    "un messaggio come '%s' non è una chiave d'errore: passa invariato",
+    async (chiave) => {
+      const errore = { message: chiave };
+      rpc.mockResolvedValue({ data: null, error: errore, status: 400 });
+      await expect(richiediPrenotazione('o-1', r)).rejects.toBe(errore);
+    },
+  );
 });
 
 describe('rispondiPrenotazione', () => {

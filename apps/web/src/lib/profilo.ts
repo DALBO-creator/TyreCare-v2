@@ -95,7 +95,9 @@ const ERRORI_ELIMINAZIONE: Record<string, string> = {
 
 /** Messaggio italiano per la chiave d'errore di `elimina_account`; `undefined` se non è una di quelle note. */
 export const messaggioEliminazione = (codice: string | undefined): string | undefined =>
-  codice === undefined ? undefined : ERRORI_ELIMINAZIONE[codice];
+  codice === undefined || !Object.hasOwn(ERRORI_ELIMINAZIONE, codice)
+    ? undefined
+    : ERRORI_ELIMINAZIONE[codice];
 
 /**
  * Elimina l'account dell'utente autenticato (la funzione del database cancella anche profilo,

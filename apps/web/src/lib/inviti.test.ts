@@ -249,6 +249,15 @@ describe('accettaInvito', () => {
     await expect(accettaInvito('cod1')).rejects.toBe(errore);
   });
 
+  it.each(['constructor', 'toString'])(
+    "un messaggio come '%s' non è una chiave d'errore: passa invariato",
+    async (messaggio) => {
+      const errore = { message: messaggio };
+      rpc.mockResolvedValueOnce({ data: null, error: errore, status: 400 });
+      await expect(accettaInvito('cod1')).rejects.toBe(errore);
+    },
+  );
+
   it('dopo un errore di rete riprova una volta', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout'] });
     rpc

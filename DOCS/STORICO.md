@@ -4,6 +4,21 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-11 — ciclo 20261211-03 — T496 T497
+
+**Fatto**
+
+- T496: `traduci` di `lib/prenotazioni.ts` legge `ERRORI` solo con `Object.hasOwn`, come `annullaImport`
+  (T476): un errore del database come `constructor` o `toString` passa invariato invece di diventare un
+  `ErroreModulo` senza testo. +1 `it.each` (2 casi).
+- T497: chiusa l'idea T490; `traduci` di `lib/inviti.ts` e `lib/strada.ts` (`MESSAGGI` e `CAMPI`) e
+  `messaggioEliminazione` di `lib/profilo.ts` leggono le mappe con `Object.hasOwn`. +3 `it.each` (6 casi).
+
+**Verifica**
+
+- Controlli veloci verdi: 1696 test (+8 casi: 4 `it.each` × 2), JS iniziale 69,5 kB. Gate del supervisore
+  approvato al primo giro per entrambi. Treno del ciclo 20261211-03.
+
 ### Sessione agenti — 2026-12-11 — ciclo 20261211-00 — T494 T495
 
 **Fatto**
