@@ -193,20 +193,90 @@ describe('pagina admin: Errori dell’app', () => {
       expect(pulsanti()).toHaveLength(0);
     });
 
-    it('dialogo: testo al plurale e al singolare', async () => {
+    it('dialogo: testo esatto, senza il numero delle occorrenze dei 30 giorni', async () => {
       caricaErroriApp.mockResolvedValue(DUE_GRUPPI);
       await mostraAdminErrori(app);
       clic(pulsanti()[0]);
       expect(testo(dialogo()!.querySelector('h2')!)).toBe('Eliminare questi errori?');
+      // «Nuovo» ha 2 occorrenze: il numero non deve comparire (ne vengono cancellate anche di più vecchie)
       expect(testo(dialogo()!.querySelector('#tc-dialogo-testo')!)).toBe(
-        'Elimini 2 segnalazioni di «Nuovo»? Non si possono recuperare.',
+        'Elimini tutte le segnalazioni di «Nuovo», anche quelle più vecchie di 30 giorni? Non si possono recuperare.',
       );
       expect(testo(dialogo()!.querySelector('[data-conferma]')!)).toBe('Elimina');
       clic(dialogo()!.querySelector('[data-annulla]'));
       clic(pulsanti()[1]);
       expect(testo(dialogo()!.querySelector('#tc-dialogo-testo')!)).toBe(
-        'Elimini 1 segnalazione di «Vecchio»? Non si possono recuperare.',
+        'Elimini tutte le segnalazioni di «Vecchio», anche quelle più vecchie di 30 giorni? Non si possono recuperare.',
       );
+    });
+
+    const avvisi = () => [...app.querySelectorAll<HTMLElement>('[role=status].tc-avviso')];
+
+    it('esito: «Eliminata 1 segnalazione.» al singolare, nessun avviso prima', async () => {
+      caricaErroriApp.mockResolvedValueOnce(DUE_GRUPPI);
+      await mostraAdminErrori(app);
+      expect(pulsanti()).toHaveLength(2);
+      expect(avvisi()).toHaveLength(0);
+      eliminaGruppoErrori.mockResolvedValueOnce(1);
+      caricaErroriApp.mockResolvedValueOnce([DUE_GRUPPI[0]]);
+      clic(pulsanti()[0]);
+      clic(dialogo()!.querySelector('[data-conferma]'));
+      await attendi();
+      expect(avvisi()).toHaveLength(1);
+      expect(testo(avvisi()[0]!)).toBe('Eliminata 1 segnalazione.');
+      expect(avvisi()[0]!.classList.contains('tc-avviso--verde')).toBe(true);
+    });
+
+    it('esito: «Eliminate 40 segnalazioni.» al plurale (numero vero, non quello del dialogo)', async () => {
+      caricaErroriApp.mockResolvedValueOnce(DUE_GRUPPI);
+      await mostraAdminErrori(app);
+      eliminaGruppoErrori.mockResolvedValueOnce(40);
+      caricaErroriApp.mockResolvedValueOnce([DUE_GRUPPI[0]]);
+      clic(pulsanti()[0]);
+      clic(dialogo()!.querySelector('[data-conferma]'));
+      await attendi();
+      expect(avvisi()).toHaveLength(1);
+      expect(testo(avvisi()[0]!)).toBe('Eliminate 40 segnalazioni.');
+      expect(avvisi()[0]!.getAttribute('role')).toBe('status');
+    });
+
+    it('esito 0: «Eliminate 0 segnalazioni.»', async () => {
+      caricaErroriApp.mockResolvedValueOnce(DUE_GRUPPI);
+      await mostraAdminErrori(app);
+      eliminaGruppoErrori.mockResolvedValueOnce(0);
+      caricaErroriApp.mockResolvedValueOnce([DUE_GRUPPI[0]]);
+      clic(pulsanti()[0]);
+      clic(dialogo()!.querySelector('[data-conferma]'));
+      await attendi();
+      expect(testo(avvisi()[0]!)).toBe('Eliminate 0 segnalazioni.');
+    });
+
+    it('due eliminazioni di fila: un solo avviso, con il secondo numero', async () => {
+      caricaErroriApp.mockResolvedValueOnce(DUE_GRUPPI);
+      await mostraAdminErrori(app);
+      eliminaGruppoErrori.mockResolvedValueOnce(5).mockResolvedValueOnce(1);
+      caricaErroriApp.mockResolvedValueOnce([DUE_GRUPPI[0]]).mockResolvedValueOnce([]);
+      clic(pulsanti()[0]);
+      clic(dialogo()!.querySelector('[data-conferma]'));
+      await attendi();
+      expect(testo(avvisi()[0]!)).toBe('Eliminate 5 segnalazioni.');
+      clic(pulsanti()[0]);
+      clic(dialogo()!.querySelector('[data-conferma]'));
+      await attendi();
+      expect(avvisi()).toHaveLength(1);
+      expect(testo(avvisi()[0]!)).toBe('Eliminata 1 segnalazione.');
+    });
+
+    it('dopo la chiusura del dialogo il focus va al titolo della pagina', async () => {
+      caricaErroriApp.mockResolvedValueOnce(DUE_GRUPPI);
+      await mostraAdminErrori(app);
+      eliminaGruppoErrori.mockResolvedValueOnce(2);
+      caricaErroriApp.mockResolvedValueOnce([DUE_GRUPPI[0]]);
+      clic(pulsanti()[0]);
+      clic(dialogo()!.querySelector('[data-conferma]'));
+      await attendi();
+      expect(dialogo()).toBeNull();
+      expect(document.activeElement).toBe(app.querySelector('h1'));
     });
 
     it('«Annulla» non elimina né ricarica', async () => {

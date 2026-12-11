@@ -78,10 +78,17 @@ export async function mostraAdminErrori(app: HTMLElement): Promise<void> {
   }
   if (!ancoraAttuale(n)) return;
 
-  const disegna = () => {
+  const disegna = (esito?: number) => {
     app.innerHTML = paginaApp(`
       ${intestazioneSottopagina(TITOLO, 'Amministratore')}
       <div class="tc-contenuto">
+        ${
+          esito === undefined
+            ? ''
+            : `<div class="tc-avviso tc-avviso--verde" role="status">${
+                esito === 1 ? 'Eliminata 1 segnalazione.' : `Eliminate ${esito} segnalazioni.`
+              }</div>`
+        }
         ${
           gruppi.length
             ? `<div class="tc-lista">${gruppi.map(gruppo).join('')}</div>`
@@ -98,12 +105,12 @@ export async function mostraAdminErrori(app: HTMLElement): Promise<void> {
       pulsante.addEventListener('click', () =>
         chiediConferma({
           titolo: 'Eliminare questi errori?',
-          testo: `Elimini ${g.volte} ${g.volte === 1 ? 'segnalazione' : 'segnalazioni'} di «${g.messaggio}»? Non si possono recuperare.`,
+          testo: `Elimini tutte le segnalazioni di «${g.messaggio}», anche quelle più vecchie di 30 giorni? Non si possono recuperare.`,
           pulsante: 'Elimina',
           origine: pulsante,
           azione: async () => {
             // Un errore dell'azione resta nel dialogo; quello della ricarica no (l'azione è fatta)
-            await eliminaGruppoErrori(g.messaggio);
+            const tolte = await eliminaGruppoErrori(g.messaggio);
             try {
               gruppi = raggruppaErrori(await caricaErroriApp());
             } catch (errore) {
@@ -111,7 +118,7 @@ export async function mostraAdminErrori(app: HTMLElement): Promise<void> {
               return;
             }
             if (!ancoraAttuale(n)) return;
-            disegna();
+            disegna(tolte);
             // Il pulsante è sparito: il focus va al titolo. Finché il dialogo modale è aperto la pagina è
             // inerte e focus() non farebbe nulla: si aspetta la chiusura.
             const dialogo = document.querySelector<HTMLDialogElement>('dialog.tc-dialogo');
