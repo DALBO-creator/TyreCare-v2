@@ -5470,3 +5470,29 @@ proprie; un errore sconosciuto (anche `constructor` o `toString`) arriva invaria
   `lib/affiliazione.ts`: regola da usare in ogni nuova mappa chiave→messaggio.
 - In `strada.ts` anche `CAMPI` usa `Object.hasOwn`: difesa in profondità, la mutazione non è osservabile.
 - 4 `it.each(['constructor', 'toString'])`, uno per funzione (8 casi): l'errore passa invariato.
+
+## Traduzioni di errore: lookup con `Object.hasOwn` (T498)
+
+**File coinvolti:** `apps/web/src/lib/strada-officina.ts`, `apps/web/src/lib/strada-officina.test.ts`,
+`apps/web/src/lib/admin-abbonamento.ts`, `apps/web/src/lib/admin-abbonamento.test.ts`.
+**Come funziona:** le mappe `MESSAGGI` sono oggetti semplici, quindi `MESSAGGI['constructor']` darebbe una
+proprietà ereditata. `strada-officina.traduci` e `traduciErroreAbbonamento` sono le ultime due traduzioni
+rimaste senza difesa: ora leggono solo le chiavi proprie. Le azioni admin `rinnovaAbbonamento` e
+`registraInstallazione` (pagamenti del pilota) hanno unit test.
+
+### Codice complesso
+- Lettura sempre `Object.hasOwn(MESSAGGI, chiave) ? MESSAGGI[chiave] : undefined`, come `admin-pannello.ts` e
+  `prenotazioni.ts`. In `traduciErroreAbbonamento` il ramo `42501` viene prima, in `strada-officina.traduci` dopo.
+- Test in `admin-abbonamento.test.ts`: rinnovo MESE/ANNO, `42501`, chiave nota; installazione true/false ed
+  errore tradotto.
+
+## Finto Supabase: `status` nel risultato (T499)
+
+**File coinvolti:** `apps/web/src/test/supabase-finto.ts`, `apps/web/src/lib/dati-officina.test.ts`.
+**Come funziona:** `RisultatoFinto` è ora `{ data?, count?, error, status? }`. Chiude l'idea T492: tolti i due
+`as never` da `dati-officina.test.ts`.
+
+### Codice complesso
+- La catena thenable risolve l'oggetto intero, quindi `status` arriva a `conRiprova` (`lib/rete.ts`, `status === 0`
+  = errore di rete): nei test di rete basta `finto.risultato = { data: null, error, status: 0 }`, senza cast.
+- `azzeraFinto` non imposta `status`.

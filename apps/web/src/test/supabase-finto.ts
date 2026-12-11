@@ -9,7 +9,12 @@
 //   beforeEach(() => azzeraFinto());
 import { vi } from 'vitest';
 
-export type RisultatoFinto = { data?: unknown; count?: number | null; error: unknown };
+export type RisultatoFinto = {
+  data?: unknown;
+  count?: number | null;
+  error: unknown;
+  status?: number;
+};
 
 export const rpc = vi.fn();
 export const from = vi.fn();

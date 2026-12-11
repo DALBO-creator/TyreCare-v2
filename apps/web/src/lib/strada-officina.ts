@@ -29,7 +29,7 @@ const MESSAGGIO_NON_AUTORIZZATO =
 export function traduci(errore: { message?: string } | null): unknown {
   if (!errore) return errore;
   const chiave = errore.message;
-  const messaggio = chiave ? MESSAGGI[chiave] : undefined;
+  const messaggio = chiave && Object.hasOwn(MESSAGGI, chiave) ? MESSAGGI[chiave] : undefined;
   if (messaggio && chiave) return new ErroreModulo(messaggio, undefined, chiave);
   if (codiceErrore(errore) === '42501') {
     return new ErroreModulo(MESSAGGIO_NON_AUTORIZZATO, undefined, '42501');

@@ -4,6 +4,22 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-11 — ciclo 20261211-15 — T498 T499
+
+**Fatto**
+
+- T498: `strada-officina.traduci` e `traduciErroreAbbonamento` leggono `MESSAGGI` con `Object.hasOwn`, ultime
+  due traduzioni d'errore senza difesa (`constructor` non diventa un messaggio). Unit test delle azioni admin
+  `rinnovaAbbonamento` e `registraInstallazione`: +7 blocchi `it` (2 `it.each`, 9 casi eseguiti).
+- T499: chiusa l'idea T492; `RisultatoFinto` del finto Supabase ha `status?: number` e i due `as never` sono
+  tolti da `dati-officina.test.ts`. Nessun test nuovo.
+
+**Verifica**
+
+- Controlli veloci verdi: 1705 test, JS iniziale 69,5 kB. Gate del supervisore approvato al primo giro per
+  entrambi. Rilievo `nota` (T498): il test 42501 di `registraInstallazione` non controlla `codice`, come invece
+  fa quello di `rinnovaAbbonamento`. Treno = la PR del ciclo 20261211-15.
+
 ### Sessione agenti — 2026-12-11 — ciclo 20261211-03 — T496 T497
 
 **Fatto**
