@@ -23,18 +23,17 @@
 > Dal ciclo 18 (20261130): T486 (etichette italiane di `elimina_errori_app` nel «Registro delle azioni»
 > del pannello admin).
 >
-> Ultima sessione: ciclo agenti 20261211-00 (T494 T495): `PGRST116` tradotto in `modificaCliente` e
-> `modificaVeicolo` (+15 test) e test delle eliminazioni dell'officina (+8).
+> Ultima sessione: ciclo agenti 20261211-03 (T496 T497): `traduci` di prenotazioni, inviti e strada e
+> `messaggioEliminazione` del profilo leggono le mappe con `Object.hasOwn` (+8 casi).
 > Idee in coda dal ciclo 18 (20261210): `esc()` su `badgeStato` e `indicatoreBattistrada`, più due rilievi
 > sui test (T493).
 > Idee in coda dal ciclo 21 (20261205): `status` in `RisultatoFinto` del finto comune (T492).
-> Idee in coda dal ciclo 18 (20261205): `Object.hasOwn` in `traduci` di `lib/inviti.ts` (T490); test di
-> `eliminaChiusura` (T491).
+> Idee in coda dal ciclo 18 (20261205): test di `eliminaChiusura` (T491).
 > Idee in coda dal ciclo 00 (20261204): numero del dialogo «Elimina questi errori» (conta 30 giorni, cancella
 > tutto); unit test del focus sull'h1 in admin-errori e admin-officine.
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 0 compiti `pronto` (la coda va ripianificata dal pianificatore).
+> In coda (ai-org): 16 compiti `pronto` (la coda va ripianificata dal pianificatore).
 
 **0 — Da chiedere al titolare**
 

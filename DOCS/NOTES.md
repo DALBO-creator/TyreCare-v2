@@ -5453,3 +5453,20 @@ mostrano nel riquadro `[data-errore-modulo]` di `collegaModulo`. 15 test: creazi
 - «Già eliminato» = `data: []` + rilettura `null`; «permesso mancante» = `data: []` + rilettura che trova la
   riga, quindi `ErroreModulo`.
 - Gli errori PostgREST sono lanciati invariati: `rejects.toBe`.
+
+## Traduzione degli errori: mappe lette con `Object.hasOwn` (T496, T497)
+
+**File coinvolti:** `apps/web/src/lib/prenotazioni.ts`, `apps/web/src/lib/prenotazioni.test.ts`,
+`apps/web/src/lib/inviti.ts`, `apps/web/src/lib/inviti.test.ts`, `apps/web/src/lib/strada.ts`,
+`apps/web/src/lib/strada.test.ts`, `apps/web/src/lib/profilo.ts`, `apps/web/src/lib/profilo.test.ts`.
+**Come funziona:** le mappe chiave→messaggio sono oggetti letterali, quindi `MAPPA['constructor']` darebbe una
+funzione del prototipo e non `undefined`. `traduci` di `prenotazioni.ts` (`ERRORI`), `inviti.ts` e `strada.ts`
+(`MESSAGGI`, `CAMPI`) e `messaggioEliminazione` di `profilo.ts` cercano il messaggio solo tra le chiavi
+proprie; un errore sconosciuto (anche `constructor` o `toString`) arriva invariato al chiamante. Per
+`prenotazioni.ts` vale per tutte le scritture. Chiude l'idea T490.
+
+### Codice complesso
+- Lettura sempre `Object.hasOwn(mappa, chiave) ? mappa[chiave] : undefined`, come `annullaImport` (T476) e
+  `lib/affiliazione.ts`: regola da usare in ogni nuova mappa chiave→messaggio.
+- In `strada.ts` anche `CAMPI` usa `Object.hasOwn`: difesa in profondità, la mutazione non è osservabile.
+- 4 `it.each(['constructor', 'toString'])`, uno per funzione (8 casi): l'errore passa invariato.
