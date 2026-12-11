@@ -226,7 +226,8 @@ const ERRORI: Record<string, [string, string?]> = {
 };
 
 function traduci(errore: { message?: string } | null): unknown {
-  const voce = errore?.message ? ERRORI[errore.message] : undefined;
+  const voce =
+    errore?.message && Object.hasOwn(ERRORI, errore.message) ? ERRORI[errore.message] : undefined;
   return voce ? new ErroreModulo(voce[0], voce[1], errore?.message) : errore;
 }
 
