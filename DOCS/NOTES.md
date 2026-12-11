@@ -5554,4 +5554,33 @@ quelle più vecchie di 30 giorni?»). Dopo l'eliminazione la pagina mostra «Eli
   eliminazione lo sostituisce. Se la ricarica dopo l'eliminazione fallisce l'avviso non compare (idea T516).
 - Il focus va all'h1 con l'evento `close` del dialogo; il codice c'era già, i test (anche per «Rifiuta la
   richiesta» in `admin-officine.test.ts`) lo proteggono da regressioni.
-- 7 `it(` nuovi (6 in `admin-errori.test.ts`, 1 in `admin-officine.test.ts`).
+- +6 test: 5 nuovi e 1 riscritto in `admin-errori.test.ts`, 1 in `admin-officine.test.ts`.
+
+## Test di controlli e pneumatici dell'officina (T504)
+
+**File coinvolti:** `apps/web/src/lib/officina-controlli.test.ts` (nuovo).
+**Come funziona:** 22 test di `registraControllo`, `modificaControllo`, `caricaControllo`, `modificaPneumatici`
+e `smontaPneumatici` con il Supabase finto di `test/supabase-finto.ts`: argomenti della rpc, `p_km`
+facoltativo, riprova con lo stesso `p_id`, messaggi d'errore.
+
+### Codice complesso
+- Gli argomenti si leggono con `rpc.mock.calls[0]?.[1]`: così `p_km` si controlla con `not.toHaveProperty`
+  sull'oggetto vero e non su una copia.
+- La riprova usa `vi.useFakeTimers({ toFake: ['setTimeout'] })` e `advanceTimersByTimeAsync(400)`
+  (`ATTESA_MS` di `lib/rete.ts`).
+- Catena `update → in('id', ids) → select('id')`: con meno righe di `ids` esce «Non è stato possibile
+  salvare…»; con `23514` un `ErroreModulo` col campo `montato_il` o `smontato_il`.
+
+## Test delle letture del calendario (T505)
+
+**File coinvolti:** `apps/web/src/lib/orari.test.ts`, `apps/web/src/lib/calendario-carica.test.ts` (nuovo).
+**Come funziona:** 3 test di `eliminaChiusura` in `orari.test.ts` e 6 nel nuovo `calendario-carica.test.ts`
+(`caricaSettimana` e `caricaOrariECapienza`). `calendario.test.ts` resta puro; il nuovo file usa il finto
+comune. Chiude l'idea T491.
+
+### Codice complesso
+- `caricaSettimana` fa una sola query con `or(...)`: giorni lun–dom oppure `appuntamento` da lun−1 a dom+2
+  escluso; la stringa è scritta a mano nel test, anche a cavallo d'anno.
+- `in('stato', …)` riceve una copia di `IN_AGENDA`.
+- `eliminaChiusura` usa `elimina()` di `officina.ts`, con la seconda lettura se le righe sono 0 (il test non
+  ne fissa gli argomenti: li copre `officina-elimina.test.ts`).

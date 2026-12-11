@@ -2,7 +2,13 @@ import type { NuovaChiusura, Orari } from '@tyrecare/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { azzeraFinto, catena, chiamate, finto, from } from '../test/supabase-finto';
 import { ErroreModulo } from './errori';
-import { caricaChiusure, caricaOrariEChiusure, creaChiusura, salvaOrari } from './orari';
+import {
+  caricaChiusure,
+  caricaOrariEChiusure,
+  creaChiusura,
+  eliminaChiusura,
+  salvaOrari,
+} from './orari';
 
 vi.mock('./supabase', async () => {
   const f = await import('../test/supabase-finto');
@@ -153,5 +159,46 @@ describe('creaChiusura', () => {
     };
     finto.risultato = { error: errore };
     await expect(creaChiusura('off-1', CHIUSURA)).rejects.toBe(errore);
+  });
+});
+
+describe('eliminaChiusura', () => {
+  const ID = 'chiusura-1';
+
+  it('con una riga eliminata risolve senza seconda lettura', async () => {
+    from.mockReturnValueOnce(catenaCon({ data: [{ id: ID }], error: null }));
+
+    await expect(eliminaChiusura(ID)).resolves.toBeUndefined();
+
+    expect(from).toHaveBeenCalledTimes(1);
+    expect(from).toHaveBeenCalledWith('chiusure_officina');
+    expect(chiamate).toEqual([['delete'], ['eq', 'id', ID], ['select', 'id']]);
+  });
+
+  it('con 0 righe eliminate e riga ancora presente lancia ErroreModulo (solo il titolare)', async () => {
+    from
+      .mockReturnValueOnce(catenaCon({ data: [], error: null }))
+      .mockReturnValueOnce(catenaCon({ data: { id: ID }, error: null }));
+
+    const promessa = eliminaChiusura(ID);
+
+    await expect(promessa).rejects.toBeInstanceOf(ErroreModulo);
+    await expect(promessa).rejects.toHaveProperty(
+      'message',
+      "Solo il titolare dell'officina può modificare le chiusure.",
+    );
+    expect(from).toHaveBeenCalledTimes(2);
+    expect(from).toHaveBeenNthCalledWith(1, 'chiusure_officina');
+    expect(from).toHaveBeenNthCalledWith(2, 'chiusure_officina');
+  });
+
+  it('con 0 righe eliminate e riga assente risolve (già eliminata)', async () => {
+    from
+      .mockReturnValueOnce(catenaCon({ data: [], error: null }))
+      .mockReturnValueOnce(catenaCon({ data: null, error: null }));
+
+    await expect(eliminaChiusura(ID)).resolves.toBeUndefined();
+
+    expect(from).toHaveBeenCalledTimes(2);
   });
 });

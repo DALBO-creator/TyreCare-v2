@@ -19,19 +19,17 @@
 > quando la sessione scade sul tablet). Dal ciclo 00 (20261130): T483 (e2e della
 > proposta spostata a più di 30 giorni dal giorno chiesto che resta negli Appuntamenti dell'officina).
 >
-> Ultima sessione: ciclo agenti 20261211-21 (T502 T503): il «Registro delle azioni» scrive «Errori
-> dell'app eliminati · errori dell'app» e `descriviVoce` legge le mappe con `Object.hasOwn` (chiusa T486);
-> il dialogo di «Elimina questi errori» non cita più il numero dei 30 giorni e dopo l'eliminazione un avviso
-> dice quante segnalazioni sono state tolte (chiusi i punti 1 e 2 di T488).
+> Ultima sessione: ciclo agenti 20261212-00 (T504 T505): test di `registraControllo`, `modificaControllo`,
+> `caricaControllo`, `modificaPneumatici` e `smontaPneumatici` (`officina-controlli.test.ts`, 22) e di
+> `eliminaChiusura`, `caricaSettimana` e `caricaOrariECapienza` (9; chiusa T491).
 > Idee in coda dal ciclo 18 (20261210): `esc()` su `badgeStato` e `indicatoreBattistrada`, più due rilievi
 > sui test (T493).
-> Idee in coda dal ciclo 18 (20261205): test di `eliminaChiusura` (T491).
 > Idee in coda dal ciclo 21 (20261211): T516 (esito dell'eliminazione degli errori mostrato anche quando la
 > ricarica dopo `elimina_errori_app` fallisce), T517 (aiuto `etichetta(mappa, chiave)` al posto del ternario
 > annidato di `descriviVoce`).
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 10 compiti `pronto` (T504–T513). Prossima coppia suggerita: T504 + T505 (C2).
+> In coda (ai-org): 8 compiti `pronto` (T506–T513). Prossima coppia suggerita: T506 + T507 (C3).
 
 **0 — Da chiedere al titolare**
 
