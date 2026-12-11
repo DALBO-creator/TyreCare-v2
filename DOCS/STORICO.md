@@ -4,6 +4,26 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-11 — ciclo 20261211-18 — T500 T501
+
+**Fatto**
+
+- T500: chiude l'idea T484 (R56): nei termini la disdetta si scrive a `CONTATTO_EMAIL` (`{{contatti.email}}`)
+  o alla PEC `{{fornitore.pec}}`, come «Abbonamento» e «Per le officine»; contatti, chiusura dell'account e
+  reclami restano `emailContatti`. +2 test in `legale.test.ts`.
+- T501: nuovo `commenti.test.ts` con 9 test di `inviaCommento` (insert con id uuid e `officina_id` null,
+  `23505` su `commenti_pkey`, `TROPPI_COMMENTI`, errori invariati, riprova dopo errore di rete con lo stesso
+  id); 3 prove di mutazione.
+
+**Verifica**
+
+- Prova d'insieme verde: 1716 test, JS iniziale 69,5 kB. Revisione a 1 giro per entrambi; gate del
+  supervisore approvato 2/2 al primo giro. Rilievi `nota`: T500, in `legale.test.ts` la fine della frase si
+  cerca con `indexOf('\n- **')` e perderebbe l'ultimo carattere se la disdetta fosse l'ultima voce; la PEC ora
+  compare col suo segnaposto nella frase (voluto). T501, il dubbio sul `vi.restoreAllMocks()` era infondato
+  (c'è anche in `orari.test.ts`). Nessuna decisione al posto di Davide, nessuna idea nuova.
+  Treno = la PR del ciclo 20261211-18.
+
 ### Sessione agenti — 2026-12-11 — ciclo 20261211-15 — T498 T499
 
 **Fatto**

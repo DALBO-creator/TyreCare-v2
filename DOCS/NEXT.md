@@ -18,14 +18,11 @@
 > errori). Dal ciclo 18 (20261129): T446 (e2e: bozza tolta
 > quando la sessione scade sul tablet). Dal ciclo 00 (20261130): T483 (e2e della
 > proposta spostata a più di 30 giorni dal giorno chiesto che resta negli Appuntamenti dell'officina).
-> Dal ciclo 15 (20261130): T484 (disdetta con due indirizzi diversi: termini → `emailContatti`, «Per le
-> officine» → `CONTATTO_EMAIL`), T485 (`CONTATTO_EMAIL` non segnalato quando resta il segnaposto).
 > Dal ciclo 18 (20261130): T486 (etichette italiane di `elimina_errori_app` nel «Registro delle azioni»
 > del pannello admin).
 >
-> Ultima sessione: ciclo agenti 20261211-15 (T498 T499): le ultime due traduzioni d'errore senza difesa
-> (`strada-officina`, abbonamento admin) leggono con `Object.hasOwn`, con test di `rinnovaAbbonamento` e
-> `registraInstallazione` (+9 casi); `RisultatoFinto` ha `status?` e i due `as never` sono spariti.
+> Ultima sessione: ciclo agenti 20261211-18 (T500 T501): la disdetta nei termini si scrive a
+> `{{contatti.email}}` o alla PEC (chiusa T484), più 9 test di `inviaCommento` in `commenti.test.ts`.
 > Idee in coda dal ciclo 18 (20261210): `esc()` su `badgeStato` e `indicatoreBattistrada`, più due rilievi
 > sui test (T493).
 > Idee in coda dal ciclo 18 (20261205): test di `eliminaChiusura` (T491).
@@ -33,7 +30,7 @@
 > tutto); unit test del focus sull'h1 in admin-errori e admin-officine.
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 14 compiti `pronto` (T500–T513). Prossima coppia suggerita: T500 + T501 (C4).
+> In coda (ai-org): 12 compiti `pronto` (T502–T513). Prossima coppia suggerita: T502 + T503 (C1).
 
 **0 — Da chiedere al titolare**
 
