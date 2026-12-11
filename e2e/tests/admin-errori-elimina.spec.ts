@@ -35,11 +35,16 @@ test('l’amministratore elimina un gruppo di errori', async ({ page, browser })
     .click();
   const dialogo = admin.getByRole('dialog');
   await expect(dialogo.getByText('Eliminare questi errori?')).toBeVisible();
-  await expect(dialogo).toContainText(`Elimini 1 segnalazione di «${messaggio}»`);
+  await expect(dialogo).toContainText(
+    `Elimini tutte le segnalazioni di «${messaggio}», anche quelle più vecchie di 30 giorni? Non si possono recuperare.`,
+  );
   await dialogo.getByRole('button', { name: 'Elimina', exact: true }).click();
 
   // Il focus va al titolo; solo a pagina ridisegnata si controlla che il gruppo non ci sia più
   await expect(admin.getByRole('heading', { level: 1, name: "Errori dell'app" })).toBeFocused();
+  await expect(admin.getByRole('status').filter({ hasText: 'segnalazion' })).toHaveText(
+    'Eliminata 1 segnalazione.',
+  );
   await expect(voce).toHaveCount(0);
 
   // L'eliminazione è definitiva: anche dopo il ricaricamento (pagina disegnata = titolo visibile)

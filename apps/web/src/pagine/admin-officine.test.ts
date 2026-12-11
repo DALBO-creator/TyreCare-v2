@@ -307,6 +307,17 @@ describe('admin officine: azioni', () => {
     expect(app().querySelector('.tc-vuoto__titolo')?.textContent).toBe('Nessuna officina');
   });
 
+  it('«Rifiuta la richiesta»: sparito il pulsante, dopo la chiusura del dialogo il focus va al titolo', async () => {
+    await monta([officina({ id: ID_A })]);
+    clic(app().querySelector('[data-rifiuta]'));
+    caricaOfficineAdmin.mockResolvedValue([]);
+    clic(dialogo()!.querySelector('[data-conferma]'));
+    await attendi();
+    expect(app().querySelector('[data-rifiuta]')).toBeNull();
+    expect(dialogo()).toBeNull();
+    expect(document.activeElement).toBe(app().querySelector('h1'));
+  });
+
   it('«Rifiuta la richiesta» con il campo vuoto passa la stringa vuota', async () => {
     await monta([officina({ id: ID_A })]);
     clic(app().querySelector('[data-rifiuta]'));

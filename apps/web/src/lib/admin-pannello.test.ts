@@ -31,7 +31,7 @@ vi.mock('./supabase', () => ({
 }));
 
 beforeEach(() => {
-  vi.clearAllMocks();
+  vi.resetAllMocks();
 });
 
 afterEach(() => {
@@ -105,6 +105,12 @@ describe('registro', () => {
     expect(descriviVoce({ azione: 'update', tabella: 'officine' })).toBe('Modifica · officina');
     expect(descriviVoce({ azione: 'blocca', tabella: 'auth.users' })).toBe('Account bloccato');
     expect(descriviVoce({ azione: 'nuova', tabella: 'x' })).toBe('nuova · x');
+    expect(descriviVoce({ azione: 'elimina_errori_app', tabella: 'errori_app' })).toBe(
+      "Errori dell'app eliminati · errori dell'app",
+    );
+    expect(descriviVoce({ azione: 'constructor', tabella: 'toString' })).toBe(
+      'constructor · toString',
+    );
   });
   it('modifiche come vecchio → nuovo', () => {
     expect(
@@ -269,6 +275,9 @@ describe('caricaRegistro', () => {
     await caricaRegistro();
     expect(from).toHaveBeenCalledTimes(1);
     expect(from).toHaveBeenCalledWith('admin_registro');
+    expect(c.select).toHaveBeenCalledWith(
+      'id, created_at, azione, tabella, oggetto_id, dettagli, profiles(nome, cognome)',
+    );
     expect(c.order).toHaveBeenCalledWith('id', { ascending: false });
     expect(c.limit).toHaveBeenCalledWith(200);
   });
