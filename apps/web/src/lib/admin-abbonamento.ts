@@ -49,7 +49,7 @@ export function traduciErroreAbbonamento(errore: { message?: string } | unknown)
     );
   }
   const chiave = (errore as { message?: string } | null)?.message ?? '';
-  const voce = MESSAGGI[chiave];
+  const voce = Object.hasOwn(MESSAGGI, chiave) ? MESSAGGI[chiave] : undefined;
   return voce ? new ErroreModulo(voce[0], voce[1], chiave) : errore;
 }
 

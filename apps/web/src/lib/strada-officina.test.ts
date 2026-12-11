@@ -70,6 +70,11 @@ describe('traduci', () => {
     expect(traduci(grezzo)).toBe(grezzo);
     expect(traduci(null)).toBeNull();
   });
+
+  it('una chiave ereditata dall’oggetto (constructor) non è un messaggio', () => {
+    const e = { message: 'constructor' };
+    expect(traduci(e)).toBe(e);
+  });
 });
 
 describe('ImpostazioniStradaSchema', () => {

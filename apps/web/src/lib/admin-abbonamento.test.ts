@@ -3,6 +3,8 @@ import {
   ModuloAbbonamentoSchema,
   caricaAbbonamentoAdmin,
   impostaAbbonamento,
+  registraInstallazione,
+  rinnovaAbbonamento,
   traduciErroreAbbonamento,
 } from './admin-abbonamento';
 import { ErroreModulo } from './errori';
@@ -69,6 +71,10 @@ describe('traduciErroreAbbonamento', () => {
     const originale = new Error('rete');
     expect(traduciErroreAbbonamento(originale)).toBe(originale);
   });
+  it('una chiave ereditata dall’oggetto (constructor) non è un messaggio', () => {
+    const e = { message: 'constructor' };
+    expect(traduciErroreAbbonamento(e)).toBe(e);
+  });
 });
 
 describe('caricaAbbonamentoAdmin', () => {
@@ -105,5 +111,53 @@ describe('impostaAbbonamento', () => {
     await expect(impostaAbbonamento('o1', ModuloAbbonamentoSchema.parse(base))).rejects.toThrow(
       'L’inizio deve venire prima della scadenza.',
     );
+  });
+});
+
+const TESTO_42501 = 'Solo l’amministratore, dopo la verifica in due passaggi, può farlo.';
+
+describe('rinnovaAbbonamento', () => {
+  it.each(['MESE', 'ANNO'] as const)(
+    'periodo %s: chiama la funzione e restituisce la scadenza',
+    async (periodo) => {
+      const scadenza = '2026-12-31';
+      esitoRpc = { error: null, data: scadenza };
+      const r = await rinnovaAbbonamento('o1', periodo);
+      expect(rpc).toHaveBeenLastCalledWith('admin_rinnova_abbonamento', {
+        p_officina_id: 'o1',
+        p_periodo: periodo,
+      });
+      expect(r).toBe(scadenza);
+    },
+  );
+  it('42501: messaggio dell’amministratore', async () => {
+    esitoRpc = { error: { code: '42501', message: 'Accesso riservato' } };
+    const e = await rinnovaAbbonamento('o1', 'MESE').catch((x: unknown) => x);
+    expect(e).toBeInstanceOf(ErroreModulo);
+    expect((e as ErroreModulo).message).toBe(TESTO_42501);
+    expect((e as ErroreModulo).codice).toBe('42501');
+  });
+  it('errore con una chiave nota: il suo testo', async () => {
+    esitoRpc = { error: { message: 'PERIODO_NON_VALIDO' } };
+    const e = await rinnovaAbbonamento('o1', 'ANNO').catch((x: unknown) => x);
+    expect(e).toBeInstanceOf(ErroreModulo);
+    expect((e as ErroreModulo).message).toBe('Periodo non valido.');
+  });
+});
+
+describe('registraInstallazione', () => {
+  it.each([true, false])('pagata %s: chiama la funzione', async (pagata) => {
+    esitoRpc = { error: null };
+    await expect(registraInstallazione('o1', pagata)).resolves.toBeUndefined();
+    expect(rpc).toHaveBeenLastCalledWith('admin_registra_installazione', {
+      p_officina_id: 'o1',
+      p_pagata: pagata,
+    });
+  });
+  it('errore tradotto', async () => {
+    esitoRpc = { error: { code: '42501', message: 'Accesso riservato' } };
+    const e = await registraInstallazione('o1', true).catch((x: unknown) => x);
+    expect(e).toBeInstanceOf(ErroreModulo);
+    expect((e as ErroreModulo).message).toBe(TESTO_42501);
   });
 });
