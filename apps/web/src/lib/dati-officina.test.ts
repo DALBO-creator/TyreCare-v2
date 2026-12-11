@@ -63,7 +63,7 @@ describe('salvaDatiOfficina', () => {
       data: null,
       error: { code: 'PGRST116', message: 'JSON object requested, multiple (or no) rows returned' },
       status: 406,
-    } as never;
+    };
     const errore = await salvaDatiOfficina('o1', DATI).catch((e: unknown) => e);
     expect(errore).toBeInstanceOf(ErroreModulo);
     expect((errore as ErroreModulo).message).toBe(
@@ -75,7 +75,7 @@ describe('salvaDatiOfficina', () => {
 
   it('un altro errore passa invariato', async () => {
     const errore = { code: '23514', message: 'x' };
-    finto.risultato = { data: null, error: errore, status: 400 } as never;
+    finto.risultato = { data: null, error: errore, status: 400 };
     await expect(salvaDatiOfficina('o1', DATI)).rejects.toBe(errore);
     expect(from).toHaveBeenCalledTimes(1);
   });
