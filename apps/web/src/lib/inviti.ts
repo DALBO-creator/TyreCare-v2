@@ -25,7 +25,10 @@ const MESSAGGI: Record<string, string> = {
 
 /** Un errore atteso diventa un `ErroreModulo` con il suo messaggio; gli altri restano come sono. */
 function traduci(errore: { message?: string } | null, campo?: string): unknown {
-  const messaggio = errore?.message ? MESSAGGI[errore.message] : undefined;
+  const messaggio =
+    errore?.message && Object.hasOwn(MESSAGGI, errore.message)
+      ? MESSAGGI[errore.message]
+      : undefined;
   return messaggio ? new ErroreModulo(messaggio, campo) : errore;
 }
 

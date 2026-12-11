@@ -12,6 +12,12 @@ describe('messaggioEliminazione', () => {
       'Hai una richiesta di aiuto su strada in corso: annullala da «Aiuto su strada» e riprova.',
     );
   });
+  it.each(['constructor', 'toString'])(
+    "'%s' non è una chiave d'errore: nessun messaggio",
+    (codice) => {
+      expect(messaggioEliminazione(codice)).toBeUndefined();
+    },
+  );
   it('lascia sconosciuti gli altri errori', () => {
     expect(messaggioEliminazione('altro')).toBeUndefined();
     expect(messaggioEliminazione(undefined)).toBeUndefined();
