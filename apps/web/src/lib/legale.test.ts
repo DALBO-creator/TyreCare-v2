@@ -1,3 +1,4 @@
+import { CONTATTO_EMAIL } from '@tyrecare/shared';
 import { describe, expect, it } from 'vitest';
 import {
   apriFuori,
@@ -49,6 +50,25 @@ describe('compilaSegnaposto', () => {
     expect(compilaSegnaposto('Titolare: {{fornitore.nome}}.', valori)).toBe(
       'Titolare: Mario Rossi.',
     );
+  });
+
+  it('mette l’indirizzo di contatto generale al posto di {{contatti.email}}', () => {
+    expect(compilaSegnaposto('{{contatti.email}}')).toBe(CONTATTO_EMAIL);
+    expect(valoriSegnaposto()['contatti.email']).toBe(CONTATTO_EMAIL);
+  });
+
+  it('la disdetta dei termini si scrive a CONTATTO_EMAIL, come in «Per le officine»', async () => {
+    const { readFileSync } = await import('node:fs');
+    const testo = compilaSegnaposto(
+      readFileSync(
+        new URL('../../../../DOCS/legale/termini-di-servizio.md', import.meta.url),
+        'utf8',
+      ),
+    );
+    const inizio = testo.indexOf('**Disdetta.**');
+    expect(inizio).toBeGreaterThan(-1);
+    const frase = testo.slice(inizio, testo.indexOf('\n- **', inizio)).replace(/\s+/g, ' ');
+    expect(frase).toContain(`scrivendo a ${CONTATTO_EMAIL} o alla PEC`);
   });
 
   it('protegge le parentesi quadre dei dati non ancora compilati', () => {
