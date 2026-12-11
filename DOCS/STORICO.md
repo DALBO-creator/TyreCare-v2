@@ -4,6 +4,24 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-12 — ciclo 20261212-00 — T504 T505
+
+**Fatto**
+
+- T504: nuovo `officina-controlli.test.ts` con 22 test di `registraControllo`, `modificaControllo`,
+  `caricaControllo`, `modificaPneumatici` e `smontaPneumatici` (argomenti della rpc, `p_km` facoltativo,
+  riprova con lo stesso `p_id`, messaggi d'errore); 6 prove di mutazione.
+- T505: chiude l'idea T491: 9 test, 3 su `eliminaChiusura` in `orari.test.ts` e 6 nel nuovo
+  `calendario-carica.test.ts` (`caricaSettimana` e `caricaOrariECapienza`); 6 prove di mutazione.
+
+**Verifica**
+
+- Prova d'insieme verde: 1753 test (1722 + 22 + 9), format, lint e typecheck verdi. Gate del supervisore
+  approvato 2/2 al primo giro. Rilievi `nota` (2): T504, `DATI` di `modificaPneumatici` con
+  `as unknown as Parameters<…>[1]` disattiva il controllo dei tipi (meglio l'annotazione); T505, il secondo
+  test di `eliminaChiusura` non fissa gli argomenti della seconda lettura (coperta da `officina-elimina.test.ts`).
+  Nessuna decisione al posto di Davide, nessuna idea nuova.
+
 ### Sessione agenti — 2026-12-11 — ciclo 20261211-21 — T502 T503
 
 **Fatto**
@@ -14,8 +32,8 @@
   `select` di `caricaRegistro`.
 - T503: chiude i punti 1 e 2 di T488: il dialogo di eliminazione di un gruppo di errori non cita più il
   numero dei 30 giorni; dopo l'eliminazione un avviso verde dice quante segnalazioni sono state tolte davvero;
-  test del focus sul titolo anche per «Rifiuta la richiesta» di admin-officine. +7 test (6 in
-  `admin-errori.test.ts`, 1 in `admin-officine.test.ts`) più 3 asserzioni nuove in `admin-pannello.test.ts`.
+  test del focus sul titolo anche per «Rifiuta la richiesta» di admin-officine. +6 test: 5 nuovi e 1
+  riscritto in `admin-errori.test.ts`, 1 in `admin-officine.test.ts`, più 3 asserzioni nuove in `admin-pannello.test.ts`.
 
 **Verifica**
 
