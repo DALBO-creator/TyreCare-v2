@@ -5080,6 +5080,7 @@ gruppo. Un errore dell'eliminazione resta nel dialogo; uno della rilettura va a 
 - `disegna()` aggancia `[data-elimina-gruppo=indice]` dopo ogni `innerHTML`: il ridisegno perde i listener.
 - Il pulsante sta fuori dal `<summary>` (lo cerca l'e2e); alla chiusura del dialogo (evento `close`) il
   focus va all'h1.
+- Dialogo ed esito: vedi «Errori dell'app: esito dell'eliminazione» (T503).
 
 ## Unit test di accesso: registrazione, recupero, cambio password (T460)
 
@@ -5524,3 +5525,33 @@ dell'account e reclami. Chiude l'idea T484 (R56).
 - Rete: `from.mockImplementationOnce(() => catenaCon({ status: 0 }))`,
   `vi.useFakeTimers({ toFake: ['setTimeout'] })` e `advanceTimersByTimeAsync(400)` (`ATTESA_MS` di `lib/rete.ts`).
 - La riprova è sicura perché l'id si sceglie prima di `conRiprova`: stesso id, nessun duplicato.
+
+## Registro delle azioni: etichette e lettura sicura (T502)
+
+**File coinvolti:** `apps/web/src/lib/admin-pannello.ts`, `apps/web/src/lib/admin-pannello.test.ts`.
+**Come funziona:** `descriviVoce` traduce azione e tabella con le mappe locali `AZIONI` e `TABELLE` (non
+esportate): `elimina_errori_app` su `errori_app` diventa «Errori dell'app eliminati · errori dell'app». Per
+`auth.users` si scrive solo l'azione. Chiude l'idea T486.
+
+### Codice complesso
+- Lettura con `Object.hasOwn(mappa, chiave) ? mappa[chiave]! : chiave`, come `traduciErrorePannello`: nomi come
+  `constructor` o `toString` restano testo grezzo e non pescano dal prototipo.
+- Una nuova azione o tabella del database va aggiunta alle mappe, altrimenti compare il nome tecnico.
+- Nei test `beforeEach` usa `vi.resetAllMocks()`; un test controlla l'argomento di `select` di `caricaRegistro`.
+
+## Errori dell'app: esito dell'eliminazione (T503)
+
+**File coinvolti:** `apps/web/src/pagine/admin-errori.ts`, `apps/web/src/pagine/admin-errori.test.ts`,
+`apps/web/src/pagine/admin-officine.test.ts`.
+**Come funziona:** `elimina_errori_app` cancella tutte le segnalazioni del messaggio, anche quelle più vecchie
+dei 30 giorni mostrati, quindi il dialogo non dà un numero («Elimini tutte le segnalazioni di «…», anche
+quelle più vecchie di 30 giorni?»). Dopo l'eliminazione la pagina mostra «Eliminata 1 segnalazione.» o
+«Eliminate N segnalazioni.» (solo il numero, nessun dato dell'utente). Chiude i punti 1 e 2 di T488.
+
+### Codice complesso
+- `azione` salva il valore restituito da `eliminaGruppoErrori` e lo passa a `disegna(esito?)`; `disegna` mette
+  come primo figlio di `tc-contenuto` un `<div class="tc-avviso tc-avviso--verde" role="status">`; un'altra
+  eliminazione lo sostituisce. Se la ricarica dopo l'eliminazione fallisce l'avviso non compare (idea T516).
+- Il focus va all'h1 con l'evento `close` del dialogo; il codice c'era già, i test (anche per «Rifiuta la
+  richiesta» in `admin-officine.test.ts`) lo proteggono da regressioni.
+- 7 `it(` nuovi (6 in `admin-errori.test.ts`, 1 in `admin-officine.test.ts`).

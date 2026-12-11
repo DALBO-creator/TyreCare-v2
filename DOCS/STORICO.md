@@ -4,6 +4,27 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-11 — ciclo 20261211-21 — T502 T503
+
+**Fatto**
+
+- T502: chiude l'idea T486: il registro admin scrive «Errori dell'app eliminati · errori dell'app» per
+  `elimina_errori_app`/`errori_app`; `descriviVoce` legge le mappe `AZIONI` e `TABELLE` con `Object.hasOwn`
+  (chiavi come `constructor` non pescano dal prototipo); test con `resetAllMocks` e con l'argomento di
+  `select` di `caricaRegistro`.
+- T503: chiude i punti 1 e 2 di T488: il dialogo di eliminazione di un gruppo di errori non cita più il
+  numero dei 30 giorni; dopo l'eliminazione un avviso verde dice quante segnalazioni sono state tolte davvero;
+  test del focus sul titolo anche per «Rifiuta la richiesta» di admin-officine. +7 test (6 in
+  `admin-errori.test.ts`, 1 in `admin-officine.test.ts`) più 3 asserzioni nuove in `admin-pannello.test.ts`.
+
+**Verifica**
+
+- Prova d'insieme verde: 138 file, 1722 test, JS iniziale 69,5 kB. Gate del supervisore approvato 2/2 al
+  primo giro. Rilievi `nota` (4): T502, il ternario annidato con `!` di `descriviVoce` è poco leggibile, e il
+  punto ERRORI_PANNELLO di T487 era già soddisfatto; T503, senza ricarica riuscita l'esito non compare, e il
+  codice del focus sull'h1 c'era già (i test lo proteggono da regressioni). Nessuna decisione al posto di
+  Davide. Idee nuove: T516, T517. Treno = la PR del ciclo 20261211-21.
+
 ### Sessione agenti — 2026-12-11 — ciclo 20261211-18 — T500 T501
 
 **Fatto**

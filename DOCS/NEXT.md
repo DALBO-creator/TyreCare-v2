@@ -18,19 +18,20 @@
 > errori). Dal ciclo 18 (20261129): T446 (e2e: bozza tolta
 > quando la sessione scade sul tablet). Dal ciclo 00 (20261130): T483 (e2e della
 > proposta spostata a più di 30 giorni dal giorno chiesto che resta negli Appuntamenti dell'officina).
-> Dal ciclo 18 (20261130): T486 (etichette italiane di `elimina_errori_app` nel «Registro delle azioni»
-> del pannello admin).
 >
-> Ultima sessione: ciclo agenti 20261211-18 (T500 T501): la disdetta nei termini si scrive a
-> `{{contatti.email}}` o alla PEC (chiusa T484), più 9 test di `inviaCommento` in `commenti.test.ts`.
+> Ultima sessione: ciclo agenti 20261211-21 (T502 T503): il «Registro delle azioni» scrive «Errori
+> dell'app eliminati · errori dell'app» e `descriviVoce` legge le mappe con `Object.hasOwn` (chiusa T486);
+> il dialogo di «Elimina questi errori» non cita più il numero dei 30 giorni e dopo l'eliminazione un avviso
+> dice quante segnalazioni sono state tolte (chiusi i punti 1 e 2 di T488).
 > Idee in coda dal ciclo 18 (20261210): `esc()` su `badgeStato` e `indicatoreBattistrada`, più due rilievi
 > sui test (T493).
 > Idee in coda dal ciclo 18 (20261205): test di `eliminaChiusura` (T491).
-> Idee in coda dal ciclo 00 (20261204): numero del dialogo «Elimina questi errori» (conta 30 giorni, cancella
-> tutto); unit test del focus sull'h1 in admin-errori e admin-officine.
+> Idee in coda dal ciclo 21 (20261211): T516 (esito dell'eliminazione degli errori mostrato anche quando la
+> ricarica dopo `elimina_errori_app` fallisce), T517 (aiuto `etichetta(mappa, chiave)` al posto del ternario
+> annidato di `descriviVoce`).
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 12 compiti `pronto` (T502–T513). Prossima coppia suggerita: T502 + T503 (C1).
+> In coda (ai-org): 10 compiti `pronto` (T504–T513). Prossima coppia suggerita: T504 + T505 (C2).
 
 **0 — Da chiedere al titolare**
 
