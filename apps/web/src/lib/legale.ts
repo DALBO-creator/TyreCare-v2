@@ -1,4 +1,5 @@
 import {
+  CONTATTO_EMAIL,
   DATI_FORNITORE,
   SITO_URL,
   datiFornitoreCompleti,
@@ -34,6 +35,7 @@ export function valoriSegnaposto(dati: DatiFornitore = DATI_FORNITORE): Record<s
     'fornitore.emailContatti': dati.emailContatti,
     'fornitore.emailPrivacy': dati.emailPrivacy,
     'fornitore.pec': dati.pec,
+    'contatti.email': CONTATTO_EMAIL,
     'sito.url': SITO_URL,
   };
 }

@@ -5496,3 +5496,31 @@ rimaste senza difesa: ora leggono solo le chiavi proprie. Le azioni admin `rinno
 - La catena thenable risolve l'oggetto intero, quindi `status` arriva a `conRiprova` (`lib/rete.ts`, `status === 0`
   = errore di rete): nei test di rete basta `finto.risultato = { data: null, error, status: 0 }`, senza cast.
 - `azzeraFinto` non imposta `status`.
+
+## Disdetta: un solo indirizzo (`{{contatti.email}}`) (T500)
+
+**File coinvolti:** `apps/web/src/lib/legale.ts`, `apps/web/src/lib/legale.test.ts`,
+`DOCS/legale/termini-di-servizio.md`, `DOCS/pilota/lista-lancio.md`.
+**Come funziona:** nei termini la disdetta si scrive a `{{contatti.email}}` o alla PEC `{{fornitore.pec}}`,
+come «Abbonamento» e «Per le officine». `{{fornitore.emailContatti}}` resta in contatti, chiusura
+dell'account e reclami. Chiude l'idea T484 (R56).
+
+### Codice complesso
+- `valoriSegnaposto` (`lib/legale.ts`) ha la chiave `'contatti.email'` da `CONTATTO_EMAIL` di
+  `packages/shared/src/contatti.ts`; non fa parte di `DATI_FORNITORE`. I termini la usano solo nella frase
+  «**Disdetta.**» con `{{fornitore.pec}}`.
+- `CONTATTO_EMAIL` è ancora il segnaposto `info@tyrecare.it` (D3).
+- Il test compila i termini e cerca l'indirizzo nella frase (fine frase = `indexOf('\n- **')`).
+
+## Test del canale commenti (`commenti.test.ts`) (T501)
+
+**File coinvolti:** `apps/web/src/lib/commenti.test.ts`.
+**Come funziona:** 9 test di `inviaCommento` con il finto comune di `test/supabase-finto`
+(`vi.mock('./supabase')`, `azzeraFinto()`): insert con id uuid e `officina_id` null, `23505` su
+`commenti_pkey`, `TROPPI_COMMENTI`, errori invariati, riprova dopo errore di rete con lo stesso id.
+
+### Codice complesso
+- Gli errori si impostano con `finto.risultato` e si controllano con `toBe` sullo stesso oggetto.
+- Rete: `from.mockImplementationOnce(() => catenaCon({ status: 0 }))`,
+  `vi.useFakeTimers({ toFake: ['setTimeout'] })` e `advanceTimersByTimeAsync(400)` (`ATTESA_MS` di `lib/rete.ts`).
+- La riprova è sicura perché l'id si sceglie prima di `conRiprova`: stesso id, nessun duplicato.
