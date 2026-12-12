@@ -12,14 +12,16 @@ const TRE_PUNTI: PuntoMisura[] = [
   punto('2025-09-10', 1.2),
 ];
 
+// Contenitore creato dal test (non document.body): ogni disegno lo sostituisce
+const contenitore = document.createElement('div');
 const disegna = (punti: PuntoMisura[], stagione: Stagione = 'ESTIVO'): string => {
   const html = graficoBattistrada(punti, stagione);
-  document.body.innerHTML = html;
+  contenitore.innerHTML = html;
   return html;
 };
 const testi = (selettore: string): string[] =>
-  [...document.querySelectorAll(selettore)].map((e) => e.textContent!.trim());
-const cerchi = (): Element[] => [...document.querySelectorAll('circle.tc-grafico__punto')];
+  [...contenitore.querySelectorAll(selettore)].map((e) => e.textContent!.trim());
+const cerchi = (): Element[] => [...contenitore.querySelectorAll('circle.tc-grafico__punto')];
 
 describe('graficoBattistrada', () => {
   it('con meno di due punti non disegna nulla', () => {
@@ -55,29 +57,29 @@ describe('graficoBattistrada', () => {
 
   it("l'aria-label racconta primo e ultimo punto, nell'ordine dell'array", () => {
     disegna(TRE_PUNTI);
-    expect(document.querySelector('svg[role="img"]')!.getAttribute('aria-label')).toBe(
+    expect(contenitore.querySelector('svg[role="img"]')!.getAttribute('aria-label')).toBe(
       'Battistrada da 7,0 mm il 15 marzo 2025 a 1,2 mm il 10 settembre 2025',
     );
     disegna([punto('2025-09-10', 1.2), punto('2025-03-15', 7)]);
-    expect(document.querySelector('svg[role="img"]')!.getAttribute('aria-label')).toBe(
+    expect(contenitore.querySelector('svg[role="img"]')!.getAttribute('aria-label')).toBe(
       'Battistrada da 1,2 mm il 10 settembre 2025 a 7,0 mm il 15 marzo 2025',
     );
   });
 
   it('la legenda nomina la soglia consigliata della stagione e il limite di legge', () => {
     disegna(TRE_PUNTI, 'ESTIVO');
-    const estiva = document.querySelector('.tc-grafico__legenda')!.textContent!;
+    const estiva = contenitore.querySelector('.tc-grafico__legenda')!.textContent!;
     expect(estiva).toContain('3 mm consigliati');
     expect(estiva).toContain('1,6 mm limite di legge');
     disegna(TRE_PUNTI, 'INVERNALE');
-    const invernale = document.querySelector('.tc-grafico__legenda')!.textContent!;
+    const invernale = contenitore.querySelector('.tc-grafico__legenda')!.textContent!;
     expect(invernale).toContain('4 mm consigliati');
     expect(invernale).toContain('1,6 mm limite di legge');
   });
 
   it('senza punti sopra 8 mm la scala ha 5 righe e arriva a 8', () => {
     disegna(TRE_PUNTI);
-    expect(document.querySelectorAll('line.tc-grafico__griglia')).toHaveLength(5);
+    expect(contenitore.querySelectorAll('line.tc-grafico__griglia')).toHaveLength(5);
     expect(testi('text.tc-grafico__asse').filter((t) => /^\d+$/.test(t))).toEqual([
       '0',
       '2',
@@ -89,7 +91,7 @@ describe('graficoBattistrada', () => {
 
   it('un punto a 9,2 mm alza la scala a 10 mm (6 righe)', () => {
     disegna([punto('2025-03-15', 9.2), ...TRE_PUNTI.slice(1)]);
-    expect(document.querySelectorAll('line.tc-grafico__griglia')).toHaveLength(6);
+    expect(contenitore.querySelectorAll('line.tc-grafico__griglia')).toHaveLength(6);
     expect(testi('text.tc-grafico__asse').filter((t) => /^\d+$/.test(t))).toEqual([
       '0',
       '2',
