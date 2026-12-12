@@ -82,12 +82,13 @@ export async function mostraHomeOfficina(
   let passi: PassoPrimiPassi[] | null;
   let strada: boolean;
   let vicine: number;
+  const oggi = oggiInItalia();
   try {
     [veicoli, richieste, scadute, passi, { strada, vicine }] = await Promise.all([
       caricaVeicoli({ officinaId: attiva.officina.id }),
       // Solo un avviso: se non si legge, la home si mostra lo stesso
-      contaRichiesteDaConfermare(attiva.officina.id, oggiInItalia()).catch(() => 0),
-      contaRichiesteScadute(attiva.officina.id, oggiInItalia()).catch(() => 0),
+      contaRichiesteDaConfermare(attiva.officina.id, oggi).catch(() => 0),
+      contaRichiesteScadute(attiva.officina.id, oggi).catch(() => 0),
       // Solo per il titolare, ed è un aiuto: se non si legge, la home si mostra senza la carta
       eTitolare(dati.officine, attiva.officina.id)
         ? leggiStatoPrimiPassi(attiva.officina.id).then(passiPrimiPassi, () => null)
@@ -109,7 +110,6 @@ export async function mostraHomeOfficina(
 
   ordinaPerUrgenza(veicoli);
   const conta = (s: StatoSalute) => veicoli.filter((v) => v.stato === s).length;
-  const oggi = oggiInItalia();
 
   app.innerHTML = paginaApp(`
     <section class="tc-hero">
