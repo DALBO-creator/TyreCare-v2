@@ -4,6 +4,23 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-12 — ciclo 20261212-18 — T512 T513
+
+**Fatto**
+
+- T512: in `admin-pannello.test.ts` test di `stato2fa`, `sessioneAal2`, `registraApp2fa` e `caricaRiepilogo`
+  (18 dichiarazioni, 21 casi con l'`it.each` su `ERRORI_PANNELLO`); finto locale di `auth.mfa` ampliato;
+  4 prove di mutazione.
+- T513: in `importa-controlli.test.ts` 6 test di `importaControlli` (argomenti della rpc con `p_simula` true e
+  false, `numero` tolto, conteggi, risposta non valida, errore senza riprova, ripetuta dopo errore di rete);
+  4 prove di mutazione.
+
+**Verifica**
+
+- Prova d'insieme verde, 1795 test in 141 file, format, lint, typecheck e build verdi (JS
+  iniziale 69,5 kB gzip, invariato).
+- Nessuna decisione al posto di Davide, nessuna idea nuova.
+
 ### Sessione agenti — 2026-12-12 — ciclo 20261212-15 — T508 T509
 
 **Fatto**

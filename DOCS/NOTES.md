@@ -5612,3 +5612,33 @@ ogni testo libero con `esc()` (`lib/html.ts`, già nel file iniziale via `ui/lay
 - `COLONNE` è copiata nel test (non è esportata): se cambiano le colonne il test cade apposta.
 - Piano e stato validi sono diversi dal ripiego (`ANNUALE`, `ATTIVO`); due test provano che i ripieghi sono
   indipendenti. L'errore è lo stesso oggetto (`toBe`).
+
+## Test della 2FA del pannello admin (T512)
+
+**File coinvolti:** `apps/web/src/lib/admin-pannello.test.ts`.
+**Come funziona:** test di `stato2fa`, `sessioneAal2`, `registraApp2fa` e `caricaRiepilogo` con un finto di
+`auth.mfa` (`getAuthenticatorAssuranceLevel`, `listFactors`, `enroll`, `unenroll`) locale al file.
+
+### Codice complesso
+- Il finto di `auth.mfa` resta nel file perché `test/supabase-finto.ts` non ha `auth.mfa` (idea T412).
+- `stato2fa` è provato nei tre stati; con un fattore `unverified` prima del `verified` sceglie per `status`,
+  non il primo; gli errori delle due letture sono rilanciati come lo stesso oggetto.
+- `registraApp2fa` toglie solo i fattori `unverified`, prima di `enroll` (ordine con
+  `mock.invocationCallOrder`); `friendlyName` è controllato solo nel formato (data UTC). Con `listFactors`
+  in errore prosegue a `enroll`: il test fissa questo comportamento.
+- `caricaRiepilogo` è provato con gli errori veri della rpc (`42501`, chiavi di `ERRORI_PANNELLO` con
+  `P0001`, sconosciuto rilanciato).
+
+## Test di `importaControlli` (T513)
+
+**File coinvolti:** `apps/web/src/lib/importa-controlli.test.ts`.
+**Come funziona:** 6 test di `importaControlli`: argomenti della rpc con `p_simula` true e false, `numero`
+tolto senza modificare le righe passate, conteggi, risposta non valida, errore del database, rete.
+
+### Codice complesso
+- `./supabase` è finto col modulo comune `test/supabase-finto.ts`.
+- `p_righe` è confrontato con un array scritto per esteso, non ricavato con la stessa destrutturazione del
+  codice.
+- Errore con `status: 400`: lanciato com'è, una sola chiamata. Con `status: 0` `conRiprova` ripete dopo
+  400 ms (`ATTESA_MS` di `rete.ts`) con gli stessi argomenti; fake timer solo su `setTimeout`.
+- L'idempotenza per `codice_documento` non si prova qui: è del database (dritta T044).
