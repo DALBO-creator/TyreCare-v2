@@ -5,6 +5,10 @@ import type * as Supabase from './supabase';
 import { messaggioErrore } from './auth';
 
 describe('messaggioErrore', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("riconosce l'email di conferma non inviata", () => {
     const errore = new AuthApiError('Error sending confirmation email', 500, 'unexpected_failure');
     expect(messaggioErrore(errore)).toMatch(/Non riusciamo a inviarti l'email/);
@@ -30,6 +34,16 @@ describe('messaggioErrore', () => {
     // il 10 è scritto nel testo (auth.ts non importa shared): questo lo tiene allineato
     expect(messaggio).toContain(`almeno ${PASSWORD_MIN} caratteri`);
   });
+
+  it.each(['constructor', 'toString'])(
+    'un codice ereditato da Object.prototype (%s) non è un messaggio',
+    (codice) => {
+      // in Node `navigator.onLine` non esiste: senza questo la funzione risponderebbe «offline»
+      vi.stubGlobal('navigator', { onLine: true });
+      const errore = new AuthApiError('x', 400, codice as never);
+      expect(messaggioErrore(errore)).toBe('Qualcosa è andato storto. Riprova tra poco.');
+    },
+  );
 });
 
 describe('esci', () => {
