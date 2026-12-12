@@ -4,6 +4,20 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-13 — ciclo 20261213-00 — T520 T521
+
+**Fatto**
+
+- T520: `catenaCon(risultato)` vive solo in `test/supabase-finto.ts`; tolte le tre copie locali (`orari`,
+  `officina-elimina`, `commenti`). Chiude l'idea T515; test invariati, nessuna asserzione cambiata.
+- T521: `messaggioErrore` (`lib/auth.ts`) legge `MESSAGGI` solo con `Object.hasOwn(MESSAGGI, errore.code)`;
+  chiude la pulizia `Object.hasOwn` (T464, T471, T476, T496–T498). 1 `it.each` con 2 casi (`constructor`,
+  `toString`); JS iniziale invariato.
+
+**Verifica**
+
+- Controlli veloci del treno verdi (1809 test, prima 1807, +2; JS iniziale 69,4 kB gzip).
+
 ### Sessione agenti — 2026-12-12 — ciclo 20261212-21 — T518 T519
 
 **Fatto**

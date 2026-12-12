@@ -5668,3 +5668,24 @@ ora l'admin vede la schermata del codice. Il focus torna al titolo alla chiusura
   `//altro.it`, un altro sito (redirect aperto). Il prefisso da solo non basta, serve il confronto d'origine.
 - Nei test l'atteso `/` coincide con il pathname dell'altro sito: per vedere la mutazione servono casi con
   percorso (2 dei 11 dell'`it.each`).
+
+## `catenaCon` nel finto Supabase dei test di `lib/` (T520)
+
+**File coinvolti:** `apps/web/src/test/supabase-finto.ts`, `apps/web/src/lib/commenti.test.ts`,
+`apps/web/src/lib/officina-elimina.test.ts`, `apps/web/src/lib/orari.test.ts`.
+**Come funziona:** `catenaCon(risultato)` crea una `catena()` che si risolve con `risultato` invece di
+`finto.risultato`: serve alle funzioni che fanno più `from()` con risposte diverse. Si importa da
+`../test/supabase-finto`; cambia solo `then`, le chiamate restano registrate in `chiamate`. Le tre copie
+locali dei test sono state tolte.
+
+## `messaggioErrore`: codici letti solo se propri della mappa (T521)
+
+**File coinvolti:** `apps/web/src/lib/auth.ts`, `apps/web/src/lib/auth.test.ts`.
+**Come funziona:** `messaggioErrore` legge `MESSAGGI[errore.code]` solo con `Object.hasOwn(MESSAGGI,
+errore.code)`; altrimenti passa ai rami successivi (email non inviata, offline, rete, generico).
+
+### Codice complesso
+- Con `MESSAGGI[code]` un codice `constructor` o `toString` restituiva una funzione di `Object.prototype`.
+- Nel test `vi.stubGlobal('navigator', { onLine: true })` (tolto in `afterEach` con `vi.unstubAllGlobals`):
+  l'ambiente vitest è `node` e `navigator.onLine` è undefined, quindi il ramo «offline» scatterebbe prima
+  del generico.
