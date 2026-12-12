@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { azzeraFinto, catena, chiamate, finto, from } from '../test/supabase-finto';
+import { azzeraFinto, catenaCon, chiamate, finto, from } from '../test/supabase-finto';
 import { inviaCommento } from './commenti';
 import { ErroreModulo } from './errori';
 
@@ -12,13 +12,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const MESSAGGIO_LIMITE = 'Hai mandato molti commenti oggi: riprova domani.';
 
 /** Catena che si risolve con un risultato suo (per dare un risultato diverso al primo tentativo). */
-function catenaCon(risultato: unknown) {
-  const c = catena();
-  c.then = (ok: (v: unknown) => unknown, ko?: (e: unknown) => unknown) =>
-    Promise.resolve(risultato).then(ok, ko);
-  return c;
-}
-
 beforeEach(() => {
   azzeraFinto();
 });

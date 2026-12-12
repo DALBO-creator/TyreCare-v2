@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { azzeraFinto, catena, chiamate, from } from '../test/supabase-finto';
+import { azzeraFinto, catenaCon, chiamate, from } from '../test/supabase-finto';
 import { ErroreModulo } from './errori';
 import { elimina, eliminaCliente, eliminaControllo, eliminaVeicolo } from './officina';
 
@@ -9,13 +9,6 @@ vi.mock('./supabase', async () => {
 });
 
 /** Catena che si risolve con un risultato suo (per dare risultati diversi a due `from` nella stessa funzione). */
-function catenaCon(risultato: unknown) {
-  const c = catena();
-  c.then = (ok: (v: unknown) => unknown, ko?: (e: unknown) => unknown) =>
-    Promise.resolve(risultato).then(ok, ko);
-  return c;
-}
-
 const ID = 'id-1';
 const VIETATO = 'Non puoi eliminare';
 
