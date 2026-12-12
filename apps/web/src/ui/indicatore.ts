@@ -1,4 +1,5 @@
 import { SOGLIE_BATTISTRADA_MM, type StatoSalute } from '@tyrecare/shared';
+import { esc } from '../lib/html';
 import { icona } from './icone';
 import { STATI } from './stato';
 
@@ -52,7 +53,7 @@ export function indicatoreBattistrada({ posizione, sigla, mm, stato }: Opzioni):
 
   return `
   <figure class="tc-indicatore tc-indicatore--${s.classe}" role="meter"
-    aria-label="Battistrada ${posizione}" aria-valuemin="0" aria-valuemax="${BATTISTRADA_NUOVO_MM}"
+    aria-label="Battistrada ${esc(posizione)}" aria-valuemin="0" aria-valuemax="${BATTISTRADA_NUOVO_MM}"
     aria-valuenow="${mm}" aria-valuetext="${valore} millimetri, ${s.etichetta.toLowerCase()}">
     <div class="tc-indicatore__quadrante">
       <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
@@ -65,7 +66,7 @@ export function indicatoreBattistrada({ posizione, sigla, mm, stato }: Opzioni):
       <div class="tc-indicatore__valore" aria-hidden="true">${valore}<small>mm</small></div>
     </div>
     <figcaption aria-hidden="true">
-      <span class="tc-indicatore__sigla">${sigla}</span>
+      <span class="tc-indicatore__sigla">${esc(sigla)}</span>
       <span class="tc-indicatore__stato">${icona(s.icona)}${s.etichetta}</span>
     </figcaption>
   </figure>`;
