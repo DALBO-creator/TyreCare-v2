@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   avviaRouter,
   collegaRicarica,
+  destinazioneDopoAccesso,
   riquadroPaginaNonDisponibile,
   vaiA,
   type Rotta,
@@ -106,5 +107,29 @@ describe('mostraPagina con rotta che fallisce', () => {
     await avvio;
     await Promise.resolve();
     expect(app.innerHTML).toBe('altra');
+  });
+});
+
+describe('destinazioneDopoAccesso', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each<[string, string | null, string]>([
+    ['percorso interno', '/garage', '/garage'],
+    ['percorso con query', '/invito?codice=abc', '/invito?codice=abc'],
+    ['registrazione officina', '/officina/registra', '/officina/registra'],
+    ['senza dopo', null, '/'],
+    ['senza barra iniziale', 'garage', '/'],
+    ['doppia barra', '//altro.it', '/'],
+    ['indirizzo assoluto', 'https://altro.it/x', '/'],
+    ['barra rovesciata', '/\\altro.it', '/'],
+    ['tabulazione dopo la barra', '/\t/altro.it', '/'],
+    ['barra rovesciata con percorso', '/\\altro.it/rubato', '/'],
+    ['tabulazione con percorso', '/\t/altro.it/rubato', '/'],
+  ])('%s', (_nome, v, atteso) => {
+    vi.stubGlobal('location', {
+      search: v === null ? '' : '?dopo=' + encodeURIComponent(v),
+      origin: 'http://x',
+    });
+    expect(destinazioneDopoAccesso()).toBe(atteso);
   });
 });
