@@ -4,6 +4,23 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-12 — ciclo 20261212-09 — T510 T511
+
+**Fatto**
+
+- T510: nella home dell'officina un solo `oggi = oggiInItalia()` prima del `Promise.all`, usato dai due
+  conteggi e dal disegno; nel test il default è `mockResolvedValue(0)` al posto di `mockReset()`. Un test
+  nuovo. Chiude i punti (1) e (2) di T487.
+- T511: import di `pagine/importa.ts` in ordine alfabetico per percorso; nel test «senza permessi» di
+  `modifica-controllo.test.ts` `eliminaControllo.mockImplementationOnce(vera)`, così il mock vale per una sola
+  chiamata. Chiude i punti (3) e (5) di T487 (il (4) era di T507): T487 chiusa.
+
+**Verifica**
+
+- Prova d'insieme verde, 1755 test (1754 + 1), format, lint, typecheck e build verdi (JS iniziale 69,5 kB).
+- Gate del supervisore approvato 2/2 al primo giro. Idea nuova T538. Pianificazione: 20 compiti nuovi
+  T518–T537 e decisione R57. Nessuna decisione al posto di Davide.
+
 ### Sessione agenti — 2026-12-12 — ciclo 20261212-03 — T506 T507
 
 **Fatto**
