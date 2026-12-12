@@ -5249,7 +5249,9 @@ cliente e veicolo / aggiungi il veicolo, «Non va bene, annulla» e il titolare 
 - Attese scritte a mano, più un test sulla costante `STATI_PRENOTAZIONE`.
 - L'escape si prova cambiando per un momento un'etichetta della costante e ripristinandola in un `finally`.
 - Giorno italiano: i casi 23:30Z / 22:30Z cambiano giorno in ora solare e legale.
-- `formattaOra` toglie solo lo zero iniziale («0:30»).
+- `formattaOra` toglie lo zero solo davanti a un'ora 1–9 (`/^0(?=[1-9]:)/`): `09:30` → `9:30`, `10:00` e
+  `00:30` restano (mezzanotte: «ore 00:30»). L'ora arriva da `inItalia` (fuso italiano); la usano
+  `quando(...)` e `righeOrari` (un intervallo da `00:00` resta «00:00»).  (T506)
 
 ## Test del pannello admin (`admin-pannello.test.ts`)
 
