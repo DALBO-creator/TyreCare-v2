@@ -71,8 +71,8 @@ export const formattaGiornoTitolo = (data: string): string => {
   return g.charAt(0).toUpperCase() + g.slice(1);
 };
 
-/** "9:30" da "09:30". */
-const formattaOra = (ora: string): string => ora.replace(/^0/, '');
+/** "9:30" da "09:30" ("00:30" resta). */
+const formattaOra = (ora: string): string => ora.replace(/^0(?=[1-9]:)/, '');
 
 /** Quando: con l'ora se c'è ("Martedì 13 ottobre, ore 9:30"), altrimenti la fascia. */
 export function quando(p: { giorno: string; fascia: Fascia; appuntamento: string | null }): string {
