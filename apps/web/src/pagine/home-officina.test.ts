@@ -35,7 +35,7 @@ vi.mock('../lib/router', () => ({
 vi.mock('../lib/auth', () => ({ messaggioErrore: () => 'Errore', esci: vi.fn() }));
 vi.mock('../lib/supabase', () => ({ getSupabase: () => ({}), chiaveSessione: () => 'chiave' }));
 
-import { contaRichiesteScadute } from '../lib/prenotazioni';
+import { contaRichiesteDaConfermare, contaRichiesteScadute } from '../lib/prenotazioni';
 import { mostraHomeOfficina, titoloVisibile } from './home-officina';
 
 const dati = {
@@ -91,7 +91,7 @@ describe('avviso delle richieste scadute nella home dell’officina', () => {
 
   beforeEach(() => {
     history.replaceState(null, '', '/');
-    vi.mocked(contaRichiesteScadute).mockReset();
+    vi.mocked(contaRichiesteScadute).mockResolvedValue(0);
   });
 
   it('senza richieste scadute non c’è l’avviso (a titolo disegnato)', async () => {
@@ -122,6 +122,18 @@ describe('avviso delle richieste scadute nella home dell’officina', () => {
     await monta();
     expect(document.querySelector('h1')?.textContent?.trim()).toBe('Ciao, Mario');
     expect(avviso()).toBeUndefined();
+  });
+
+  it('i due conteggi ricevono lo stesso oggi, una data YYYY-MM-DD', async () => {
+    vi.mocked(contaRichiesteDaConfermare).mockClear();
+    vi.mocked(contaRichiesteScadute).mockClear();
+    await monta();
+    expect(contaRichiesteDaConfermare).toHaveBeenCalledTimes(1);
+    expect(contaRichiesteScadute).toHaveBeenCalledTimes(1);
+    const daConfermare = vi.mocked(contaRichiesteDaConfermare).mock.calls[0]?.[1];
+    const scadute = vi.mocked(contaRichiesteScadute).mock.calls[0]?.[1];
+    expect(daConfermare).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(scadute).toBe(daConfermare);
   });
 });
 
