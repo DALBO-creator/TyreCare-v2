@@ -19,9 +19,8 @@
 > quando la sessione scade sul tablet). Dal ciclo 00 (20261130): T483 (e2e della
 > proposta spostata a più di 30 giorni dal giorno chiesto che resta negli Appuntamenti dell'officina).
 >
-> Ultima sessione: ciclo agenti 20261212-00 (T504 T505): test di `registraControllo`, `modificaControllo`,
-> `caricaControllo`, `modificaPneumatici` e `smontaPneumatici` (`officina-controlli.test.ts`, 22) e di
-> `eliminaChiusura`, `caricaSettimana` e `caricaOrariECapienza` (9; chiusa T491).
+> Ultima sessione: ciclo agenti 20261212-03 (T506 T507): `formattaOra` toglie lo zero solo davanti a un'ora
+> 1–9 (mezzanotte: «ore 00:30»; chiusa T489); `avvisoGiallo` anche per la proposta dell'officina (T487 (4)).
 > Idee in coda dal ciclo 18 (20261210): `esc()` su `badgeStato` e `indicatoreBattistrada`, più due rilievi
 > sui test (T493).
 > Idee in coda dal ciclo 21 (20261211): T516 (esito dell'eliminazione degli errori mostrato anche quando la
@@ -29,7 +28,7 @@
 > annidato di `descriviVoce`).
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 8 compiti `pronto` (T506–T513). Prossima coppia suggerita: T506 + T507 (C3).
+> In coda (ai-org): 6 compiti `pronto` (T508–T513). Prossima coppia suggerita: T510 + T511 (C5).
 
 **0 — Da chiedere al titolare**
 

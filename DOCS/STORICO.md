@@ -4,6 +4,25 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-12 — ciclo 20261212-03 — T506 T507
+
+**Fatto**
+
+- T506: `formattaOra` di `ui/prenotazione.ts` toglie lo zero solo davanti a un'ora 1–9 (`/^0(?=[1-9]:)/`): un
+  appuntamento a mezzanotte mostra «ore 00:30» (prima «ore 0:30»). Due attese aggiornate (dritta T094), un
+  test nuovo 08:30Z → «ore 9:30», titoli dei due test omonimi di `appuntamenti.test.ts` resi distinti
+  («Proponi, …» / «Rifiuta, …»). Chiude l'idea T489. Prova di mutazione: con `/^0/` fallisce il test di
+  mezzanotte.
+- T507: in `azioniCliente` di `pagine/appuntamenti.ts` `avvisoScaduta` diventa `avvisoGiallo` ed è usata anche
+  per «L'officina ti propone questo orario. Va bene per te?»: HTML invariato a meno di spazi, test senza
+  modifiche. Chiude il punto (4) di T487.
+
+**Verifica**
+
+- Prova d'insieme verde, 1754 test (1753 + 1), format, lint, typecheck e build verdi (JS iniziale 69,5 kB).
+- Gate del supervisore approvato 2/2 al primo giro, nessun rilievo bloccante. Corsia C3 coordinata dal
+  direttore (create_session non disponibile). Nessuna decisione al posto di Davide.
+
 ### Sessione agenti — 2026-12-12 — ciclo 20261212-00 — T504 T505
 
 **Fatto**
