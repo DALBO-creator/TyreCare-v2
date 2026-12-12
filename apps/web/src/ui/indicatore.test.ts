@@ -32,9 +32,40 @@ describe('indicatoreBattistrada', () => {
     expect(fig?.getAttribute('aria-valuetext')).toBe('6,5 millimetri, in buono stato');
   });
 
-  it('applica la classe dello stato', () => {
-    const fig = disegna(6.5, 'VERDE').querySelector('figure');
-    expect(fig?.classList.contains('tc-indicatore--verde')).toBe(true);
+  it.each<[StatoSalute, string]>([
+    ['VERDE', 'verde'],
+    ['GIALLO', 'giallo'],
+    ['ROSSO', 'rosso'],
+  ])('%s: applica solo la classe tc-indicatore--%s', (stato, classe) => {
+    const fig = disegna(6.5, stato).querySelector('figure');
+    const tutte = ['verde', 'giallo', 'rosso'];
+    for (const c of tutte) {
+      expect(fig?.classList.contains(`tc-indicatore--${c}`)).toBe(c === classe);
+    }
+  });
+
+  it('la posizione è escapata, anche nell’aria-label: niente HTML né chiusura dell’attributo', () => {
+    const div = document.createElement('div');
+    div.innerHTML = indicatoreBattistrada({
+      posizione: '"><b>x</b>',
+      sigla: 'S',
+      mm: 5,
+      stato: 'VERDE',
+    });
+    expect(div.querySelector('figure')?.getAttribute('aria-label')).toBe('Battistrada "><b>x</b>');
+    expect(div.querySelector('b')).toBeNull();
+  });
+
+  it('la sigla è escapata', () => {
+    const div = document.createElement('div');
+    div.innerHTML = indicatoreBattistrada({
+      posizione: 'P',
+      sigla: '<b>y</b>',
+      mm: 5,
+      stato: 'VERDE',
+    });
+    expect(div.querySelector('.tc-indicatore__sigla')?.textContent).toBe('<b>y</b>');
+    expect(div.querySelector('b')).toBeNull();
   });
 
   it('mostra il valore con una cifra decimale', () => {

@@ -5586,3 +5586,29 @@ comune. Chiude l'idea T491.
 - `in('stato', …)` riceve una copia di `IN_AGENDA`.
 - `eliminaChiusura` usa `elimina()` di `officina.ts`, con la seconda lettura se le righe sono 0 (il test non
   ne fissa gli argomenti: li copre `officina-elimina.test.ts`).
+
+## Componenti di stato e indicatore: testo sempre escapato (T508)
+
+**File coinvolti:** `apps/web/src/ui/stato.ts`, `apps/web/src/ui/stato.test.ts`, `apps/web/src/ui/indicatore.ts`,
+`apps/web/src/ui/indicatore.test.ts`, `apps/web/src/ui/grafico-battistrada.test.ts`.
+**Come funziona:** `badgeStato(stato, dettaglio?)` e `indicatoreBattistrada({ posizione, sigla, … })` inseriscono
+ogni testo libero con `esc()` (`lib/html.ts`, già nel file iniziale via `ui/layout.ts`). Chiude l'idea T493.
+
+### Codice complesso
+- Le etichette di `STATI` sono costanti e non si escapano; i chiamanti passano testo grezzo, mai già escapato
+  (niente doppio escape).
+- Il test dell'`aria-label` usa `"` nell'input, per provare anche la chiusura dell'attributo.
+- I test del grafico disegnano in un contenitore creato dal test; `it.each` sui tre stati dell'indicatore.
+
+## Test di `caricaAbbonamento` (T509)
+
+**File coinvolti:** `apps/web/src/lib/abbonamento-carica.test.ts` (nuovo).
+**Come funziona:** 7 test di `caricaAbbonamento`: tabella, colonne, filtro e `maybeSingle` in quest'ordine,
+`null` senza riga, errore rilanciato invariato, ripieghi di piano e stato.
+
+### Codice complesso
+- File a parte perché `abbonamento.test.ts` finge Supabase come `{}`; questo usa il finto comune
+  `test/supabase-finto.ts`.
+- `COLONNE` è copiata nel test (non è esportata): se cambiano le colonne il test cade apposta.
+- Piano e stato validi sono diversi dal ripiego (`ANNUALE`, `ATTIVO`); due test provano che i ripieghi sono
+  indipendenti. L'errore è lo stesso oggetto (`toBe`).

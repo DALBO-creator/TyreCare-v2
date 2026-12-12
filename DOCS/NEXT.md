@@ -19,15 +19,14 @@
 > quando la sessione scade sul tablet). Dal ciclo 00 (20261130): T483 (e2e della
 > proposta spostata a più di 30 giorni dal giorno chiesto che resta negli Appuntamenti dell'officina).
 >
-> Ultima sessione: ciclo agenti 20261212-09 (T510 T511): home dell'officina con un solo `oggi` per i due
-> conteggi (T487 (1)(2)); import di `importa.ts` in ordine e mock di `eliminaControllo` solo per una chiamata
-> (T487 (3)(5)); T487 chiusa.
-> Idee in coda dal ciclo 18 (20261210): `esc()` su `badgeStato` e `indicatoreBattistrada`, più due rilievi
-> sui test (T493).
+> Ultima sessione: ciclo agenti 20261212-15 (T508 T509): `esc()` su `badgeStato` (`dettaglio`) e su
+> `indicatoreBattistrada` (`posizione`, `sigla`), con test XSS (chiusa T493); test di `caricaAbbonamento` in un
+> file a parte (T509).
 > Idea in coda dal ciclo 09 (20261212): T538.
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 24 compiti `pronto` (T508 T509 T512 T513, T518–T537). Prossima coppia suggerita: T508 + T509 (C4).
+> In coda (ai-org): 22 compiti `pronto` (T512 T513, T518–T537). Prossima coppia suggerita: T512 + T513 (C1);
+> poi giro 3: T518 + T519 (C1) e così via.
 
 **0 — Da chiedere al titolare**
 

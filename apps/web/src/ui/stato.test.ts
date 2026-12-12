@@ -30,4 +30,12 @@ describe('badgeStato', () => {
     const badge = leggi(badgeStato('ROSSO', '2 pneumatici')).querySelector('.tc-stato');
     expect(badge?.textContent?.trim()).toBe('Da sostituire · 2 pneumatici');
   });
+
+  it('il dettaglio è escapato: niente HTML iniettato', () => {
+    const html = badgeStato('VERDE', '<b>2</b>');
+    expect(html).toContain('&lt;b&gt;2&lt;/b&gt;');
+    const div = leggi(html);
+    expect(div.querySelector('b')).toBeNull();
+    expect(div.textContent).toContain('<b>2</b>');
+  });
 });
