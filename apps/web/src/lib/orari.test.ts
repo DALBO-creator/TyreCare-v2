@@ -1,6 +1,6 @@
 import type { NuovaChiusura, Orari } from '@tyrecare/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { azzeraFinto, catena, chiamate, finto, from } from '../test/supabase-finto';
+import { azzeraFinto, catenaCon, chiamate, finto, from } from '../test/supabase-finto';
 import { ErroreModulo } from './errori';
 import {
   caricaChiusure,
@@ -17,14 +17,6 @@ vi.mock('./supabase', async () => {
 
 const ORARI: Orari = { lun: [['09:00', '18:00']] };
 const CHIUSURA: NuovaChiusura = { dal: '2026-12-24', al: '2026-12-26', motivo: 'Natale' };
-
-/** Catena che si risolve con un risultato suo (per dare risultati diversi a due `from` nella stessa funzione). */
-function catenaCon(risultato: unknown) {
-  const c = catena();
-  c.then = (ok: (v: unknown) => unknown, ko?: (e: unknown) => unknown) =>
-    Promise.resolve(risultato).then(ok, ko);
-  return c;
-}
 
 beforeEach(() => {
   azzeraFinto();

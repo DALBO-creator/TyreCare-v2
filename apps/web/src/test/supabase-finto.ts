@@ -59,6 +59,14 @@ export function catena() {
   return c;
 }
 
+/** Catena che si risolve con `risultato` invece di `finto.risultato`: per le funzioni che fanno più `from()`. */
+export function catenaCon(risultato: unknown) {
+  const c = catena();
+  c.then = (ok: (v: unknown) => unknown, ko?: (e: unknown) => unknown) =>
+    Promise.resolve(risultato).then(ok, ko);
+  return c;
+}
+
 /** Da chiamare in `beforeEach`: azzera i mock, le chiamate registrate e il risultato di default. */
 export function azzeraFinto() {
   vi.clearAllMocks();
