@@ -5642,3 +5642,29 @@ tolto senza modificare le righe passate, conteggi, risposta non valida, errore d
 - Errore con `status: 400`: lanciato com'è, una sola chiamata. Con `status: 0` `conRiprova` ripete dopo
   400 ms (`ATTESA_MS` di `rete.ts`) con gli stessi argomenti; fake timer solo su `setTimeout`.
 - L'idempotenza per `codice_documento` non si prova qui: è del database (dritta T044).
+
+## Errori dell'app: ingresso admin ed esito dell'eliminazione (T518)
+
+**File coinvolti:** `apps/web/src/pagine/admin-errori.ts`, `apps/web/src/pagine/admin-errori.test.ts`.
+**Come funziona:** `mostraAdminErrori` controlla l'accesso con `accessoAdmin` (`pagine/admin-comune.ts`),
+come `admin-andamento`: senza 2FA la RLS di `errori_app` (`is_admin()` con `aal2`) dava un elenco vuoto,
+ora l'admin vede la schermata del codice. Il focus torna al titolo alla chiusura del dialogo.
+
+### Codice complesso
+- Dopo `eliminaGruppoErrori` l'azione è fatta: se la ricarica fallisce con un errore qualsiasi il gruppo si
+  toglie dall'elenco con `filter` e si disegna «Eliminate N segnalazioni.». Solo con `sessioneNonValida`
+  (`lib/profilo.ts`) si va alla pagina d'errore, come prima.
+
+## Destinazione dopo l'accesso (`?dopo=`) (T519)
+
+**File coinvolti:** `apps/web/src/lib/router.ts`, `apps/web/src/lib/router.test.ts`.
+**Come funziona:** `destinazioneDopoAccesso` controlla il prefisso (`/` ma non `//`) e poi
+`new URL(dopo, location.origin)`. Origine diversa o eccezione: `PAGINA_INIZIALE` (`/`); altrimenti
+`pathname+search+hash` normalizzato. Usi: `lib/auth.ts` (`emailRedirectTo`), `vaiA` in `main.ts` e
+`router.ts`.
+
+### Codice complesso
+- Lo standard WHATWG tratta `\` come `/` e ignora tab e a-capo: `/\altro.it` e `/<tab>/altro.it` diventano
+  `//altro.it`, un altro sito (redirect aperto). Il prefisso da solo non basta, serve il confronto d'origine.
+- Nei test l'atteso `/` coincide con il pathname dell'altro sito: per vedere la mutazione servono casi con
+  percorso (2 dei 11 dell'`it.each`).

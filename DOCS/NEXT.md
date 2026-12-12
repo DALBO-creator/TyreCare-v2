@@ -19,12 +19,12 @@
 > quando la sessione scade sul tablet). Dal ciclo 00 (20261130): T483 (e2e della
 > proposta spostata a più di 30 giorni dal giorno chiesto che resta negli Appuntamenti dell'officina).
 >
-> Ultima sessione: ciclo agenti 20261212-18 (T512 T513): test della 2FA del pannello admin (`stato2fa`,
-> `sessioneAal2`, `registraApp2fa`, `caricaRiepilogo`) e di `importaControlli`, solo test, nessun codice.
+> Ultima sessione: ciclo agenti 20261212-21 (T518 T519): `/admin/errori` con `accessoAdmin` ed esito
+> dell'eliminazione sempre mostrato; `?dopo=` accettato solo se della stessa origine (redirect aperto chiuso).
 > Idea in coda dal ciclo 09 (20261212): T538.
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 20 compiti `pronto` (T518–T537). Prossima coppia suggerita: T518 + T519 (C1);
+> In coda (ai-org): 18 compiti `pronto` (T520–T537). Prossima coppia suggerita: la prima della coda;
 > poi gli altri giri nell'ordine della coda.
 
 **0 — Da chiedere al titolare**

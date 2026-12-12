@@ -4,6 +4,23 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-12 — ciclo 20261212-21 — T518 T519
+
+**Fatto**
+
+- T518: `/admin/errori` usa `accessoAdmin`: un admin senza 2FA vede la schermata del codice invece di
+  «nessun errore» (la RLS di `errori_app` vuole `aal2`). Dopo un'eliminazione l'esito si mostra sempre,
+  anche se la ricarica fallisce (il gruppo si toglie dall'elenco in memoria); solo un errore di sessione
+  non valida passa a `gestisciErroreCaricamento`. Test: 2 aggiornati (dritta T094) e 1 nuovo.
+- T519: `destinazioneDopoAccesso` accetta `?dopo=` solo se `new URL(dopo, location.origin)` ha la stessa
+  origine: `/\altro.it` e `/<tab>/altro.it` (letti dal browser come `//altro.it`) tornano alla home, anche
+  nell'`emailRedirectTo`. `it.each` con 11 casi (2 con percorso aggiunti perché la mutazione fosse visibile).
+
+**Verifica**
+
+- Gate del supervisore 2/2 al primo giro; controlli veloci del treno verdi (1807 test, prima 1795; JS
+  iniziale 69,5 kB gzip, invariato).
+
 ### Sessione agenti — 2026-12-12 — ciclo 20261212-18 — T512 T513
 
 **Fatto**
