@@ -4,6 +4,22 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-12 — ciclo 20261212-15 — T508 T509
+
+**Fatto**
+
+- T508: `badgeStato` passa `dettaglio` da `esc()`, `indicatoreBattistrada` fa lo stesso con `posizione` (anche
+  nell'`aria-label`) e `sigla`; test XSS con prova di mutazione, `it.each` sui tre stati dell'indicatore (al
+  posto di un test) e grafico del battistrada testato in un contenitore proprio. Chiude l'idea T493.
+- T509: nuovo `lib/abbonamento-carica.test.ts`, 7 test di `caricaAbbonamento` (query esatta, `null`, errore
+  invariato, ripieghi indipendenti di piano e stato); 5 mutazioni, ognuna fa cadere almeno un test.
+
+**Verifica**
+
+- Prova d'insieme verde, 1767 test in 141 file (1755 + 12: +5 T508, +7 T509), format, lint, typecheck e build
+  verdi (JS iniziale 69,5 kB gzip, invariato).
+- Gate del supervisore approvato 2/2 al primo giro. Nessuna decisione al posto di Davide, nessuna idea nuova.
+
 ### Sessione agenti — 2026-12-12 — ciclo 20261212-09 — T510 T511
 
 **Fatto**
