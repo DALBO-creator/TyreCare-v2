@@ -391,7 +391,7 @@ function azioniCliente(p: Prenotazione, oggi: string): string {
     ? `<a class="btn btn-outline-light btn-lg w-100" href="${esc(telefonoHref(p.officina.telefono))}">
         ${icona(Phone)} Chiama ${esc(p.officina.ragione_sociale)}</a>`
     : '';
-  const avvisoScaduta = (testo: string) => `
+  const avvisoGiallo = (testo: string) => `
       <div class="tc-avviso tc-avviso--giallo" role="status">
         ${icona(CalendarClock)}
         <p class="mb-0">${testo}</p>
@@ -401,13 +401,8 @@ function azioniCliente(p: Prenotazione, oggi: string): string {
     return `
       ${
         eScaduta
-          ? avvisoScaduta(
-              "L'orario proposto è già passato: annulla e chiedi un nuovo appuntamento.",
-            )
-          : `<div class="tc-avviso tc-avviso--giallo" role="status">
-        ${icona(CalendarClock)}
-        <p class="mb-0">L'officina ti propone questo orario. Va bene per te?</p>
-      </div>
+          ? avvisoGiallo("L'orario proposto è già passato: annulla e chiedi un nuovo appuntamento.")
+          : `${avvisoGiallo("L'officina ti propone questo orario. Va bene per te?")}
       <button type="button" class="btn btn-primary btn-lg w-100" data-accetta>
         ${icona(CalendarCheck)} Accetta il nuovo orario
       </button>`
@@ -422,7 +417,7 @@ function azioniCliente(p: Prenotazione, oggi: string): string {
   return `
     ${
       eScaduta
-        ? avvisoScaduta(
+        ? avvisoGiallo(
             "Il giorno chiesto è passato senza una risposta dell'officina: annulla la richiesta e chiedi un nuovo appuntamento.",
           )
         : ''
