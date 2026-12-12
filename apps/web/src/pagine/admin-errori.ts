@@ -8,11 +8,12 @@ import {
 } from '../lib/admin-errori';
 import { formattaDataOra } from '../lib/admin';
 import { esc } from '../lib/html';
-import { caricaDatiUtente } from '../lib/profilo';
+import { sessioneNonValida } from '../lib/profilo';
 import { ancoraAttuale, visualizzazioneCorrente } from '../lib/router';
 import { chiediConferma } from '../ui/conferma';
 import { icona } from '../ui/icone';
 import { caricamento, paginaApp } from '../ui/layout';
+import { accessoAdmin } from './admin-comune';
 import { gestisciErroreCaricamento, intestazioneSottopagina } from './comune';
 
 // Pagina dell'amministratore (T249): errori dell'app degli ultimi 30 giorni, per messaggio. Sola lettura.
@@ -63,14 +64,7 @@ export async function mostraAdminErrori(app: HTMLElement): Promise<void> {
 
   let gruppi: GruppoErrori[];
   try {
-    const { profilo } = await caricaDatiUtente();
-    if (profilo.ruolo !== 'ADMIN') {
-      if (!ancoraAttuale(n)) return;
-      app.innerHTML = paginaApp(`
-        ${intestazioneSottopagina(TITOLO, 'Amministratore')}
-        <div class="tc-contenuto"><p>Pagina riservata all'amministratore.</p></div>`);
-      return;
-    }
+    if (!(await accessoAdmin(app, n, TITOLO))) return;
     gruppi = raggruppaErrori(await caricaErroriApp());
   } catch (errore) {
     await gestisciErroreCaricamento(app, n, errore);
@@ -114,8 +108,12 @@ export async function mostraAdminErrori(app: HTMLElement): Promise<void> {
             try {
               gruppi = raggruppaErrori(await caricaErroriApp());
             } catch (errore) {
-              await gestisciErroreCaricamento(app, n, errore);
-              return;
+              if (sessioneNonValida(errore)) {
+                await gestisciErroreCaricamento(app, n, errore);
+                return;
+              }
+              // L'eliminazione è riuscita: l'esito si mostra comunque, togliendo il gruppo dall'elenco già in memoria
+              gruppi = gruppi.filter((x) => x.messaggio !== g.messaggio);
             }
             if (!ancoraAttuale(n)) return;
             disegna(tolte);
