@@ -4,13 +4,12 @@ import { formattaDataOra } from '../lib/admin';
 import { ErroreModulo } from '../lib/errori';
 import type * as M_admin_errori from '../lib/admin-errori';
 import type { RigaErrore } from '../lib/admin-errori';
-import type * as M_profilo from '../lib/profilo';
 import type * as M_router from '../lib/router';
 import type * as M_comune from './comune';
 
-const { caricaDatiUtente, caricaErroriApp, eliminaGruppoErrori, gestisciErroreCaricamento } =
+const { accessoAdmin, caricaErroriApp, eliminaGruppoErrori, gestisciErroreCaricamento } =
   vi.hoisted(() => ({
-    caricaDatiUtente: vi.fn(),
+    accessoAdmin: vi.fn(),
     caricaErroriApp: vi.fn(),
     eliminaGruppoErrori: vi.fn(),
     gestisciErroreCaricamento: vi.fn(),
@@ -21,10 +20,7 @@ vi.mock('../lib/admin-errori', async (importOriginal) => ({
   caricaErroriApp,
   eliminaGruppoErrori,
 }));
-vi.mock('../lib/profilo', async (importOriginal) => ({
-  ...(await importOriginal<typeof M_profilo>()),
-  caricaDatiUtente,
-}));
+vi.mock('./admin-comune', () => ({ accessoAdmin }));
 vi.mock('../lib/router', async (importOriginal) => ({
   ...(await importOriginal<typeof M_router>()),
   visualizzazioneCorrente: () => 1,
@@ -60,7 +56,7 @@ let app: HTMLElement;
 
 beforeEach(() => {
   vi.clearAllMocks();
-  caricaDatiUtente.mockResolvedValue({ profilo: { ruolo: 'ADMIN' } });
+  accessoAdmin.mockResolvedValue(true);
   app = document.createElement('div');
   document.body.replaceChildren(app);
 });
@@ -145,13 +141,13 @@ describe('pagina admin: Errori dell’app', () => {
     expect(app.querySelector('pre')).toBeNull();
   });
 
-  it('ruolo diverso da ADMIN: pagina riservata e nessun caricamento', async () => {
-    caricaDatiUtente.mockResolvedValue({ profilo: { ruolo: 'CLIENTE' } });
+  it('accessoAdmin falso: nessun caricamento e nessun elenco', async () => {
+    accessoAdmin.mockResolvedValue(false);
     await mostraAdminErrori(app);
-    expect(app.querySelector('.tc-contenuto p')?.textContent).toBe(
-      "Pagina riservata all'amministratore.",
-    );
+    expect(accessoAdmin).toHaveBeenCalledWith(app, 1, "Errori dell'app");
     expect(caricaErroriApp).not.toHaveBeenCalled();
+    expect(app.querySelector('details')).toBeNull();
+    expect(app.querySelector('.tc-vuoto')).toBeNull();
   });
 
   it('errore di caricamento: lo passa a gestisciErroreCaricamento', async () => {
@@ -323,16 +319,30 @@ describe('pagina admin: Errori dell’app', () => {
       expect(messaggi()).toEqual(['Nuovo', 'Vecchio']);
     });
 
-    it('ricarica fallita dopo l’eliminazione: gestisciErroreCaricamento', async () => {
+    it('ricarica fallita con sessione non valida: gestisciErroreCaricamento', async () => {
       caricaErroriApp.mockResolvedValueOnce(DUE_GRUPPI);
       await mostraAdminErrori(app);
       eliminaGruppoErrori.mockResolvedValue(2);
-      const errore = new Error('rete');
+      const errore = { code: 'PGRST301' };
       caricaErroriApp.mockRejectedValueOnce(errore);
       clic(pulsanti()[0]);
       clic(dialogo()!.querySelector('[data-conferma]'));
       await attendi();
       expect(gestisciErroreCaricamento).toHaveBeenCalledWith(app, 1, errore);
+    });
+
+    it('ricarica fallita con un errore qualsiasi: esito mostrato e gruppo tolto', async () => {
+      caricaErroriApp.mockResolvedValueOnce(DUE_GRUPPI);
+      await mostraAdminErrori(app);
+      eliminaGruppoErrori.mockResolvedValue(1);
+      caricaErroriApp.mockRejectedValueOnce(new Error('rete'));
+      clic(pulsanti()[0]);
+      clic(dialogo()!.querySelector('[data-conferma]'));
+      await attendi();
+      expect(gestisciErroreCaricamento).not.toHaveBeenCalled();
+      expect(testo(app.querySelector('[role="status"]')!)).toBe('Eliminata 1 segnalazione.');
+      expect(messaggi()).toEqual(['Vecchio']);
+      expect(document.activeElement).toBe(app.querySelector('h1'));
     });
   });
 });

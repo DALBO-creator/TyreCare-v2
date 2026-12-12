@@ -142,8 +142,15 @@ export async function mostraPagina(): Promise<void> {
 /** Pagina a cui andare dopo l'accesso: `?dopo=` se è un percorso interno, altrimenti la home. */
 export function destinazioneDopoAccesso(): string {
   const dopo = new URLSearchParams(location.search).get('dopo');
-  // Solo percorsi interni ("/…" ma non "//…", che porterebbe a un altro sito): evita redirect aperti
-  return dopo && dopo.startsWith('/') && !dopo.startsWith('//') ? dopo : PAGINA_INIZIALE;
+  if (!dopo || !dopo.startsWith('/') || dopo.startsWith('//')) return PAGINA_INIZIALE;
+  // Il browser legge "/\x" e "/<tab>/x" come "//x" (altro sito): si accetta solo la stessa origine
+  try {
+    const url = new URL(dopo, location.origin);
+    if (url.origin !== location.origin) return PAGINA_INIZIALE;
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return PAGINA_INIZIALE;
+  }
 }
 
 /** Avvia il router: intercetta i link interni e i pulsanti avanti/indietro del browser. */
