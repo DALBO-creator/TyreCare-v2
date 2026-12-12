@@ -785,7 +785,7 @@ describe('«Proponi un altro orario»', () => {
     expect(app().querySelector('form')).toBeNull();
   });
 
-  it('titolare di un’altra officina: «Appuntamento non trovato» e nessun modulo', async () => {
+  it('Proponi, titolare di un’altra officina: «Appuntamento non trovato» e nessun modulo', async () => {
     await apriProponi({}, 'altra-officina');
     expect(titolo()).toBe('Appuntamento non trovato');
     expect(app().querySelector('form')).toBeNull();
@@ -897,7 +897,7 @@ describe('«Rifiuta» / «Annulla l’appuntamento» dell’officina', () => {
     expect(app().querySelector('form')).toBeNull();
   });
 
-  it('titolare di un’altra officina: «Appuntamento non trovato» e nessun modulo', async () => {
+  it('Rifiuta, titolare di un’altra officina: «Appuntamento non trovato» e nessun modulo', async () => {
     await apriRifiuta({}, 'altra-officina');
     expect(titolo()).toBe('Appuntamento non trovato');
     expect(app().querySelector('form')).toBeNull();

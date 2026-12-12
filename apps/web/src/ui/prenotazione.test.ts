@@ -112,6 +112,12 @@ describe('quando', () => {
     ).toBe('Martedì 1 dicembre, ore 9:05');
   });
 
+  it('con appuntamento in ora solare (UTC+1): 08:30Z → ore 9:30', () => {
+    expect(
+      quando({ giorno: '2026-12-01', fascia: 'MATTINA', appuntamento: '2026-12-01T08:30:00Z' }),
+    ).toBe('Martedì 1 dicembre, ore 9:30');
+  });
+
   it('l’ora a due cifre resta intera', () => {
     expect(
       quando({ giorno: '2026-12-01', fascia: 'POMERIGGIO', appuntamento: '2026-12-01T15:30:00Z' }),
@@ -122,11 +128,11 @@ describe('quando', () => {
     // 23:30Z del 1 dicembre = 00:30 del 2 dicembre a Roma (CET); 2 dicembre 2026 è mercoledì.
     expect(
       quando({ giorno: '2026-12-01', fascia: 'MATTINA', appuntamento: '2026-12-01T23:30:00Z' }),
-    ).toBe('Mercoledì 2 dicembre, ore 0:30');
+    ).toBe('Mercoledì 2 dicembre, ore 00:30');
     // 22:30Z del 1 luglio = 00:30 del 2 luglio a Roma (CEST); giovedì.
     expect(
       quando({ giorno: '2026-07-01', fascia: 'MATTINA', appuntamento: '2026-07-01T22:30:00Z' }),
-    ).toBe('Giovedì 2 luglio, ore 0:30');
+    ).toBe('Giovedì 2 luglio, ore 00:30');
   });
 
   it('senza appuntamento: giorno e fascia in minuscolo', () => {
