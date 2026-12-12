@@ -18,7 +18,6 @@ vi.mock('./supabase', async () => {
 const ORARI: Orari = { lun: [['09:00', '18:00']] };
 const CHIUSURA: NuovaChiusura = { dal: '2026-12-24', al: '2026-12-26', motivo: 'Natale' };
 
-/** Catena che si risolve con un risultato suo (per dare risultati diversi a due `from` nella stessa funzione). */
 beforeEach(() => {
   azzeraFinto();
 });

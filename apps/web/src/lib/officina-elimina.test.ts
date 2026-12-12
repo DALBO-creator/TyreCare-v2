@@ -8,7 +8,6 @@ vi.mock('./supabase', async () => {
   return { getSupabase: () => ({ rpc: f.rpc, from: f.from }) };
 });
 
-/** Catena che si risolve con un risultato suo (per dare risultati diversi a due `from` nella stessa funzione). */
 const ID = 'id-1';
 const VIETATO = 'Non puoi eliminare';
 

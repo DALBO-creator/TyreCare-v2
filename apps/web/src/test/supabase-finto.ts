@@ -59,7 +59,7 @@ export function catena() {
   return c;
 }
 
-// catena che si risolve con `risultato` invece di `finto.risultato`: per le funzioni che fanno più `from()`
+/** Catena che si risolve con `risultato` invece di `finto.risultato`: per le funzioni che fanno più `from()`. */
 export function catenaCon(risultato: unknown) {
   const c = catena();
   c.then = (ok: (v: unknown) => unknown, ko?: (e: unknown) => unknown) =>

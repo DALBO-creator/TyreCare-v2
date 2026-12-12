@@ -11,7 +11,6 @@ vi.mock('./supabase', async () => {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const MESSAGGIO_LIMITE = 'Hai mandato molti commenti oggi: riprova domani.';
 
-/** Catena che si risolve con un risultato suo (per dare un risultato diverso al primo tentativo). */
 beforeEach(() => {
   azzeraFinto();
 });
