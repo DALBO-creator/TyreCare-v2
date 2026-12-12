@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ERRORI_PANNELLO,
+  VOCI_RIEPILOGO,
   bloccaUtente,
   cambiaRuolo,
   caricaRegistro,
+  caricaRiepilogo,
   cercaUtenti,
   confermaEmail,
   correggiProfilo,
@@ -13,6 +15,9 @@ import {
   inviaReimpostaPassword,
   leggiRiepilogo,
   normalizzaCodice,
+  registraApp2fa,
+  sessioneAal2,
+  stato2fa,
   traduciErrorePannello,
   verificaCodice2fa,
 } from './admin-pannello';
@@ -21,12 +26,19 @@ import { ErroreModulo } from './errori';
 const rpc = vi.fn();
 const from = vi.fn();
 const challengeAndVerify = vi.fn();
+const getAuthenticatorAssuranceLevel = vi.fn();
+const listFactors = vi.fn();
+const enroll = vi.fn();
+const unenroll = vi.fn();
 const resetPasswordForEmail = vi.fn();
 vi.mock('./supabase', () => ({
   getSupabase: () => ({
     rpc,
     from,
-    auth: { mfa: { challengeAndVerify }, resetPasswordForEmail },
+    auth: {
+      mfa: { challengeAndVerify, getAuthenticatorAssuranceLevel, listFactors, enroll, unenroll },
+      resetPasswordForEmail,
+    },
   }),
 }));
 
@@ -297,5 +309,194 @@ describe('caricaRegistro', () => {
   it('errore: tradotto da traduciErrorePannello', async () => {
     catena(null, { message: 'permission denied', code: '42501' });
     await expect(caricaRegistro()).rejects.toMatchObject({ codice: '42501' });
+  });
+});
+
+describe('stato2fa', () => {
+  it('aal2: verificato, senza leggere i fattori', async () => {
+    getAuthenticatorAssuranceLevel.mockResolvedValueOnce({
+      data: { currentLevel: 'aal2' },
+      error: null,
+    });
+    await expect(stato2fa()).resolves.toEqual({ tipo: 'verificato' });
+    expect(listFactors).not.toHaveBeenCalled();
+  });
+
+  it('fattore TOTP verified: da-verificare con il suo id (sceglie per status, non il primo)', async () => {
+    getAuthenticatorAssuranceLevel.mockResolvedValueOnce({
+      data: { currentLevel: 'aal1' },
+      error: null,
+    });
+    listFactors.mockResolvedValueOnce({
+      data: {
+        totp: [
+          { id: 'u1', status: 'unverified' },
+          { id: 'v1', status: 'verified' },
+        ],
+      },
+      error: null,
+    });
+    await expect(stato2fa()).resolves.toEqual({ tipo: 'da-verificare', fattoreId: 'v1' });
+  });
+
+  it('solo fattori unverified: da-registrare', async () => {
+    getAuthenticatorAssuranceLevel.mockResolvedValueOnce({
+      data: { currentLevel: 'aal1' },
+      error: null,
+    });
+    listFactors.mockResolvedValueOnce({
+      data: { totp: [{ id: 'u1', status: 'unverified' }] },
+      error: null,
+    });
+    await expect(stato2fa()).resolves.toEqual({ tipo: 'da-registrare' });
+  });
+
+  it('nessun fattore: da-registrare', async () => {
+    getAuthenticatorAssuranceLevel.mockResolvedValueOnce({
+      data: { currentLevel: 'aal1' },
+      error: null,
+    });
+    listFactors.mockResolvedValueOnce({ data: { totp: [] }, error: null });
+    await expect(stato2fa()).resolves.toEqual({ tipo: 'da-registrare' });
+  });
+
+  it('errore di getAuthenticatorAssuranceLevel: lanciato com’è, senza leggere i fattori', async () => {
+    const errore = { message: 'sessione scaduta' };
+    getAuthenticatorAssuranceLevel.mockResolvedValueOnce({ data: null, error: errore });
+    await expect(stato2fa()).rejects.toBe(errore);
+    expect(listFactors).not.toHaveBeenCalled();
+  });
+
+  it('errore di listFactors: lanciato com’è', async () => {
+    const errore = { message: 'rete' };
+    getAuthenticatorAssuranceLevel.mockResolvedValueOnce({
+      data: { currentLevel: 'aal1' },
+      error: null,
+    });
+    listFactors.mockResolvedValueOnce({ data: null, error: errore });
+    await expect(stato2fa()).rejects.toBe(errore);
+  });
+});
+
+describe('sessioneAal2', () => {
+  it('aal2: vero', async () => {
+    getAuthenticatorAssuranceLevel.mockResolvedValueOnce({
+      data: { currentLevel: 'aal2' },
+      error: null,
+    });
+    await expect(sessioneAal2()).resolves.toBe(true);
+  });
+
+  it('aal1: falso', async () => {
+    getAuthenticatorAssuranceLevel.mockResolvedValueOnce({
+      data: { currentLevel: 'aal1' },
+      error: null,
+    });
+    await expect(sessioneAal2()).resolves.toBe(false);
+  });
+
+  it('data nullo: falso', async () => {
+    getAuthenticatorAssuranceLevel.mockResolvedValueOnce({
+      data: null,
+      error: { message: 'x' },
+    });
+    await expect(sessioneAal2()).resolves.toBe(false);
+  });
+});
+
+describe('registraApp2fa', () => {
+  const riuscito = {
+    data: { id: 'nuovo', totp: { qr_code: 'data:image/svg+xml;utf8,<svg/>', secret: 'ABCDEFGH' } },
+    error: null,
+  };
+
+  it('toglie solo i fattori unverified, prima di enroll', async () => {
+    listFactors.mockResolvedValueOnce({
+      data: {
+        all: [
+          { id: 'u1', status: 'unverified' },
+          { id: 'v1', status: 'verified' },
+          { id: 'u2', status: 'unverified' },
+        ],
+      },
+      error: null,
+    });
+    enroll.mockResolvedValueOnce(riuscito);
+    await registraApp2fa();
+    expect(unenroll).toHaveBeenCalledTimes(2);
+    expect(unenroll).toHaveBeenNthCalledWith(1, { factorId: 'u1' });
+    expect(unenroll).toHaveBeenNthCalledWith(2, { factorId: 'u2' });
+    const ultimoUnenroll = Math.max(...unenroll.mock.invocationCallOrder);
+    expect(ultimoUnenroll).toBeLessThan(enroll.mock.invocationCallOrder[0]!);
+  });
+
+  it('enroll: TOTP con nome «TyreCare admin <data>»', async () => {
+    listFactors.mockResolvedValueOnce({ data: { all: [] }, error: null });
+    enroll.mockResolvedValueOnce(riuscito);
+    await registraApp2fa();
+    expect(enroll).toHaveBeenCalledTimes(1);
+    expect(enroll).toHaveBeenCalledWith({
+      factorType: 'totp',
+      friendlyName: expect.stringMatching(/^TyreCare admin \d{4}-\d{2}-\d{2}$/),
+    });
+  });
+
+  it('listFactors senza dati: nessun unenroll, enroll chiamato', async () => {
+    listFactors.mockResolvedValueOnce({ data: null, error: { message: 'x' } });
+    enroll.mockResolvedValueOnce(riuscito);
+    await registraApp2fa();
+    expect(unenroll).not.toHaveBeenCalled();
+    expect(enroll).toHaveBeenCalledTimes(1);
+  });
+
+  it('restituisce fattoreId, qr e segreto dai campi giusti', async () => {
+    listFactors.mockResolvedValueOnce({ data: { all: [] }, error: null });
+    enroll.mockResolvedValueOnce(riuscito);
+    await expect(registraApp2fa()).resolves.toEqual({
+      fattoreId: 'nuovo',
+      qr: 'data:image/svg+xml;utf8,<svg/>',
+      segreto: 'ABCDEFGH',
+    });
+  });
+
+  it('errore di enroll: lanciato com’è', async () => {
+    const errore = { message: 'troppi fattori' };
+    listFactors.mockResolvedValueOnce({ data: { all: [] }, error: null });
+    enroll.mockResolvedValueOnce({ data: null, error: errore });
+    await expect(registraApp2fa()).rejects.toBe(errore);
+  });
+});
+
+describe('caricaRiepilogo', () => {
+  it('chiama admin_riepilogo e legge le voci (mancanti a 0)', async () => {
+    rpc.mockResolvedValueOnce({ data: { utenti: 7, ricavo_mensile: 99.5 }, error: null });
+    const r = await caricaRiepilogo();
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith('admin_riepilogo');
+    expect(r.utenti).toBe(7);
+    expect(r.ricavo_mensile).toBe(99.5);
+    expect(r.veicoli).toBe(0);
+    expect(Object.keys(r)).toEqual([...VOCI_RIEPILOGO]);
+  });
+
+  it('42501: messaggio della verifica in due passaggi', async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: { code: '42501', message: 'x' } });
+    const errore: unknown = await caricaRiepilogo().catch((e: unknown) => e);
+    expect(errore).toBeInstanceOf(ErroreModulo);
+    expect((errore as ErroreModulo).message).toBe(
+      'Serve l’accesso da amministratore con la verifica in due passaggi: ricarica la pagina.',
+    );
+    expect((errore as ErroreModulo).codice).toBe('42501');
+  });
+
+  it.each(Object.entries(ERRORI_PANNELLO))('chiave %s: tradotta', async (chiave, testo) => {
+    rpc.mockResolvedValueOnce({ data: null, error: { code: 'P0001', message: chiave } });
+    await expect(caricaRiepilogo()).rejects.toMatchObject({ message: testo, codice: chiave });
+  });
+
+  it('errore sconosciuto: rilanciato lo stesso oggetto', async () => {
+    const errore = { code: 'XX000', message: 'qualcosa di strano' };
+    rpc.mockResolvedValueOnce({ data: null, error: errore });
+    await expect(caricaRiepilogo()).rejects.toBe(errore);
   });
 });
