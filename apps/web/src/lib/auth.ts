@@ -132,7 +132,7 @@ const MESSAGGI: Record<string, string> = {
 
 /** Messaggio comprensibile per un errore di autenticazione o di rete. */
 export function messaggioErrore(errore: unknown): string {
-  if (isAuthError(errore) && errore.code && MESSAGGI[errore.code]) {
+  if (isAuthError(errore) && errore.code && Object.hasOwn(MESSAGGI, errore.code)) {
     return MESSAGGI[errore.code]!;
   }
   // Il server di posta ha rifiutato l'invio (es. "Error sending confirmation email"): Supabase lo
