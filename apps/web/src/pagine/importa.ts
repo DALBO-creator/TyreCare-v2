@@ -28,11 +28,11 @@ import {
   type MappaturaSalvata,
 } from '../lib/importa';
 import { caricaContestoOfficina, eTitolare } from '../lib/officina';
-import { scaricaCsv } from '../lib/scarica';
 import { ancoraAttuale, visualizzazioneCorrente } from '../lib/router';
+import { scaricaCsv } from '../lib/scarica';
+import { chiediConferma } from '../ui/conferma';
 import { icona } from '../ui/icone';
 import { caricamento, paginaApp } from '../ui/layout';
-import { chiediConferma } from '../ui/conferma';
 import {
   impostaScelte,
   leggiScelte,

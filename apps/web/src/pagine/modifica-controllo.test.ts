@@ -262,7 +262,7 @@ describe('Modifica controllo: elimina', () => {
   it("senza permessi: l'errore resta nel dialogo, aperto, e non si cambia pagina", async () => {
     // Percorso d'origine: la vera eliminaControllo lancia ErroreModulo se la riga esiste ancora
     const vera = (await vi.importActual<typeof M_officina>('../lib/officina')).eliminaControllo;
-    eliminaControllo.mockImplementation(vera);
+    eliminaControllo.mockImplementationOnce(vera);
     const ancoraLi = { id: ID_CONTROLLO };
     getSupabase.mockReturnValue({
       from: () => ({
