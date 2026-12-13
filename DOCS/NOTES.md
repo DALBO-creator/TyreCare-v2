@@ -5714,3 +5714,29 @@ delega a `elimina` (`./officina`) con il messaggio per il solo titolare.
 - `Date` è fissato con i fake timer (solo `Date`) alle 10:00 UTC; i nomi dei file attesi sono scritti per
   esteso, non ricalcolati con `oggiInItalia()`, così il test non ripete la logica che prova.
 - Il test sul `select` blocca i nomi delle tre FK: senza, PostgREST dà un errore di ambiguità.
+
+## Test di `eliminaAccount` (profilo) (T524)
+
+**File coinvolti:** `apps/web/src/lib/profilo.test.ts`.
+**Come funziona:** 6 test su `eliminaAccount`. Il file usa il finto comune `test/supabase-finto.ts` con
+`vi.mock('./supabase')`; gli errori tradotti si provano dalla chiave restituita da `rpc`
+(`PRENOTAZIONI_IN_CORSO`, `TITOLARE_DI_OFFICINA`), non costruendo l'`ErroreModulo` a mano. I testi attesi sono
+scritti per esteso.
+
+### Codice complesso
+- `messaggioErrore` legge `navigator.onLine`, assente in ambiente node: `vi.stubGlobal('navigator', { onLine: true })`
+  in `beforeEach` e `vi.unstubAllGlobals()` in `afterEach`.
+- Il caso `constructor` protegge `Object.hasOwn`: una chiave ereditata dal prototipo non è una chiave della mappa.
+
+## Contatore delle notifiche: test di `aggiornaContatore` (T525)
+
+**File coinvolti:** `apps/web/src/lib/notifiche.test.ts`.
+**Come funziona:** 7 test DOM (happy-dom) su `aggiornaContatore`, con il finto Supabase in `vi.hoisted` del file
+e `mock.risposta` allargato da `count?`. Provano il conteggio con `head: true`, il badge «3» e «9+», il testo
+e l'annuncio, il badge nascosto a 0 e il valore tenuto con `error` o `count: null`.
+
+### Codice complesso
+- La prima lettura parte da `avviaNotifiche()` (`void aggiornaContatore()`) e si attende con `vi.waitFor` sul
+  badge; le successive con `await aggiornaContatore()`.
+- L'annuncio si riscrive solo se `count > prima`; `fermaNotifiche()` in `afterEach` riporta utente e conteggio
+  a zero.

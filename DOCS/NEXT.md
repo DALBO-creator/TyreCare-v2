@@ -19,12 +19,12 @@
 > quando la sessione scade sul tablet). Dal ciclo 00 (20261130): T483 (e2e della
 > proposta spostata a più di 30 giorni dal giorno chiesto che resta negli Appuntamenti dell'officina).
 >
-> Ultima sessione: ciclo agenti 20261213-03 (T522 T523): `modificaServizio` traduce `PGRST116` in un errore
-> chiaro; test delle scritture del catalogo e delle esportazioni dell'officina.
+> Ultima sessione: ciclo agenti 20261213-09 (T524 T525): test di `eliminaAccount` (profilo) e del contatore
+> delle notifiche (`aggiornaContatore`).
 > Idea in coda dal ciclo 09 (20261212): T538.
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 14 compiti `pronto` (T524–T537). Prossima coppia suggerita: la prima della coda;
+> In coda (ai-org): 12 compiti `pronto` (T526–T537). Prossima coppia suggerita: la prima della coda;
 > poi gli altri giri nell'ordine della coda.
 
 **0 — Da chiedere al titolare**

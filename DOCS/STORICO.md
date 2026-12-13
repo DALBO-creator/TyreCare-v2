@@ -4,6 +4,21 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-13 — ciclo 20261213-09 — T524 T525
+
+**Fatto**
+
+- T524: 6 test nuovi di `eliminaAccount` in `lib/profilo.test.ts`: chiave nota (`PRENOTAZIONI_IN_CORSO`,
+  `TITOLARE_DI_OFFICINA`) in `ErroreModulo` con testo e `codice` esatti; `boom` e `constructor` in `Error`
+  generico; `rpc('elimina_account')` senza argomenti; nessuna riprova con `status: 0`.
+- T525: 7 test DOM nuovi di `aggiornaContatore` in `lib/notifiche.test.ts`: conteggio con `head: true`, badge
+  «3» e «9+», testo e annuncio per esteso, annuncio non riscritto con lo stesso numero, badge nascosto a 0,
+  valore tenuto con `error` o `count: null`.
+
+**Verifica**
+
+- Controlli veloci del treno verdi (1838 test, prima 1825, +13).
+
 ### Sessione agenti — 2026-12-13 — ciclo 20261213-03 — T522 T523
 
 **Fatto**
