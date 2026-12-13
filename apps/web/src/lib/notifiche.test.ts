@@ -6,6 +6,7 @@ const mock = vi.hoisted(() => ({
   utente: { id: 'u1' } as { id: string } | null,
   risposta: { data: { email_notifiche: false }, error: null } as {
     data: unknown;
+    count?: number | null;
     error: { code?: string; message: string } | null;
   },
   update: [] as unknown[],
@@ -52,6 +53,7 @@ vi.mock('./supabase', () => ({
 }));
 
 import {
+  aggiornaContatore,
   avviaNotifiche,
   caricaNotifiche,
   fermaNotifiche,
@@ -222,5 +224,91 @@ describe('segnaLette', () => {
     await segnaLette();
     expect(mock.update).toHaveLength(1);
     expect(mock.select).toEqual([['id', { count: 'exact', head: true }]]);
+  });
+});
+
+describe('aggiornaContatore', () => {
+  const badge = (): HTMLElement => document.querySelector<HTMLElement>('[data-notifiche-badge]')!;
+  const testo = (): HTMLElement => document.querySelector<HTMLElement>('[data-notifiche-testo]')!;
+  const annuncio = (): HTMLElement =>
+    document.querySelector<HTMLElement>('[data-notifiche-annuncio]')!;
+
+  beforeEach(() => {
+    azzeraRegistrazioni();
+    mock.sessione = null;
+    document.body.innerHTML =
+      '<span data-notifiche-badge hidden></span><span data-notifiche-testo></span><span data-notifiche-annuncio></span>';
+  });
+  afterEach(() => {
+    fermaNotifiche();
+    document.body.innerHTML = '';
+  });
+
+  // La prima lettura parte da avviaNotifiche (void aggiornaContatore): si attende che il badge
+  // mostri il valore, poi le letture successive si attendono direttamente con await.
+  async function avviaCon(count: number): Promise<void> {
+    mock.risposta = { data: null, count, error: null };
+    mock.sessione = { user: { id: 'u1' } };
+    avviaNotifiche();
+    await vi.waitFor(() => expect(badge().textContent).toBe(String(count)));
+  }
+
+  it('senza utente avviato non interroga il database', async () => {
+    fermaNotifiche();
+    mock.from = [];
+    await aggiornaContatore();
+    expect(mock.from).toEqual([]);
+  });
+
+  it('con utente conta le notifiche non lette senza scaricarle', async () => {
+    await avviaCon(3);
+    expect(mock.from).toEqual(['notifiche']);
+    expect(mock.select).toEqual([['id', { count: 'exact', head: true }]]);
+    expect(mock.is).toEqual([['letta_il', null]]);
+  });
+
+  it('3 non lette → badge visibile, testo e annuncio per esteso', async () => {
+    await avviaCon(3);
+    expect(badge().hidden).toBe(false);
+    expect(badge().textContent).toBe('3');
+    expect(testo().textContent).toBe(', 3 notifiche da leggere');
+    expect(annuncio().textContent).toBe('Nuova notifica: 3 notifiche da leggere');
+  });
+
+  it('stesso numero di prima → annuncio non riscritto', async () => {
+    await avviaCon(3);
+    annuncio().textContent = '';
+    mock.risposta = { data: null, count: 3, error: null };
+    await aggiornaContatore();
+    expect(badge().textContent).toBe('3');
+    expect(annuncio().textContent).toBe('');
+  });
+
+  it('oltre 9 → badge "9+" e annuncio con il numero vero', async () => {
+    await avviaCon(3);
+    mock.risposta = { data: null, count: 12, error: null };
+    await aggiornaContatore();
+    expect(badge().textContent).toBe('9+');
+    expect(testo().textContent).toBe(', 12 notifiche da leggere');
+    expect(annuncio().textContent).toBe('Nuova notifica: 12 notifiche da leggere');
+  });
+
+  it('0 → badge nascosto e testo vuoto', async () => {
+    await avviaCon(3);
+    mock.risposta = { data: null, count: 0, error: null };
+    await aggiornaContatore();
+    expect(badge().hidden).toBe(true);
+    expect(testo().textContent).toBe('');
+  });
+
+  it("count null o errore → resta l'ultimo valore", async () => {
+    await avviaCon(3);
+    mock.risposta = { data: null, count: null, error: null };
+    await aggiornaContatore();
+    mock.risposta = { data: null, count: 5, error: { message: 'x' } };
+    await aggiornaContatore();
+    expect(badge().hidden).toBe(false);
+    expect(badge().textContent).toBe('3');
+    expect(testo().textContent).toBe(', 3 notifiche da leggere');
   });
 });
