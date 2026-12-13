@@ -4,6 +4,23 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-14 — ciclo 20261214-00 — T540 T539
+
+**Fatto**
+
+- T540 (C1): inviti per gli operatori, solo lato database. Migrazione `20261213000100_inviti_operatore.sql`:
+  tabella `inviti_operatore` e funzioni crea/annulla/info/accetta; chi accetta diventa OPERATORE e, se era
+  CLIENTE, OFFICINA. pgTAP `inviti-operatore` (37 test, nella CI); `sicurezza.test.sql` aggiornato con la
+  nuova funzione eseguibile da anon.
+- T539 (C1): nell'ingresso admin l'errore della verifica 2FA passa da `messaggioErrore`: in italiano, non
+  più il testo inglese di Supabase. Test aggiornati e `vi.waitFor` al posto dei `Promise.resolve`.
+
+**Verifica**
+
+- Controlli veloci del treno verdi (1868 test, prima 1867, +1), JS iniziale 69,5 kB; pgTAP non eseguito in
+  locale (lo verifica la CI).
+- Gate del supervisore: entrambi approvati al 1° giro (2/2).
+
 ### Sessione agenti — 2026-12-13 — ciclo 20261213-18 — T528 T529
 
 **Fatto**
