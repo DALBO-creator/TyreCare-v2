@@ -5538,6 +5538,9 @@ esportate): `elimina_errori_app` su `errori_app` diventa «Errori dell'app elimi
 ### Codice complesso
 - Lettura con `Object.hasOwn(mappa, chiave) ? mappa[chiave]! : chiave`, come `traduciErrorePannello`: nomi come
   `constructor` o `toString` restano testo grezzo e non pescano dal prototipo.
+- T528: la lettura è nell'aiuto non esportato `etichetta(mappa, chiave)`, che restituisce l'etichetta della
+  mappa o la chiave stessa; usa `Object.hasOwn` (non `in` né `??`) perché `constructor`/`toString` non
+  peschino dal prototipo. `descriviVoce` lo chiama per azione e tabella, senza ternario annidato.
 - Una nuova azione o tabella del database va aggiunta alle mappe, altrimenti compare il nome tecnico.
 - Nei test `beforeEach` usa `vi.resetAllMocks()`; un test controlla l'argomento di `select` di `caricaRegistro`.
 
@@ -5764,3 +5767,19 @@ Una tabella `it.each` (12 righe) prova sotto, uguale e sopra ogni soglia e 3,5 m
 - I confronti sono stretti: il valore uguale alla soglia dà lo stato migliore.
 - Gli attesi sono letterali, non calcolati con `statoBattistrada`, così il test non ripete la logica che
   prova; se cambiano le soglie vanno aggiornati i letterali.
+
+## Test dell'ingresso admin (`accessoAdmin`) (T529)
+
+**File coinvolti:** `apps/web/src/pagine/admin-comune.test.ts`, `apps/web/src/lib/admin-pannello.ts`.
+**Come funziona:** 12 test DOM (happy-dom) su `accessoAdmin`: ruolo non ADMIN con titolo escapato, stato 2FA
+verificato, da verificare e da registrare (con QR e chiave escapati), invio del codice nell'ordine verifica,
+poi `mostraPagina`, errori `Error` e non `Error`, pulsante «Verifica…» e `ancoraAttuale` falso. La pagina non
+è cambiata. Il file `lib/admin-pannello.ts` è toccato solo da T528 (aiuto `etichetta`).
+
+### Codice complesso
+- Finti con `vi.hoisted` di `caricaDatiUtente`, `stato2fa`, `registraApp2fa`, `verificaCodice2fa`,
+  `ancoraAttuale` e `mostraPagina`; le funzioni pure restano vere con `importOriginal`.
+- L'invio si simula con un evento `submit` su `[data-modulo-2fa]` e si attende con `vi.waitFor`; l'ordine
+  verifica, poi `mostraPagina` si prova con `invocationCallOrder`.
+- «Niente disegno» si prova con un marcatore `<p data-prima>` nell'`#app` iniziale; i valori con `"` e `<`
+  si leggono con `getAttribute('src')` e `textContent`.
