@@ -260,15 +260,15 @@ const TABELLE: Record<string, string> = {
   errori_app: "errori dell'app",
 };
 
+/** Etichetta di `chiave` nella mappa; se manca (anche `constructor`, `toString`) resta la chiave. */
+function etichetta(mappa: Record<string, string>, chiave: string): string {
+  return Object.hasOwn(mappa, chiave) ? mappa[chiave]! : chiave;
+}
+
 /** "Modifica · officina", "Account bloccato". */
 export function descriviVoce(v: Pick<VoceRegistro, 'azione' | 'tabella'>): string {
-  const azione = Object.hasOwn(AZIONI, v.azione) ? AZIONI[v.azione]! : v.azione;
-  const tabella =
-    v.tabella === 'auth.users'
-      ? ''
-      : Object.hasOwn(TABELLE, v.tabella)
-        ? TABELLE[v.tabella]!
-        : v.tabella;
+  const azione = etichetta(AZIONI, v.azione);
+  const tabella = v.tabella === 'auth.users' ? '' : etichetta(TABELLE, v.tabella);
   return tabella ? `${azione} · ${tabella}` : azione;
 }
 
