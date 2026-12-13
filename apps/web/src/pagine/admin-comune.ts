@@ -1,5 +1,6 @@
 import { ShieldCheck } from 'lucide';
 import { registraApp2fa, stato2fa, verificaCodice2fa } from '../lib/admin-pannello';
+import { messaggioErrore } from '../lib/auth';
 import { esc } from '../lib/html';
 import { caricaDatiUtente } from '../lib/profilo';
 import { ancoraAttuale, mostraPagina } from '../lib/router';
@@ -92,7 +93,7 @@ export async function accessoAdmin(app: HTMLElement, n: number, titolo: string):
     try {
       await verificaCodice2fa(fattoreId, campo.value);
     } catch (err) {
-      mostraErroreInBox(errore, err instanceof Error ? err.message : 'Codice non valido.');
+      mostraErroreInBox(errore, messaggioErrore(err));
       pulsante.disabled = false;
       pulsante.textContent = 'Verifica';
       campo.select();
