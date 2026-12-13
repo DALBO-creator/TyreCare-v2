@@ -2,7 +2,7 @@
 import { statoBattistrada, type Posizione, type Stagione } from '@tyrecare/shared';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Controllo, Misura } from '../lib/officina';
-import { cruscotto } from './cruscotto';
+import { cruscotto, statoMisura } from './cruscotto';
 
 const misura = (
   posizione: Posizione,
@@ -159,5 +159,31 @@ describe('cruscotto', () => {
       'Posteriore sinistro: 1,2 mm, da sostituire',
     );
     expect(document.querySelectorAll('a')).toHaveLength(0);
+  });
+});
+
+// Soglie lette da `statoBattistrada` (packages/shared/src/pneumatici.ts): ROSSO sotto 1,6 mm,
+// GIALLO sotto 3 mm (estivo) o 4 mm (invernale), confronti stretti: il valore uguale dà lo stato superiore.
+describe('statoMisura', () => {
+  it.each<[Stagione, number, 'ROSSO' | 'GIALLO' | 'VERDE']>([
+    ['ESTIVO', 1.5, 'ROSSO'],
+    ['ESTIVO', 1.6, 'GIALLO'],
+    ['ESTIVO', 1.7, 'GIALLO'],
+    ['ESTIVO', 2.9, 'GIALLO'],
+    ['ESTIVO', 3, 'VERDE'],
+    ['ESTIVO', 3.1, 'VERDE'],
+    ['INVERNALE', 1.5, 'ROSSO'],
+    ['INVERNALE', 1.6, 'GIALLO'],
+    ['INVERNALE', 1.7, 'GIALLO'],
+    ['INVERNALE', 3.9, 'GIALLO'],
+    ['INVERNALE', 4, 'VERDE'],
+    ['INVERNALE', 4.1, 'VERDE'],
+  ])('%s a %s mm: %s', (stagione, mm, atteso) => {
+    expect(statoMisura(misura('ANT_SX', mm, stagione))).toBe(atteso);
+  });
+
+  it('le stesse mm danno stati diversi con stagioni diverse', () => {
+    expect(statoMisura(misura('ANT_SX', 3.5, 'ESTIVO'))).toBe('VERDE');
+    expect(statoMisura(misura('ANT_SX', 3.5, 'INVERNALE'))).toBe('GIALLO');
   });
 });
