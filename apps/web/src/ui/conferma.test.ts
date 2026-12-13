@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ErroreModulo } from '../lib/errori';
-import { chiediConferma } from './conferma';
+import { chiediConferma, collegaElimina, pulsanteElimina } from './conferma';
 
 const dialogo = () => document.querySelector<HTMLDialogElement>('dialog');
 const pulsante = (attr: string) => document.querySelector<HTMLButtonElement>(`[${attr}]`)!;
@@ -189,5 +189,66 @@ describe('chiediConferma', () => {
     pulsante('data-conferma').click();
     await vi.waitFor(() => expect(dialogo()).toBeNull());
     expect(azione).toHaveBeenCalledWith(undefined);
+  });
+});
+
+describe('pulsanteElimina', () => {
+  it('è un solo button[data-elimina] di tipo button con il testo escapato', () => {
+    const contenitore = document.createElement('div');
+    contenitore.innerHTML = pulsanteElimina('Elimina <b>x</b>');
+    const pulsanti = contenitore.querySelectorAll('[data-elimina]');
+    expect(pulsanti).toHaveLength(1);
+    expect(pulsanti[0]!.tagName).toBe('BUTTON');
+    expect(pulsanti[0]!.getAttribute('type')).toBe('button');
+    expect(pulsanti[0]!.querySelector('b')).toBeNull();
+    expect(pulsanti[0]!.textContent?.trim().endsWith('Elimina <b>x</b>')).toBe(true);
+    expect(pulsanti[0]!.querySelector('svg')!.textContent?.trim()).toBe('');
+  });
+});
+
+describe('collegaElimina', () => {
+  const conferma = {
+    titolo: 'Eliminare il veicolo?',
+    testo: 'Si perdono anche i 3 controlli.',
+    pulsante: 'Elimina veicolo',
+  };
+
+  it('senza [data-elimina] nella radice non fa nulla e non dà errori', () => {
+    const radice = document.createElement('div');
+    radice.innerHTML = '<p>niente</p>';
+    document.body.append(radice);
+    expect(() => collegaElimina(radice, { ...conferma, azione: vi.fn() })).not.toThrow();
+    expect(document.querySelector('dialog')).toBeNull();
+  });
+
+  it('il clic apre il dialogo con titolo e testo passati, senza chiamare azione', () => {
+    const radice = document.createElement('div');
+    radice.innerHTML = pulsanteElimina('Elimina veicolo');
+    document.body.append(radice);
+    const azione = vi.fn();
+    collegaElimina(radice, { ...conferma, azione });
+    expect(document.querySelector('dialog.tc-dialogo')).toBeNull();
+    pulsante('data-elimina').click();
+    const d = document.querySelector<HTMLDialogElement>('dialog.tc-dialogo')!;
+    expect(d.open).toBe(true);
+    expect(d.querySelector('#tc-dialogo-titolo')!.textContent).toBe('Eliminare il veicolo?');
+    expect(d.querySelector('#tc-dialogo-testo')!.textContent).toBe(
+      'Si perdono anche i 3 controlli.',
+    );
+    expect(azione).not.toHaveBeenCalled();
+  });
+
+  it('chiuso con «Annulla» il focus torna al pulsante di eliminazione (origine)', () => {
+    const radice = document.createElement('div');
+    radice.innerHTML = pulsanteElimina('Elimina veicolo');
+    const altro = document.createElement('button');
+    document.body.append(radice, altro);
+    collegaElimina(radice, { ...conferma, azione: vi.fn() });
+    altro.focus();
+    pulsante('data-elimina').click();
+    expect(document.activeElement).toBe(pulsante('data-annulla'));
+    pulsante('data-annulla').click();
+    expect(dialogo()).toBeNull();
+    expect(document.activeElement).toBe(pulsante('data-elimina'));
   });
 });
