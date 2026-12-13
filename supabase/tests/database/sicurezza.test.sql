@@ -70,7 +70,8 @@ select set_eq(
   $$select p.proname::text from pg_proc p
     where p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute')
       and p.prosecdef$$,
-  $$values ('fasce_piene'), ('info_invito'), ('report_pubblico'), ('controlla_richiesta')$$,
+  $$values ('fasce_piene'), ('info_invito'), ('info_invito_operatore'), ('report_pubblico'),
+    ('controlla_richiesta')$$,
   'anon: solo le funzioni security definer pubbliche previste'
 );
 select is_empty(
