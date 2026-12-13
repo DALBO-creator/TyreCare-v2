@@ -4,6 +4,27 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-13 — ciclo 20261213-18 — T528 T529
+
+**Fatto**
+
+- T528: refactoring puro di `descriviVoce` (`lib/admin-pannello.ts`): l'aiuto non esportato
+  `etichetta(mappa, chiave)` sostituisce `Object.hasOwn(...) ? ...! : ...` e il ternario annidato; chiude
+  l'idea T517; nessun test nuovo, test esistenti invariati; la mutazione (`in` al posto di `Object.hasOwn`)
+  è presa dal test `descrive le voci`.
+- T529: nuovo `pagine/admin-comune.test.ts` con 12 test DOM di `accessoAdmin`: ruolo non ADMIN con titolo
+  escapato, verificato, da verificare, da registrare con QR e chiave escapati, invio del codice nell'ordine
+  verifica, poi `mostraPagina`, errori `Error` e non `Error`, pulsante «Verifica…», `ancoraAttuale` falso;
+  pagina invariata; mutazioni (guardia `ancoraAttuale`, `disabled = false` nel `catch`) prese.
+
+**Verifica**
+
+- Controlli veloci del treno verdi (1867 test, prima 1855, +12), JS iniziale 69,5 kB.
+- Gate del supervisore: entrambi approvati al 1° giro (2/2); 1 rilievo nota (T529: «dopo la verifica, con
+  `ancoraAttuale` falso» controlla l'assenza di `mostraPagina` dopo due `await Promise.resolve()`, fragile;
+  meglio `vi.waitFor` su `ancoraAttuale` chiamata 2 volte). Idea accodata: T539 (errore della verifica 2FA
+  admin tradotto in un testo italiano fisso: oggi `accessoAdmin` mostra `err.message` di qualsiasi `Error`).
+
 ### Sessione agenti — 2026-12-13 — ciclo 20261213-15 — T526 T527
 
 **Fatto**
