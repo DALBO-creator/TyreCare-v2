@@ -10,7 +10,7 @@ import {
   type Tables,
 } from '@tyrecare/shared';
 import { sessioneCorrente } from './auth';
-import { ErroreModulo } from './errori';
+import { codiceErrore, ErroreModulo } from './errori';
 import { elimina, giaSalvato } from './officina';
 import { conRiprova } from './rete';
 import { getSupabase } from './supabase';
@@ -60,7 +60,16 @@ export async function modificaServizio(id: string, servizio: Servizio): Promise<
   const { error } = await conRiprova(() =>
     getSupabase().from('servizi_officina').update(servizio).eq('id', id).select('id').single(),
   );
-  if (error) throw error;
+  if (!error) return;
+  // 0 righe: servizio assente o modifica non permessa dalla RLS: mai un successo silenzioso
+  if (codiceErrore(error) === 'PGRST116') {
+    throw new ErroreModulo(
+      "Non è stato possibile salvare: il servizio non c'è più o non hai i permessi per modificarlo. Ricarica la pagina.",
+      undefined,
+      'PGRST116',
+    );
+  }
+  throw error;
 }
 
 /** Le prenotazioni già fatte restano: conservano il nome del servizio. */

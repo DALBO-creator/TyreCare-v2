@@ -5689,3 +5689,28 @@ errore.code)`; altrimenti passa ai rami successivi (email non inviata, offline, 
 - Nel test `vi.stubGlobal('navigator', { onLine: true })` (tolto in `afterEach` con `vi.unstubAllGlobals`):
   l'ambiente vitest è `node` e `navigator.onLine` è undefined, quindi il ramo «offline» scatterebbe prima
   del generico.
+
+## Catalogo dei servizi: scritture e `PGRST116` (T522)
+
+**File coinvolti:** `apps/web/src/lib/prenotazioni.ts`, `apps/web/src/lib/prenotazioni-servizi.test.ts`.
+**Come funziona:** `modificaServizio` fa `update().eq('id').select('id').single()`; con 0 righe PostgREST
+risponde `PGRST116` e la funzione lancia un `ErroreModulo` con codice `'PGRST116'` e «Ricarica la pagina»
+(servizio sparito o modifica non permessa dalla RLS). Gli altri errori restano invariati. `eliminaServizio`
+delega a `elimina` (`./officina`) con il messaggio per il solo titolare.
+
+### Codice complesso
+- `creaServizio` considera già salvato solo il `23505` sul vincolo `"servizi_officina_pkey"` (`giaSalvato`):
+  è il ritentativo dopo un errore di rete; un `23505` su un altro vincolo resta un errore.
+- Nei test `./officina` è finto a metà (`importOriginal`): solo `elimina` è finta, il resto è reale.
+
+## Test delle esportazioni dell'officina (T523)
+
+**File coinvolti:** `apps/web/src/lib/importa.test.ts`.
+**Come funziona:** 7 test su `caricaControlliPerEsportazione`, `scaricaControlli`, `scaricaClientiVeicoli` e
+`scaricaModello`. `./scarica` è finto con `scaricaCsv` come `vi.fn`; la sequenza `order`/`range` si legge da
+`chiamate`.
+
+### Codice complesso
+- `Date` è fissato con i fake timer (solo `Date`) alle 10:00 UTC; i nomi dei file attesi sono scritti per
+  esteso, non ricalcolati con `oggiInItalia()`, così il test non ripete la logica che prova.
+- Il test sul `select` blocca i nomi delle tre FK: senza, PostgREST dà un errore di ambiguità.

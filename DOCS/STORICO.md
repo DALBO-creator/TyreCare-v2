@@ -4,6 +4,21 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-13 — ciclo 20261213-03 — T522 T523
+
+**Fatto**
+
+- T522: `modificaServizio` (`lib/prenotazioni.ts`) traduce `PGRST116` (servizio sparito o modifica non
+  permessa dalla RLS) in un `ErroreModulo` chiaro, come `modificaCliente` e `modificaVeicolo` (dritta T106).
+  Nuovo `lib/prenotazioni-servizi.test.ts` con 9 test sulle tre scritture del catalogo.
+- T523: 7 test nuovi in `lib/importa.test.ts` per `caricaControlliPerEsportazione`, `scaricaControlli`,
+  `scaricaClientiVeicoli` e `scaricaModello`: doppio `order` prima di ogni `range`, tre FK nel `select`,
+  `MisuraDaEsportare` a 15 campi, errore di pagina, nomi dei file con la data, testo con `\r\n`.
+
+**Verifica**
+
+- Controlli veloci del treno verdi (1825 test, prima 1809, +16; JS iniziale 69,5 kB gzip).
+
 ### Sessione agenti — 2026-12-13 — ciclo 20261213-00 — T520 T521
 
 **Fatto**

@@ -1,3 +1,4 @@
+import { csvClientiVeicoli, csvControlli, modelloCsv } from '@tyrecare/shared';
 import type { Mappatura, RigaImport } from '@tyrecare/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { azzeraFinto, catena, chiamate, finto, from, rpc } from '../test/supabase-finto';
@@ -7,16 +8,23 @@ vi.mock('./supabase', async () => {
   return { getSupabase: () => ({ rpc: f.rpc, from: f.from }) };
 });
 
+vi.mock('./scarica', () => ({ scaricaCsv: vi.fn(), scaricaJson: vi.fn() }));
+
 import { ErroreModulo } from './errori';
 import {
   annullaImport,
+  caricaControlliPerEsportazione,
   caricaImportPassati,
   caricaMappature,
   caricaPerEsportazione,
   eliminaMappatura,
   importaClientiVeicoli,
   salvaMappatura,
+  scaricaClientiVeicoli,
+  scaricaControlli,
+  scaricaModello,
 } from './importa';
+import { scaricaCsv } from './scarica';
 
 beforeEach(() => azzeraFinto());
 
@@ -292,5 +300,138 @@ describe('caricaPerEsportazione', () => {
         ['order', tabella, 'id'],
       ]);
     }
+  });
+});
+
+describe('caricaControlliPerEsportazione', () => {
+  const riga = {
+    battistrada_mm: 6.5,
+    pressione_bar: 2.3,
+    usura: 'BUONA',
+    danni: 'nessuno',
+    controlli: { codice_documento: 'D-1', eseguito_il: '2026-02-01', km: 42000, note: 'ok' },
+    pneumatici: {
+      posizione: 'ANT_SX',
+      stagione: 'ESTIVO',
+      misura: '205/55R16',
+      marca: 'Pirelli',
+      modello: 'Cinturato',
+      dot: '2324',
+    },
+    veicoli: { targa: 'AB123CD' },
+  };
+
+  function pagine(seconda: unknown) {
+    from.mockImplementation(() => {
+      const c = catena();
+      let da = -1;
+      const originale = c.range as (a: number, b: number) => unknown;
+      c.range = (a: number, b: number) => {
+        da = a;
+        return originale(a, b);
+      };
+      c.then = (ok: (v: unknown) => unknown) =>
+        Promise.resolve(
+          da === 0
+            ? { data: Array.from({ length: 1000 }, () => riga), error: null }
+            : da === 1000
+              ? seconda
+              : { data: [], error: null },
+        ).then(ok);
+      return c;
+    });
+  }
+
+  it('legge a pagine da 1000 con order(controllo_id) e order(pneumatico_id) prima di ogni range', async () => {
+    pagine({ data: [riga], error: null });
+
+    const misure = await caricaControlliPerEsportazione('o1');
+
+    expect(misure).toHaveLength(1001);
+    expect(from).toHaveBeenCalledWith('misure_pneumatico');
+    expect(chiamate).toContainEqual(['eq', 'officina_id', 'o1']);
+    expect(chiamate.filter(([m]) => m === 'order' || m === 'range')).toEqual([
+      ['order', 'controllo_id'],
+      ['order', 'pneumatico_id'],
+      ['range', 0, 999],
+      ['order', 'controllo_id'],
+      ['order', 'pneumatico_id'],
+      ['range', 1000, 1999],
+    ]);
+  });
+
+  it('il select nomina le tre relazioni con la chiave esterna (altrimenti PostgREST è ambiguo)', async () => {
+    pagine({ data: [], error: null });
+    await caricaControlliPerEsportazione('o1');
+    const selezione = chiamate.find(([m]) => m === 'select')?.[1] as string;
+    expect(selezione).toContain('controlli!misure_pneumatico_controllo_id_veicolo_id_fkey(');
+    expect(selezione).toContain('pneumatici!misure_pneumatico_pneumatico_id_veicolo_id_fkey(');
+    expect(selezione).toContain('veicoli!misure_pneumatico_veicolo_id_officina_id_fkey(targa)');
+  });
+
+  it('una riga con i tre oggetti annidati diventa la misura piatta con i 15 campi', async () => {
+    pagine({ data: [riga], error: null });
+    const misure = await caricaControlliPerEsportazione('o1');
+    expect(misure[0]).toEqual({
+      codice_documento: 'D-1',
+      targa: 'AB123CD',
+      eseguito_il: '2026-02-01',
+      km: 42000,
+      posizione: 'ANT_SX',
+      battistrada_mm: 6.5,
+      pressione_bar: 2.3,
+      usura: 'BUONA',
+      danni: 'nessuno',
+      stagione: 'ESTIVO',
+      misura: '205/55R16',
+      marca: 'Pirelli',
+      modello: 'Cinturato',
+      dot: '2324',
+      note: 'ok',
+    });
+  });
+
+  it('errore di una pagina: lanciato', async () => {
+    const errore = { message: 'pagina 2 rotta' };
+    pagine({ data: null, error: errore });
+    await expect(caricaControlliPerEsportazione('o1')).rejects.toBe(errore);
+  });
+});
+
+describe('nomi e testo dei file scaricati', () => {
+  beforeEach(() => {
+    vi.mocked(scaricaCsv).mockClear();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-03-15T10:00:00Z'));
+    from.mockImplementation(() => catena());
+    finto.risultato = { data: [], error: null };
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('scaricaControlli: nome con la data di oggi e testo che finisce con \r\n', async () => {
+    await scaricaControlli('o1');
+    expect(scaricaCsv).toHaveBeenCalledTimes(1);
+    const [nome, testo] = vi.mocked(scaricaCsv).mock.calls[0] ?? [];
+    expect(nome).toBe('tyrecare-controlli-2026-03-15.csv');
+    expect(testo).toBe(`${csvControlli([])}\r\n`);
+    expect(testo?.endsWith('\r\n')).toBe(true);
+  });
+
+  it('scaricaClientiVeicoli: nome con la data di oggi e testo che finisce con \r\n', async () => {
+    await scaricaClientiVeicoli('o1');
+    expect(scaricaCsv).toHaveBeenCalledTimes(1);
+    const [nome, testo] = vi.mocked(scaricaCsv).mock.calls[0] ?? [];
+    expect(nome).toBe('tyrecare-clienti-veicoli-2026-03-15.csv');
+    expect(testo).toBe(`${csvClientiVeicoli([], [])}\r\n`);
+    expect(testo?.endsWith('\r\n')).toBe(true);
+  });
+
+  it('scaricaModello: nome fisso e testo del modello che finisce con \r\n', () => {
+    scaricaModello();
+    expect(scaricaCsv).toHaveBeenCalledTimes(1);
+    const [nome, testo] = vi.mocked(scaricaCsv).mock.calls[0] ?? [];
+    expect(nome).toBe('tyrecare-clienti-veicoli.csv');
+    expect(testo).toBe(`${modelloCsv()}\r\n`);
+    expect(testo?.endsWith('\r\n')).toBe(true);
   });
 });
