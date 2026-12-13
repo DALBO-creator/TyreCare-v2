@@ -19,13 +19,12 @@
 > quando la sessione scade sul tablet). Dal ciclo 00 (20261130): T483 (e2e della
 > proposta spostata a più di 30 giorni dal giorno chiesto che resta negli Appuntamenti dell'officina).
 >
-> Ultima sessione: ciclo agenti 20261213-18 (T528 T529): aiuto `etichetta` in `descriviVoce` e test DOM di
-> `accessoAdmin`.
-> Idee in coda: T538 (ciclo 09, 20261212) e T539 (ciclo 18, 20261213).
+> Ultima sessione: ciclo agenti 20261214-00 (T540 T539): inviti per gli operatori (solo database) e errore
+> della verifica 2FA admin in italiano.
+> Idee in coda: T538 (ciclo 09, 20261212).
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 8 compiti `pronto` (T530–T537). Prossima coppia suggerita: giro 4 → C5 (T530 + T531);
-> poi C2 T532 + T533, C3 T534 + T535, C4 T536 + T537.
+> In coda (ai-org): 38 compiti `pronto`. Prossima coppia suggerita: giro 4 → C5 (T530 + T531).
 
 **0 — Da chiedere al titolare**
 
@@ -97,9 +96,9 @@ Per l'avvio dell'ambiente vedi "Sessioni nel cloud" o "Solo per i PC di Davide" 
   Supabase e si controlla che le email **non finiscano in Spam**. Fino ad allora Resend in prova consegna
   **solo** a `albodavide1@gmail.com`
 - Rifinire il disegno dell'auto in `src/ui/auto.ts` (facoltativo)
-- Invito di un utente in un'officina (oggi un titolare può aggiungere un `profile_id` ma non ha modo di
-  trovarlo): già coperto dalle funzioni SQL `crea_invito_cliente` e `accetta_invito` (non c'è un flusso su
-  Fastify)
+- Invito di un utente in un'officina (database pronto: T540; oggi un titolare può aggiungere un
+  `profile_id` ma non ha modo di trovarlo): già coperto dalle funzioni SQL `crea_invito_cliente` e
+  `accetta_invito` (non c'è un flusso su Fastify)
 - Deploy di `apps/api` su un secondo progetto Vercel → quando servirà la prima rotta usata dal web; servirà
   anche CORS (`@fastify/cors`) e la variabile `SUPABASE_URL`
 

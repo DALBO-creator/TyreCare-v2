@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { AuthError } from '@supabase/supabase-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as M_admin_pannello from '../lib/admin-pannello';
 import type * as M_profilo from '../lib/profilo';
@@ -169,28 +170,42 @@ describe('accessoAdmin: invio del codice', () => {
     ancoraAttuale.mockReturnValue(false);
     invia('123456');
     await vi.waitFor(() => expect(verificaCodice2fa).toHaveBeenCalledWith('f2', '123456'));
-    await Promise.resolve();
-    await Promise.resolve();
+    // 1ª chiamata: disegno del modulo (monta); 2ª: dopo la verifica, prima di mostraPagina
+    await vi.waitFor(() => expect(ancoraAttuale).toHaveBeenCalledTimes(2));
     expect(mostraPagina).not.toHaveBeenCalled();
   });
 
-  it('errore con messaggio: lo mostra nel riquadro e riabilita il pulsante', async () => {
+  it('errore di Supabase con code mfa_verification_failed: messaggio italiano nel riquadro, pulsante riabilitato', async () => {
     await monta();
-    verificaCodice2fa.mockRejectedValueOnce(new Error('Codice errato.'));
+    verificaCodice2fa.mockRejectedValueOnce(
+      new AuthError('Invalid TOTP code entered', 400, 'mfa_verification_failed'),
+    );
     invia('000000');
     await vi.waitFor(() => expect(riquadro().hidden).toBe(false));
-    expect(riquadro().textContent).toBe('Codice errato.');
+    expect(riquadro().textContent).toBe('Codice non valido o scaduto: riprova con quello nuovo.');
     expect(bottone().disabled).toBe(false);
     expect(bottone().textContent).toBe('Verifica');
     expect(mostraPagina).not.toHaveBeenCalled();
   });
 
-  it('errore che non è un Error: «Codice non valido.»', async () => {
+  it('errore sconosciuto con testo inglese: messaggio generico, il testo inglese non compare', async () => {
+    await monta();
+    verificaCodice2fa.mockRejectedValueOnce(new Error('Invalid TOTP code entered'));
+    invia('000000');
+    await vi.waitFor(() => expect(riquadro().hidden).toBe(false));
+    expect(riquadro().textContent).toBe('Qualcosa è andato storto. Riprova tra poco.');
+    expect(app().textContent).not.toContain('Invalid TOTP');
+    expect(bottone().disabled).toBe(false);
+    expect(bottone().textContent).toBe('Verifica');
+    expect(mostraPagina).not.toHaveBeenCalled();
+  });
+
+  it('errore che non è un Error: messaggio generico', async () => {
     await monta();
     verificaCodice2fa.mockRejectedValueOnce('x');
     invia('000000');
     await vi.waitFor(() => expect(riquadro().hidden).toBe(false));
-    expect(riquadro().textContent).toBe('Codice non valido.');
+    expect(riquadro().textContent).toBe('Qualcosa è andato storto. Riprova tra poco.');
     expect(bottone().disabled).toBe(false);
     expect(bottone().textContent).toBe('Verifica');
   });

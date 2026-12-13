@@ -552,6 +552,67 @@ export type Database = {
           },
         ];
       };
+      inviti_operatore: {
+        Row: {
+          annullato_il: string | null;
+          codice_hash: string;
+          created_at: string;
+          creato_da: string | null;
+          email: string;
+          id: string;
+          officina_id: string;
+          scade_il: string;
+          usato_da: string | null;
+          usato_il: string | null;
+        };
+        Insert: {
+          annullato_il?: string | null;
+          codice_hash: string;
+          created_at?: string;
+          creato_da?: string | null;
+          email: string;
+          id?: string;
+          officina_id: string;
+          scade_il: string;
+          usato_da?: string | null;
+          usato_il?: string | null;
+        };
+        Update: {
+          annullato_il?: string | null;
+          codice_hash?: string;
+          created_at?: string;
+          creato_da?: string | null;
+          email?: string;
+          id?: string;
+          officina_id?: string;
+          scade_il?: string;
+          usato_da?: string | null;
+          usato_il?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'inviti_operatore_creato_da_fkey';
+            columns: ['creato_da'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'inviti_operatore_officina_id_fkey';
+            columns: ['officina_id'];
+            isOneToOne: false;
+            referencedRelation: 'officine';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'inviti_operatore_usato_da_fkey';
+            columns: ['usato_da'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       iscrizioni_push: {
         Row: {
           auth: string;
@@ -1226,6 +1287,7 @@ export type Database = {
     };
     Functions: {
       accetta_invito: { Args: { p_codice: string }; Returns: string };
+      accetta_invito_operatore: { Args: { p_codice: string }; Returns: string };
       accetta_richiesta_strada: {
         Args: { p_id: string; p_officina_id: string };
         Returns: undefined;
@@ -1317,6 +1379,7 @@ export type Database = {
       };
       annulla_import: { Args: { p_import_id: string }; Returns: Json };
       annulla_invito_cliente: { Args: { p_cliente_id: string }; Returns: undefined };
+      annulla_invito_operatore: { Args: { p_invito_id: string }; Returns: undefined };
       annulla_prenotazione: { Args: { p_id: string }; Returns: undefined };
       annulla_richiesta_strada: { Args: { p_id: string }; Returns: undefined };
       attiva_officina: { Args: { p_officina_id: string }; Returns: undefined };
@@ -1324,6 +1387,13 @@ export type Database = {
       controlla_richiesta: { Args: Record<PropertyKey, never>; Returns: undefined };
       crea_invito_cliente: {
         Args: { p_cliente_id: string; p_email: string };
+        Returns: {
+          codice: string;
+          scade_il: string;
+        }[];
+      };
+      crea_invito_operatore: {
+        Args: { p_email: string; p_officina_id: string };
         Returns: {
           codice: string;
           scade_il: string;
@@ -1394,6 +1464,15 @@ export type Database = {
           scade_il: string;
           stato: string;
           usato_da_te: boolean;
+        }[];
+      };
+      info_invito_operatore: {
+        Args: { p_codice: string };
+        Returns: {
+          email: string;
+          officina: string;
+          scade_il: string;
+          stato: string;
         }[];
       };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };

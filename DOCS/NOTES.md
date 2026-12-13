@@ -5783,3 +5783,34 @@ poi `mostraPagina`, errori `Error` e non `Error`, pulsante «Verifica…» e `an
   verifica, poi `mostraPagina` si prova con `invocationCallOrder`.
 - «Niente disegno» si prova con un marcatore `<p data-prima>` nell'`#app` iniziale; i valori con `"` e `<`
   si leggono con `getAttribute('src')` e `textContent`.
+
+## Inviti per gli operatori (T540)
+
+**File coinvolti:** `supabase/migrations/20261213000100_inviti_operatore.sql`,
+`supabase/tests/database/inviti-operatore.test.sql`, `supabase/tests/database/sicurezza.test.sql`,
+`packages/shared/src/database.types.ts`, `DOCS/SICUREZZA.md`.
+**Come funziona:** il titolare di un'officina ATTIVA chiama `crea_invito_operatore(officina, email)` e riceve
+una volta il codice di 32 caratteri esadecimali (nel database resta solo l'impronta SHA-256). Un nuovo invito
+per la stessa email annulla quelli aperti; l'invito scade in 14 giorni. `info_invito_operatore(codice)`
+(eseguibile anche da anon) dà officina, email, scadenza e stato VALIDO, USATO, ANNULLATO o SCADUTO.
+`accetta_invito_operatore` vuole la stessa email confermata, usa il lock di `richiedi_affiliazione`
+(`GIA_IN_OFFICINA` per chi è già in un'officina), inserisce la riga OPERATORE e porta il ruolo da CLIENTE a
+OFFICINA. La tabella `inviti_operatore` ha policy di lettura per titolare e admin più la restrittiva 2FA;
+nessuna scrittura diretta. Solo lato database: manca ancora l'interfaccia.
+
+### Codice complesso
+- Il cambio di ruolo passa da `proteggi_campi_riservati` con la chiave `tyrecare.cambia_ruolo` (nuova versione
+  della funzione): consente solo CLIENTE↔OFFICINA e la chiave si richiude subito dopo l'update; un update
+  diretto del ruolo resta rifiutato con 42501.
+
+## Ingresso admin: errore della verifica 2FA (T539)
+
+**File coinvolti:** `apps/web/src/pagine/admin-comune.ts`, `apps/web/src/pagine/admin-comune.test.ts`.
+**Come funziona:** nel modulo del codice di `accessoAdmin` l'errore di `verificaCodice2fa` passa da
+`messaggioErrore` (`lib/auth.ts`), come in `sicurezza.ts`, invece di mostrare `err.message` di Supabase (in
+inglese). Con code `mfa_verification_failed` il testo è «Codice non valido o scaduto: riprova con quello
+nuovo.»; ogni altro errore dà «Qualcosa è andato storto. Riprova tra poco.».
+
+### Codice complesso
+- Nel test l'errore si costruisce come `AuthError(messaggio, 400, code)`; `../lib/auth` non è finto, così
+  `messaggioErrore` è quello vero. L'attesa usa `vi.waitFor` al posto dei `Promise.resolve`.
