@@ -9,7 +9,7 @@ nel database: l'interfaccia mostra solo le schermate giuste.
 | --- | --- |
 | `anon` legge solo `officine`, `servizi_officina`, `chiusure_officina`; nessun ruolo dell'app fa TRUNCATE, REFERENCES, TRIGGER | `20261114200000_sicurezza_permessi.sql` |
 | Le funzioni dei trigger non si chiamano dall'API | idem |
-| `officina_utenti`: i membri li aggiunge solo l'admin; il titolare non sposta le righe | idem (trigger `proteggi_chiavi_membro`) |
+| `officina_utenti`: i membri li aggiunge solo l'admin, o la persona invitata dal titolare (`accetta_invito_operatore`); il titolare non sposta le righe | idem (trigger `proteggi_chiavi_membro`); `20261213000100_inviti_operatore.sql` |
 | `iscrizioni_push.endpoint` solo di servizi push conosciuti (niente SSRF da `invia-notifica`) | idem (`not valid`: vale per le righe nuove) |
 | `is_admin()` vero solo con ruolo ADMIN **e** sessione `aal2` | `20261112000100_pannello_admin.sql` (ripetuta in `20261114200100_due_fattori.sql`) |
 | Chi ha la 2FA attiva (qualsiasi ruolo) con la sola password non legge né scrive nulla | `20261114200100_due_fattori.sql`: policy restrittiva su ogni tabella + `db_pre_request` |
