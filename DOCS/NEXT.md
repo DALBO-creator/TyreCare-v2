@@ -19,13 +19,13 @@
 > quando la sessione scade sul tablet). Dal ciclo 00 (20261130): T483 (e2e della
 > proposta spostata a più di 30 giorni dal giorno chiesto che resta negli Appuntamenti dell'officina).
 >
-> Ultima sessione: ciclo agenti 20261213-09 (T524 T525): test di `eliminaAccount` (profilo) e del contatore
-> delle notifiche (`aggiornaContatore`).
+> Ultima sessione: ciclo agenti 20261213-15 (T526 T527): test del pulsante «Elimina» (`pulsanteElimina`,
+> `collegaElimina`) e di `statoMisura` del cruscotto con le soglie vere.
 > Idea in coda dal ciclo 09 (20261212): T538.
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 12 compiti `pronto` (T526–T537). Prossima coppia suggerita: la prima della coda;
-> poi gli altri giri nell'ordine della coda.
+> In coda (ai-org): 10 compiti `pronto` (T528–T537). Prossima coppia suggerita: la prima della coda (giro 4:
+> C1 T528 + T529, C5 T530 + T531, C2 T532 + T533, C3 T534 + T535, C4 T536 + T537).
 
 **0 — Da chiedere al titolare**
 

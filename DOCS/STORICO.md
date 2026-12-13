@@ -4,6 +4,23 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-13 — ciclo 20261213-15 — T526 T527
+
+**Fatto**
+
+- T526: 4 test nuovi in `ui/conferma.test.ts` per `pulsanteElimina` e `collegaElimina`: testo escapato, nessun
+  errore senza pulsante, apertura del dialogo con titolo e testo, focus di ritorno al pulsante; le mutazioni
+  (tolto `origine`, tolto `esc`) sono individuate.
+- T527: 13 test in `ui/cruscotto.test.ts` per `statoMisura` con le soglie vere (1,6 mm legale; 3 mm estivo;
+  4 mm invernale): sotto, uguale e sopra ogni soglia e 3,5 mm con stagioni diverse (1 `it.each` di 12 righe
+  + 1 `it`); mutazioni individuate.
+
+**Verifica**
+
+- Controlli veloci del treno verdi (1855 test, prima 1838, +17), JS iniziale 69,5 kB.
+- Gate del supervisore: entrambi approvati al 1° giro; 1 rilievo nota (T526: `expect(...endsWith(...)).toBe(true)`
+  dà un messaggio d'errore poco leggibile).
+
 ### Sessione agenti — 2026-12-13 — ciclo 20261213-09 — T524 T525
 
 **Fatto**
