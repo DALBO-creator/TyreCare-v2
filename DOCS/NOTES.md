@@ -5740,3 +5740,27 @@ e l'annuncio, il badge nascosto a 0 e il valore tenuto con `error` o `count: nul
   badge; le successive con `await aggiornaContatore()`.
 - L'annuncio si riscrive solo se `count > prima`; `fermaNotifiche()` in `afterEach` riporta utente e conteggio
   a zero.
+
+## Test del pulsante Elimina (`conferma.ts`) (T526)
+
+**File coinvolti:** `apps/web/src/ui/conferma.test.ts`.
+**Come funziona:** 4 test DOM su `pulsanteElimina` e `collegaElimina`. `pulsanteElimina` restituisce l'HTML
+con il testo escapato; `collegaElimina` collega il clic a `chiediConferma` con `origine` = il pulsante. I test
+provano il testo escapato, l'assenza di errori senza pulsante, l'apertura del dialogo con titolo e testo e il
+focus di ritorno al pulsante.
+
+### Codice complesso
+- Il test del focus sposta prima il focus su un altro elemento: in happy-dom `click()` non dà il focus e il
+  ripiego `document.activeElement` darebbe un falso positivo.
+
+## Test di `statoMisura` (cruscotto) (T527)
+
+**File coinvolti:** `apps/web/src/ui/cruscotto.test.ts`.
+**Come funziona:** 13 test su `statoMisura`, che delega a `statoBattistrada(mm, stagione)`. Le soglie sono in
+`SOGLIE_BATTISTRADA_MM` (`packages/shared/src/pneumatici.ts`): 1,6 mm legale, 3 mm estivo, 4 mm invernale.
+Una tabella `it.each` (12 righe) prova sotto, uguale e sopra ogni soglia e 3,5 mm con stagioni diverse; più un `it`.
+
+### Codice complesso
+- I confronti sono stretti: il valore uguale alla soglia dà lo stato migliore.
+- Gli attesi sono letterali, non calcolati con `statoBattistrada`, così il test non ripete la logica che
+  prova; se cambiano le soglie vanno aggiornati i letterali.
