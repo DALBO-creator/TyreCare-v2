@@ -3,7 +3,9 @@ import {
   avviaRouter,
   collegaRicarica,
   destinazioneDopoAccesso,
+  paginaPrecedente,
   riquadroPaginaNonDisponibile,
+  rottaCorrente,
   vaiA,
   type Rotta,
 } from './router';
@@ -107,6 +109,77 @@ describe('mostraPagina con rotta che fallisce', () => {
     await avvio;
     await Promise.resolve();
     expect(app.innerHTML).toBe('altra');
+  });
+});
+
+describe('vaiA, paginaPrecedente e rottaCorrente', () => {
+  const app = { innerHTML: 'vecchia', querySelector: () => null } as unknown as HTMLElement;
+  let percorso = '/a';
+  let pushState = vi.fn();
+  let replaceState = vi.fn();
+
+  beforeEach(() => {
+    percorso = '/a';
+    app.innerHTML = 'vecchia';
+    pushState = vi.fn((_a: unknown, _b: string, u: string) => (percorso = u));
+    replaceState = vi.fn((_a: unknown, _b: string, u: string) => (percorso = u));
+    vi.stubGlobal('location', {
+      get pathname() {
+        return percorso.split('?')[0];
+      },
+      get search() {
+        return percorso.includes('?') ? '?' + percorso.split('?')[1] : '';
+      },
+      origin: 'http://x',
+    });
+    vi.stubGlobal('history', { pushState, replaceState });
+    vi.stubGlobal('document', { title: '', addEventListener: vi.fn() });
+    vi.stubGlobal('window', { scrollTo: vi.fn(), addEventListener: vi.fn() });
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const rotta = (p: string): Rotta => ({
+    percorso: p,
+    accesso: 'pubblica',
+    titolo: p,
+    mostra: (a) => void (a.innerHTML = 'pagina ' + p),
+  });
+
+  it('vaiA registra la pagina precedente; con sostituisci non la cambia', async () => {
+    const rotte = [rotta('/a'), rotta('/b')];
+    const nonTrovata = rotta('/404');
+    await avviaRouter(app, { rotte, nonTrovata, autenticato: () => false });
+
+    vaiA('/b');
+    expect(pushState).toHaveBeenCalledTimes(1);
+    expect(pushState).toHaveBeenCalledWith(null, '', '/b');
+    expect(paginaPrecedente()).toBe('/a');
+    await vi.waitFor(() => expect(app.innerHTML).toBe('pagina /b'));
+
+    vaiA('/c', { sostituisci: true });
+    expect(replaceState).toHaveBeenCalledTimes(1);
+    expect(replaceState).toHaveBeenCalledWith(null, '', '/c');
+    expect(pushState).toHaveBeenCalledTimes(1);
+    expect(paginaPrecedente()).toBe('/a');
+    await vi.waitFor(() => expect(app.innerHTML).toBe('pagina /404'));
+  });
+
+  it('rottaCorrente restituisce la rotta del percorso o nonTrovata', async () => {
+    const rotte = [rotta('/a'), rotta('/b')];
+    const nonTrovata = rotta('/404');
+    await avviaRouter(app, { rotte, nonTrovata, autenticato: () => false });
+
+    vaiA('/b');
+    await vi.waitFor(() => expect(app.innerHTML).toBe('pagina /b'));
+    expect(rottaCorrente()).toBe(rotte[1]);
+
+    vaiA('/c', { sostituisci: true });
+    await vi.waitFor(() => expect(app.innerHTML).toBe('pagina /404'));
+    expect(rottaCorrente()).toBe(nonTrovata);
   });
 });
 
