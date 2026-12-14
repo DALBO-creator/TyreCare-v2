@@ -5887,3 +5887,28 @@ windows-1252. Ambiente node, con `./supabase` e `./scarica` finti. Codice invari
   validi diventerebbero «�».
 - Nota: `not.toContain` contiene un BOM letterale invisibile; chi ritocca il file lo sostituisca con
   l'escape `\uFEFF`.
+
+## Test di `paginaAuth` (layout di accesso) (T536)
+
+**File coinvolti:** `apps/web/src/ui/layout.test.ts`.
+**Come funziona:** 9 test nuovi su `paginaAuth`, nello stesso file di `paginaApp` (happy-dom). Titolo e
+sottotitolo passano da `esc()`; `corpo` e `piede` sono HTML grezzo (un link nel piede resta un link).
+Codice invariato.
+
+### Codice complesso
+- Sottotitolo e piede si disegnano solo se truthy: la stringa vuota vale «assente». Il caso `piede: ''` non è
+  ancora coperto (rilievo `nota` del gate): da aggiungere quando si torna sul file.
+- L'h1 ha `tabindex="-1"` per ricevere il focus da codice; il marchio è un link a `/` con `aria-label`
+  «TyreCare, home».
+
+## Test di `sceltaUnica` (T537)
+
+**File coinvolti:** `apps/web/src/ui/modulo.test.ts`.
+**Come funziona:** 5 test nuovi su `sceltaUnica`: le scelte a pulsanti grandi (stagione, usura) sono un
+`fieldset` con `legend` escapata e un radio per opzione con lo stesso `name`. Codice invariato.
+
+### Codice complesso
+- È `checked` solo l'opzione con `v === valore` (default `''`): un'opzione con valore vuoto risulterebbe
+  scelta senza `valore` (idea T572).
+- Id di aiuto ed errore e `aria-describedby` vengono da `descrizioni`, la stessa di `campo`, `scelta` e
+  `areaTesto`: i test confrontano le due stringhe.

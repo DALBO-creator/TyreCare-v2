@@ -2,7 +2,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { ErroreModulo } from '../lib/errori';
-import { areaTesto, campo, collegaModulo, pulsanteInvio, RIQUADRO_ERRORE, scelta } from './modulo';
+import {
+  areaTesto,
+  campo,
+  collegaModulo,
+  pulsanteInvio,
+  RIQUADRO_ERRORE,
+  scelta,
+  sceltaUnica,
+} from './modulo';
 
 const html = (s: string) => {
   const t = document.createElement('div');
@@ -62,6 +70,74 @@ describe('campo, scelta, areaTesto: id, label e aria-describedby', () => {
     expect(senza.querySelector('textarea')!.getAttribute('aria-describedby')).toBe(
       'campo-note-errore',
     );
+  });
+});
+
+describe('sceltaUnica', () => {
+  const opzioni: [string, string][] = [
+    ['a', 'Prima'],
+    ['b', 'Seconda'],
+    ['c', 'Terza'],
+  ];
+
+  it('escapa etichetta, valore e testo delle opzioni', () => {
+    const brutto = '<b>&"';
+    const r = html(
+      sceltaUnica({ nome: 'stagione', etichetta: brutto, opzioni: [[brutto, brutto]] }),
+    );
+    expect(r.querySelector('legend')!.textContent).toBe(brutto);
+    expect(r.querySelector('legend b')).toBeNull();
+    expect(r.querySelector('input')!.value).toBe(brutto);
+    expect(r.querySelector('span')!.textContent).toBe(brutto);
+    expect(r.querySelector('span b')).toBeNull();
+  });
+
+  it("un radio per opzione, con lo stesso name, valori e testi nell'ordine", () => {
+    const r = html(sceltaUnica({ nome: 'stagione', etichetta: 'Stagione', opzioni }));
+    const radio = [...r.querySelectorAll<HTMLInputElement>('fieldset input[type=radio]')];
+    expect(radio).toHaveLength(opzioni.length);
+    expect(radio.every((i) => i.name === 'stagione')).toBe(true);
+    expect(radio.map((i) => i.value)).toEqual(['a', 'b', 'c']);
+    expect([...r.querySelectorAll('span')].map((s) => s.textContent)).toEqual([
+      'Prima',
+      'Seconda',
+      'Terza',
+    ]);
+  });
+
+  it("è scelta solo l'opzione uguale a valore; senza valore nessuna", () => {
+    const checked = (valore?: string) =>
+      [
+        ...html(
+          sceltaUnica({ nome: 'usura', etichetta: 'Usura', opzioni, valore }),
+        ).querySelectorAll<HTMLInputElement>('input[type=radio]'),
+      ].map((i) => i.checked);
+    expect(checked('b')).toEqual([false, true, false]);
+    expect(checked()).toEqual([false, false, false]);
+  });
+
+  it("aria-describedby del fieldset come quello degli altri campi, con l'aiuto", () => {
+    const aiuto = 'Scegli <i>una</i> & basta';
+    const r = html(sceltaUnica({ nome: 'usura', etichetta: 'Usura', opzioni, aiuto }));
+    const dalCampo = html(
+      campo({ nome: 'usura', etichetta: 'Usura', tipo: 'text', autocomplete: 'off', aiuto }),
+    )
+      .querySelector('input')!
+      .getAttribute('aria-describedby');
+    const desc = r.querySelector('fieldset')!.getAttribute('aria-describedby');
+    expect(desc).toBe('campo-usura-aiuto campo-usura-errore');
+    expect(desc).toBe(dalCampo);
+    expect(r.querySelector('#campo-usura-aiuto')!.textContent).toBe(aiuto);
+    expect(r.querySelector('#campo-usura-aiuto i')).toBeNull();
+  });
+
+  it("senza aiuto la descrizione è solo l'errore e non c'è il testo di aiuto", () => {
+    const r = html(sceltaUnica({ nome: 'usura', etichetta: 'Usura', opzioni }));
+    expect(r.querySelector('fieldset')!.getAttribute('aria-describedby')).toBe(
+      'campo-usura-errore',
+    );
+    expect(r.querySelector('#campo-usura-aiuto')).toBeNull();
+    expect(r.querySelector('#campo-usura-errore')).not.toBeNull();
   });
 });
 
