@@ -10,7 +10,7 @@ vi.mock('../lib/notifiche', () => ({
   testoNonLette: () => '',
 }));
 
-import { lunghezzaCorrispondenza, paginaApp, voceAttiva } from './layout';
+import { lunghezzaCorrispondenza, paginaApp, paginaAuth, voceAttiva } from './layout';
 
 /** Disegna la pagina come se l'utente fosse su `percorso`. */
 function disegna(percorso: string, inOfficina: boolean): void {
@@ -107,5 +107,72 @@ describe('barra di navigazione', () => {
     const principale = document.getElementById('tc-principale')!;
     expect(principale.tagName).toBe('MAIN');
     expect(principale.textContent).toContain('Contenuto');
+  });
+});
+
+describe('paginaAuth', () => {
+  const disegnaAuth = (p: Parameters<typeof paginaAuth>[0]): void => {
+    document.body.innerHTML = paginaAuth(p);
+  };
+  const base = { titolo: 'Accedi', corpo: '<p>Corpo</p>' };
+
+  it('mostra il titolo in un h1 focalizzabile da codice (tabindex -1)', () => {
+    disegnaAuth(base);
+    const h1 = document.querySelector('h1.tc-auth__titolo')!;
+    expect(h1.textContent).toBe('Accedi');
+    expect(h1.getAttribute('tabindex')).toBe('-1');
+  });
+
+  it("esegue l'escape del titolo: non diventa HTML", () => {
+    disegnaAuth({ ...base, titolo: '<b>&"' });
+    const h1 = document.querySelector('h1.tc-auth__titolo')!;
+    expect(h1.textContent).toBe('<b>&"');
+    expect(document.querySelector('h1 b')).toBeNull();
+  });
+
+  it('mostra il sottotitolo con escape', () => {
+    disegnaAuth({ ...base, sottotitolo: '<b>&"' });
+    const p = document.querySelector('p.tc-auth__sottotitolo')!;
+    expect(p.textContent).toBe('<b>&"');
+    expect(document.querySelector('.tc-auth__sottotitolo b')).toBeNull();
+  });
+
+  it('senza sottotitolo non disegna il paragrafo', () => {
+    disegnaAuth(base);
+    expect(document.querySelector('p.tc-auth__sottotitolo')).toBeNull();
+  });
+
+  it('un sottotitolo vuoto equivale ad assente', () => {
+    disegnaAuth({ ...base, sottotitolo: '' });
+    expect(document.querySelector('p.tc-auth__sottotitolo')).toBeNull();
+  });
+
+  it('senza piede non disegna il paragrafo', () => {
+    disegnaAuth(base);
+    expect(document.querySelector('p.tc-auth__piede')).toBeNull();
+  });
+
+  it('inserisce il corpo come HTML dentro il contenuto', () => {
+    disegnaAuth({ ...base, corpo: '<form id="modulo-prova"><input name="email"></form>' });
+    expect(
+      document.querySelector('.tc-auth__contenuto #modulo-prova input[name="email"]'),
+    ).not.toBeNull();
+  });
+
+  it('inserisce il piede come HTML: un link resta un link', () => {
+    disegnaAuth({
+      ...base,
+      piede: 'Non hai un account? <a href="/registrati">Registrati</a>',
+    });
+    const a = document.querySelector('p.tc-auth__piede a')!;
+    expect(a.getAttribute('href')).toBe('/registrati');
+    expect(a.textContent).toBe('Registrati');
+  });
+
+  it('il marchio rimanda alla home e ha un nome accessibile', () => {
+    disegnaAuth(base);
+    const a = document.querySelector('a.tc-auth__marchio')!;
+    expect(a.getAttribute('href')).toBe('/');
+    expect(a.getAttribute('aria-label')).toBe('TyreCare, home');
   });
 });
