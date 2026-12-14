@@ -5860,3 +5860,30 @@ mancano `targa` e `codice_cliente`; il primo select; `null` senza select. Codice
 **Come funziona:** +1 test: `creaVeicolo(officinaId, veicolo)` deve chiamare `from('veicoli')` e fare
 l'insert di `{ ...veicolo, id, officina_id }` (`toEqual` su `chiamate` del Supabase finto); l'id restituito
 è un uuid uguale a `idInserito()`. Chiude l'idea T514. Codice invariato.
+
+## Test dell'auto vista dall'alto (T534)
+
+**File coinvolti:** `apps/web/src/ui/auto.test.ts`.
+**Come funziona:** 5 casi nuovi su `autoDallAlto`: 2 `it` (svg `aria-hidden` e non focalizzabile, una
+ruota per posizione) e un `it.each` da 3 combinazioni di stati. Ogni ruota deve avere la classe del suo
+stato letta da `STATI`. Codice invariato.
+
+### Codice complesso
+- Il file gira in happy-dom e disegna `autoDallAlto` in un `div`; le ruote si riconoscono dalle coordinate
+  di `POSIZIONI` (as 5,54; ad 137,54; ps 5,216; pd 137,216) con `rect.tc-auto__ruota[x][y]`.
+- Si confronta la `classList` intera (`tc-auto__ruota` + `tc-auto__ruota--<classe>`): uno scambio tra due
+  ruote o una classe sbagliata fa fallire il test. Se le ruote si spostano nell'SVG, aggiornare `POSIZIONI`.
+
+## Test di leggiFile (T535)
+
+**File coinvolti:** `apps/web/src/lib/importa-file.test.ts`.
+**Come funziona:** 5 test nuovi su `leggiFile`: UTF-8, Windows-1252, BOM, file vuoto e «é» UTF-8 non
+riletto in 1252. Prova UTF-8 con `fatal: true` e, se il decode lancia, rilegge gli stessi byte come
+windows-1252. Ambiente node, con `./supabase` e `./scarica` finti. Codice invariato.
+
+### Codice complesso
+- I byte si costruiscono a mano (il caso 1252 non usa `TextEncoder`); il BOM lo toglie il decoder UTF-8.
+- Un UTF-8 valido non si rilegge mai in 1252 (prova: «é» = `C3 A9`); senza `fatal: true` i byte non
+  validi diventerebbero «�».
+- Nota: `not.toContain` contiene un BOM letterale invisibile; chi ritocca il file lo sostituisca con
+  l'escape `\uFEFF`.
