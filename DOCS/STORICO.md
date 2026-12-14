@@ -4,6 +4,27 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-14 — ciclo 20261214-18 — T534 T535
+
+**Fatto**
+
+- T534 (C3): nuovo `apps/web/src/ui/auto.test.ts` (5 casi: 2 `it` + `it.each` da 3) per `autoDallAlto`: ogni
+  ruota ha la classe del suo stato letta da `STATI`, svg `aria-hidden` e non focalizzabile; prova di
+  mutazione (scambio `stati.as`/`stati.ad`). Solo test, codice invariato.
+- T535 (C3): nuovo `apps/web/src/lib/importa-file.test.ts` (5 test) per `leggiFile`: UTF-8, Windows-1252
+  (byte scritti a mano), BOM, file vuoto, «é» UTF-8 non riletto in 1252; prova di mutazione (tolto
+  `fatal: true`). Solo test, codice invariato.
+
+**Verifica**
+
+- Controlli veloci del treno verdi (146 file di test, 1893 test), JS iniziale 69,5 kB.
+- Gate del supervisore: entrambi approvati al 1° giro (2/2), con 2 rilievi `nota` su T535: `not.toContain`
+  contiene un BOM letterale invisibile (meglio l'escape `\uFEFF`, da correggere a chi ritocca il file);
+  `charCodeAt(0)` e `not.toBe('Ã©')` sono ridondanti rispetto al `toBe` esatto, si possono lasciare.
+- Dritta proposta dal supervisore: nei test, caratteri invisibili (BOM, spazi speciali) sempre come escape
+  `\uXXXX`, mai letterali.
+- Nessuna decisione presa al posto di Davide.
+
 ### Sessione agenti — 2026-12-14 — ciclo 20261214-15 — T532 T533
 
 **Fatto**
