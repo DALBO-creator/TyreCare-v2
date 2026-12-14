@@ -4,6 +4,24 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-14 — ciclo 20261214-15 — T532 T533
+
+**Fatto**
+
+- T532 (C2): 7 test nuovi in `apps/web/src/ui/mappatura.test.ts` per `leggiScelte`, `impostaScelte` e
+  `primoSelectCoinvolto`; verificati con prova di mutazione su 4 punti. Solo test, codice invariato.
+- T533 (C2): 1 test nuovo in `apps/web/src/lib/officina-modifica.test.ts`: l'insert di `creaVeicolo` su
+  `veicoli` con `id` e `officina_id` e l'id restituito uguale a quello inserito. Chiude l'idea T514.
+
+**Verifica**
+
+- Controlli veloci del treno verdi (144 file di test, 1883 test), JS iniziale 69,5 kB.
+- Gate del supervisore: entrambi approvati al 1° giro (2/2), con 2 rilievi `nota`: T532, l'ordine dei rami di
+  `primoSelectCoinvolto` (duplicato prima della targa) non ha un test con duplicato e targa/codice_cliente
+  assenti insieme, accettabile; T533, il test è più forte di quello di `creaCliente` (che non ha
+  `toBe(idInserito())`), non corretto qui.
+- Nessuna decisione presa al posto di Davide.
+
 ### Sessione agenti — 2026-12-14 — ciclo 20261214-03 — T530 T531
 
 **Fatto**

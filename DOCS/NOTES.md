@@ -5839,3 +5839,24 @@ controlli, e il cliente null. File nuovo perché `officina.test.ts` finge solo `
 - Globali finti: `location` con getter e `history` con `pushState`/`replaceState` come `vi.fn`.
 - `precedente` è stato del modulo: i test lo tengono presente nell'ordine delle chiamate.
 - `void mostraPagina()` si attende con `vi.waitFor` su `app.innerHTML`.
+
+## Test della mappatura delle colonne (T532)
+
+**File coinvolti:** `apps/web/src/ui/mappatura.test.ts`.
+**Come funziona:** 7 test nuovi su `leggiScelte`, `impostaScelte` e `primoSelectCoinvolto`. `leggiScelte`
+esclude i select a «»; `impostaScelte` riporta a «» le colonne non citate. `primoSelectCoinvolto` sceglie:
+il primo select (ordine `COLONNE_IMPORT`) con un'intestazione usata due volte; il select della targa se
+mancano `targa` e `codice_cliente`; il primo select; `null` senza select. Codice invariato.
+
+### Codice complesso
+- Il file ora gira in happy-dom (`// @vitest-environment happy-dom`); il box si disegna con
+  `schermataMappatura` e lo stato dei select si porta con `impostaScelte`, perché happy-dom ignora
+  `selected` scritto via `innerHTML`.
+- Il caso «primo select» non è banale perché `codice_cliente` precede `targa`.
+
+## Test dell'insert di creaVeicolo (T533)
+
+**File coinvolti:** `apps/web/src/lib/officina-modifica.test.ts`.
+**Come funziona:** +1 test: `creaVeicolo(officinaId, veicolo)` deve chiamare `from('veicoli')` e fare
+l'insert di `{ ...veicolo, id, officina_id }` (`toEqual` su `chiamate` del Supabase finto); l'id restituito
+è un uuid uguale a `idInserito()`. Chiude l'idea T514. Codice invariato.
