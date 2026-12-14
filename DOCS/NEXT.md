@@ -19,12 +19,12 @@
 > quando la sessione scade sul tablet). Dal ciclo 00 (20261130): T483 (e2e della
 > proposta spostata a più di 30 giorni dal giorno chiesto che resta negli Appuntamenti dell'officina).
 >
-> Ultima sessione: ciclo agenti 20261214-00 (T540 T539): inviti per gli operatori (solo database) e errore
-> della verifica 2FA admin in italiano.
+> Ultima sessione: ciclo agenti 20261214-03 (T530 T531): test di `caricaSchedaVeicolo` e di `vaiA`,
+> `paginaPrecedente` e `rottaCorrente` del router.
 > Idee in coda: T538 (ciclo 09, 20261212).
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 38 compiti `pronto`. Prossima coppia suggerita: giro 4 → C5 (T530 + T531).
+> In coda (ai-org): 36 compiti `pronto`. Prossima coppia suggerita: giro 4 → C2 (T532 + T533).
 
 **0 — Da chiedere al titolare**
 
