@@ -62,6 +62,14 @@ describe('creaCliente', () => {
 });
 
 describe('creaVeicolo', () => {
+  it('inserisce in veicoli con id e officina_id e restituisce lo stesso id', async () => {
+    const id = await creaVeicolo('off-1', VEICOLO);
+    expect(from).toHaveBeenCalledWith('veicoli');
+    expect(chiamate).toEqual([['insert', { ...VEICOLO, id, officina_id: 'off-1' }]]);
+    expect(id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(id).toBe(idInserito());
+  });
+
   it('un 23505 su veicoli_pkey restituisce l’id', async () => {
     finto.risultato = { error: duplicato('veicoli_pkey') };
     const id = await creaVeicolo('off-1', VEICOLO);
