@@ -19,12 +19,12 @@
 > quando la sessione scade sul tablet). Dal ciclo 00 (20261130): T483 (e2e della
 > proposta spostata a più di 30 giorni dal giorno chiesto che resta negli Appuntamenti dell'officina).
 >
-> Ultima sessione: ciclo agenti 20261214-18 (T534 T535): test di `autoDallAlto` (colore di ogni ruota) e
-> di `leggiFile` (UTF-8, Windows-1252, BOM, file vuoto).
-> Idee in coda: T538 (ciclo 09, 20261212).
+> Ultima sessione: ciclo agenti 20261214-21 (T536 T537): test di `paginaAuth` (layout di accesso) e di
+> `sceltaUnica` (radio, `checked`, `aria-describedby`).
+> Idee in coda: T538 (ciclo 09, 20261212); T572 (ciclo 21, 20261214).
 > Promemoria: quando il dominio del sito è scelto, completare l'indirizzo `[DA COMPLETARE]` nei
 > due testi del pilota (T307).
-> In coda (ai-org): 32 compiti `pronto`. Prossima coppia suggerita: giro 4 → C4 (T536 + T537); poi giro 5.
+> In coda (ai-org): 30 compiti `pronto`. Prossima coppia suggerita: il giro 4 è finito con T536/T537; il giro 5 parte con C1 (T541 + T558).
 
 **0 — Da chiedere al titolare**
 

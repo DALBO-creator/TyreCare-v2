@@ -4,6 +4,27 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-14 — ciclo 20261214-21 — T536 T537
+
+**Fatto**
+
+- T536 (C4): `apps/web/src/ui/layout.test.ts` ha 9 test nuovi per `paginaAuth`: titolo con `tabindex="-1"` ed
+  escape, sottotitolo escapato e assente anche se `''`, piede assente, corpo e piede come HTML, marchio
+  verso `/` con `aria-label`; prova di mutazione (tolto `esc` dal titolo; condizione del sottotitolo
+  invertita). Solo test, codice invariato.
+- T537 (C4): `apps/web/src/ui/modulo.test.ts` ha 5 test nuovi per `sceltaUnica`: escape di legend, valore e
+  testo; un radio per opzione con lo stesso `name`; `checked` solo sull'opzione uguale a `valore`;
+  `aria-describedby` uguale a quello di `campo`; aiuto col suo id; prova di mutazione (`v !== valore`;
+  tolto `esc` dalla legend). Solo test, codice invariato.
+
+**Verifica**
+
+- Controlli veloci del treno verdi (146 file di test, 1907 test), JS iniziale 69,5 kB.
+- Gate del supervisore: entrambi approvati al 1° giro (2/2), con 2 rilievi `nota`: T536 manca il caso
+  `piede: ''` (per il sottotitolo c'è), da aggiungere quando si torna sul file; T537 l'opzione `''` checked
+  di `sceltaUnica` è accodata come idea T572.
+- Nessuna dritta nuova. Nessuna decisione presa al posto di Davide.
+
 ### Sessione agenti — 2026-12-14 — ciclo 20261214-18 — T534 T535
 
 **Fatto**
