@@ -5814,3 +5814,28 @@ nuovo.»; ogni altro errore dà «Qualcosa è andato storto. Riprova tra poco.»
 ### Codice complesso
 - Nel test l'errore si costruisce come `AuthError(messaggio, 400, code)`; `../lib/auth` non è finto, così
   `messaggioErrore` è quello vero. L'attesa usa `vi.waitFor` al posto dei `Promise.resolve`.
+
+## Test della scheda veicolo (`caricaSchedaVeicolo`) (T530)
+
+**File coinvolti:** `apps/web/src/lib/officina-scheda.test.ts`.
+**Come funziona:** 5 test su `caricaSchedaVeicolo` (`lib/officina.ts`): la catena della query, `null` quando
+non c'è la riga, l'errore di Supabase rilanciato invariato, `veicolo` separato da cliente, pneumatici e
+controlli, e il cliente null. File nuovo perché `officina.test.ts` finge solo `rpc`. Codice invariato.
+
+### Codice complesso
+- `supabase-finto` con `vi.mock('./supabase')`, come `officina-modifica.test.ts`; un solo `toEqual`
+  sull'intera catena di chiamate.
+- La costante `SELECT` del test è identica al template literal di `officina.ts`: se cambia la query vanno
+  aggiornati entrambi.
+
+## Test del router: `vaiA` e `paginaPrecedente` (T531)
+
+**File coinvolti:** `apps/web/src/lib/router.test.ts`.
+**Come funziona:** 2 test nuovi su `vaiA`, `paginaPrecedente` e `rottaCorrente`, che danno la pagina dei link
+«indietro». `precedente` cambia solo con `pushState`, non con `sostituisci` (`replaceState`);
+`rottaCorrente` dà la rotta o `nonTrovata`. Il codice del router non è cambiato.
+
+### Codice complesso
+- Globali finti: `location` con getter e `history` con `pushState`/`replaceState` come `vi.fn`.
+- `precedente` è stato del modulo: i test lo tengono presente nell'ordine delle chiamate.
+- `void mostraPagina()` si attende con `vi.waitFor` su `app.innerHTML`.

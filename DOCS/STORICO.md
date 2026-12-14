@@ -4,6 +4,21 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione agenti — 2026-12-14 — ciclo 20261214-03 — T530 T531
+
+**Fatto**
+
+- T530 (C5): nuovo `apps/web/src/lib/officina-scheda.test.ts` con 5 test di `caricaSchedaVeicolo`: catena
+  della query, `null` senza riga, errore invariato, `veicolo` separato da cliente, pneumatici e controlli,
+  cliente null; provato con 2 mutazioni. Solo test, codice invariato.
+- T531 (C5): 2 test nuovi in `apps/web/src/lib/router.test.ts` per `vaiA`, `paginaPrecedente` e
+  `rottaCorrente` (pagina precedente dei link «indietro»); provati con 3 mutazioni. Solo test.
+
+**Verifica**
+
+- Controlli veloci del treno verdi (1875 test), JS iniziale 69,5 kB.
+- Nessuna decisione presa al posto di Davide.
+
 ### Sessione agenti — 2026-12-14 — ciclo 20261214-00 — T540 T539
 
 **Fatto**
