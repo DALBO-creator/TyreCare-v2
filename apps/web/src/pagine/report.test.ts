@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { formattaTarga, SOGLIE_BATTISTRADA_MM } from '@tyrecare/shared';
 import { messaggioErrore } from '../lib/auth';
+import { ErroreModulo } from '../lib/errori';
 import type * as M_notifiche from '../lib/notifiche';
 import type * as M_profilo from '../lib/profilo';
 import { linkReport, type MisuraReport, type Report } from '../lib/report';
@@ -468,6 +469,15 @@ describe('mostraReport', () => {
         expect(campo()).toBeNull();
       },
     );
+
+    it('un ErroreModulo (officina non attiva) mostra il suo messaggio', async () => {
+      creaLinkReport.mockRejectedValue(new ErroreModulo('Officina non ancora attiva.'));
+      await monta(report(), { membro: true });
+      apri().click();
+      await vi.waitFor(() => expect(allerta()).not.toBeNull());
+      expect(allerta()!.textContent?.trim()).toBe('Officina non ancora attiva.');
+      expect(apri().disabled).toBe(false);
+    });
 
     it('«Disattiva i link» revoca, lo dice e il pulsante torna visibile', async () => {
       creaLinkReport.mockResolvedValue(CODICE);

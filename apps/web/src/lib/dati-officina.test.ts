@@ -73,6 +73,20 @@ describe('salvaDatiOfficina', () => {
     expect(from).toHaveBeenCalledTimes(1);
   });
 
+  it('POSIZIONE_CAMBIATA_DA_POCO diventa un ErroreModulo sotto la posizione', async () => {
+    finto.risultato = {
+      data: null,
+      error: { code: 'P0001', message: 'POSIZIONE_CAMBIATA_DA_POCO' },
+      status: 400,
+    };
+    const errore = await salvaDatiOfficina('o1', DATI).catch((e: unknown) => e);
+    expect(errore).toBeInstanceOf(ErroreModulo);
+    expect((errore as ErroreModulo).message).toBe(
+      'La posizione è già stata cambiata nelle ultime 24 ore: potrai cambiarla di nuovo domani.',
+    );
+    expect((errore as ErroreModulo).campo).toBe('posizione');
+  });
+
   it('un altro errore passa invariato', async () => {
     const errore = { code: '23514', message: 'x' };
     finto.risultato = { data: null, error: errore, status: 400 };

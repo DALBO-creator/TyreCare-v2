@@ -5912,3 +5912,32 @@ Codice invariato.
   scelta senza `valore` (idea T572).
 - Id di aiuto ed errore e `aria-describedby` vengono da `descrizioni`, la stessa di `campo`, `scelta` e
   `areaTesto`: i test confrontano le due stringhe.
+
+## Correzioni di sicurezza (2026-12-18)
+
+**File coinvolti:** `supabase/migrations/20261218000100_sicurezza_strada_inviti.sql`,
+`supabase/tests/database/sicurezza-strada-inviti.test.sql`, `apps/web/src/lib/dati-officina.ts`,
+`apps/web/src/lib/inviti.ts`, `apps/web/src/lib/report.ts`, `apps/web/src/pagine/report.ts`,
+`apps/web/public/sw-push.js` (e i loro test), `packages/shared/src/database.types.ts`.
+**Come funziona:**
+- **Coordinate dell'officina:** il trigger `officine_proteggi_coordinate` (before update) rifiuta con
+  `POSIZIONE_CAMBIATA_DA_POCO` un cambio di `latitudine`/`longitudine` di un'officina ATTIVA se l'ultimo è
+  di meno di 24 ore fa (`officine.coordinate_cambiate_il`, che scrive solo il trigger). La pagina "Dati
+  dell'officina" mostra l'errore sotto la posizione.
+- **Officine non attive:** `crea_invito_cliente` e `crea_link_report` danno `OFFICINA_NON_ATTIVA` se
+  l'officina non è ATTIVA (dopo il controllo del membro, quindi chi non è dell'officina riceve sempre
+  l'errore di prima). L'app mostra un messaggio che invita ad aspettare la verifica.
+- **Link delle notifiche:** vincolo `notifiche_link_check` = `^/[A-Za-z0-9]`; il service worker apre
+  `/notifiche` se il link porta a un'altra origine.
+- **Endpoint push:** cancellate le righe che non rispettano `iscrizioni_push_endpoint_servizio_noto`, poi
+  il vincolo è convalidato (`validate constraint`).
+
+### Codice complesso
+- Il trigger lascia passare senza limiti chi non è un utente dell'app: `auth.uid()` nullo, oppure
+  `current_user` diverso da `authenticated`/`anon` (postgres, service role, funzioni `security definer`),
+  oppure l'admin. Serve anche ai test pgTAP che fanno `reset role` lasciando i claim del JWT impostati.
+- Una richiesta su strada resta aperta 2 ore: con un cambio al giorno l'officina vede la distanza da un
+  solo punto, che dice solo su quale cerchio si trova il cliente.
+- Fuori dall'app (Postgres locale senza Docker) la suite pgTAP si può far girare con uno stub minimo di
+  Supabase (ruoli, schema `auth`, `cron`, `net`, `vault`): fatto in questa sessione, 1327 asserzioni verdi.
+

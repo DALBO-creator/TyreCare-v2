@@ -19,6 +19,12 @@
 > quando la sessione scade sul tablet). Dal ciclo 00 (20261130): T483 (e2e della
 > proposta spostata a più di 30 giorni dal giorno chiesto che resta negli Appuntamenti dell'officina).
 >
+> 2026-12-18: analisi delle vulnerabilità e correzioni 1–4 fatte sul ramo `claude/cool-ritchie-u5rbks`
+> (migrazione `20261218000100`, P25 in `PLAN.md`): servono la CI (job `database`, e2e) e il `db push`.
+> Restano proposte (non decise): `secure_password_change = true`, `eseguito_da` dei controlli forzato a
+> `auth.uid()`, confronto a tempo costante di `x-segreto`, email del titolare non pubblica come email
+> dell'officina, officine `SOSPESA` in sola lettura, `permissions: contents: read` nella CI.
+>
 > Ultima sessione: ciclo agenti 20261214-21 (T536 T537): test di `paginaAuth` (layout di accesso) e di
 > `sceltaUnica` (radio, `checked`, `aria-describedby`).
 > Idee in coda: T538 (ciclo 09, 20261212); T572 (ciclo 21, 20261214).
