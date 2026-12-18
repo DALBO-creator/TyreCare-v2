@@ -14,6 +14,7 @@ import { esc } from '../lib/html';
 import { notificheNonLette, segnaLette } from '../lib/notifiche';
 import { caricaDatiUtente } from '../lib/profilo';
 import { messaggioErrore } from '../lib/auth';
+import { ErroreModulo } from '../lib/errori';
 import {
   GIORNI_LINK_REPORT,
   caricaReport,
@@ -181,7 +182,10 @@ function collegaCondivisione(app: HTMLElement, report: Report): void {
       apri.hidden = true;
       mostraRiquadro(link);
     } catch (errore) {
-      riquadro.innerHTML = avviso(messaggioErrore(errore), true);
+      riquadro.innerHTML = avviso(
+        errore instanceof ErroreModulo ? errore.message : messaggioErrore(errore),
+        true,
+      );
       apri.disabled = false;
     }
   });

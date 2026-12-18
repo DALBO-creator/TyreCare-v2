@@ -4,6 +4,29 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione — 2026-12-18 — correzioni di sicurezza 1–4
+
+**Fatto**
+
+- Migrazione `20261218000100_sicurezza_strada_inviti.sql`: (1) trigger `officine_proteggi_coordinate` e
+  colonna `officine.coordinate_cambiate_il`: un'officina ATTIVA cambia le coordinate una volta ogni 24 ore;
+  (2) `crea_invito_cliente` e `crea_link_report` rifiutano le officine non ATTIVA (`OFFICINA_NON_ATTIVA`);
+  (3) vincolo `notifiche_link_check` = `^/[A-Za-z0-9]`; (4) righe push non valide cancellate e vincolo
+  `iscrizioni_push_endpoint_servizio_noto` convalidato.
+- App: messaggi per `POSIZIONE_CAMBIATA_DA_POCO` (sotto la posizione) e `OFFICINA_NON_ATTIVA` (inviti e
+  link del report); `sw-push.js` apre solo pagine della propria origine. Tipi aggiornati a mano.
+- `npm audit fix`: da 22 a 5 avvisi (tolti i critici e gli alti); restano `esbuild` (basso) e la catena
+  `vite-plugin-pwa` → `workbox-build` → `glob`/`minimatch` (moderati, solo build: la correzione proposta è
+  un downgrade incompatibile).
+- Decisione P25 in `PLAN.md` (aggiorna R12 per i link nuovi), `NOTES.md`, `SICUREZZA.md`.
+
+**Verifica**
+
+- format, lint, typecheck, Vitest (1913 test) e build verdi con Node 24.
+- pgTAP: senza Docker, su un Postgres 16 locale con uno stub minimo di Supabase: tutte le migrazioni e il
+  seed passano, 60 file / 1327 asserzioni verdi, compreso il file nuovo `sicurezza-strada-inviti.test.sql`
+  (20). Resta da vedere il job `database` e gli e2e nella CI.
+
 ### Sessione — 2026-12-18 — analisi delle vulnerabilità (solo lettura)
 
 **Fatto**

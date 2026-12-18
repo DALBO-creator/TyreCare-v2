@@ -10,7 +10,10 @@ nel database: l'interfaccia mostra solo le schermate giuste.
 | `anon` legge solo `officine`, `servizi_officina`, `chiusure_officina`; nessun ruolo dell'app fa TRUNCATE, REFERENCES, TRIGGER | `20261114200000_sicurezza_permessi.sql` |
 | Le funzioni dei trigger non si chiamano dall'API | idem |
 | `officina_utenti`: i membri li aggiunge solo l'admin, o la persona invitata dal titolare (`accetta_invito_operatore`); il titolare non sposta le righe | idem (trigger `proteggi_chiavi_membro`); `20261213000100_inviti_operatore.sql` |
-| `iscrizioni_push.endpoint` solo di servizi push conosciuti (niente SSRF da `invia-notifica`) | idem (`not valid`: vale per le righe nuove) |
+| `iscrizioni_push.endpoint` solo di servizi push conosciuti (niente SSRF da `invia-notifica`) | idem; vincolo convalidato anche sulle righe vecchie in `20261218000100_sicurezza_strada_inviti.sql` |
+| Coordinate di un'officina ATTIVA: al massimo un cambio ogni 24 ore (niente triangolazione delle richieste su strada) | `20261218000100_sicurezza_strada_inviti.sql` (trigger `officine_proteggi_coordinate`) |
+| Officina non ATTIVA: niente inviti per i clienti né link pubblici del report | idem (`crea_invito_cliente`, `crea_link_report`) |
+| `notifiche.link` solo percorsi dell'app (`^/[A-Za-z0-9]`); il service worker apre solo la propria origine | idem; `apps/web/public/sw-push.js` |
 | `is_admin()` vero solo con ruolo ADMIN **e** sessione `aal2` | `20261112000100_pannello_admin.sql` (ripetuta in `20261114200100_due_fattori.sql`) |
 | Chi ha la 2FA attiva (qualsiasi ruolo) con la sola password non legge né scrive nulla | `20261114200100_due_fattori.sql`: policy restrittiva su ogni tabella + `db_pre_request` |
 | Il ruolo ADMIN si dà e si toglie solo dall'editor SQL; registro delle azioni `admin_registro` | `20261112000100_pannello_admin.sql` |

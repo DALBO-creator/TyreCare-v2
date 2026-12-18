@@ -856,6 +856,7 @@ export type Database = {
           cap: string | null;
           capienza_fascia: number | null;
           citta: string;
+          coordinate_cambiate_il: string | null;
           created_at: string;
           email: string | null;
           id: string;
@@ -876,6 +877,7 @@ export type Database = {
           cap?: string | null;
           capienza_fascia?: number | null;
           citta?: string;
+          coordinate_cambiate_il?: string | null;
           created_at?: string;
           email?: string | null;
           id?: string;
@@ -896,6 +898,7 @@ export type Database = {
           cap?: string | null;
           capienza_fascia?: number | null;
           citta?: string;
+          coordinate_cambiate_il?: string | null;
           created_at?: string;
           email?: string | null;
           id?: string;

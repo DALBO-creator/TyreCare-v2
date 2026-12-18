@@ -42,6 +42,13 @@ export async function salvaDatiOfficina(
     getSupabase().from('officine').update(dati).eq('id', officinaId).select('id').single(),
   );
   if (!error) return;
+  // Un'officina attiva sposta la posizione al massimo una volta ogni 24 ore (triangolazione, 2026-12-18)
+  if (error.message === 'POSIZIONE_CAMBIATA_DA_POCO') {
+    throw new ErroreModulo(
+      'La posizione è già stata cambiata nelle ultime 24 ore: potrai cambiarla di nuovo domani.',
+      'posizione',
+    );
+  }
   // 0 righe: officina assente o modifica non permessa dalla RLS (non è il titolare): mai un successo silenzioso
   if (codiceErrore(error) === 'PGRST116') {
     throw new ErroreModulo(

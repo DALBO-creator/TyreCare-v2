@@ -440,6 +440,19 @@ in un registro che nessuno può modificare dall'app. Strumenti: riepilogo della 
 correzione degli account (dati, ruolo, conferma email, nuova password, sessioni, blocco), officine,
 commenti, registro. Dettagli in `NOTES.md` → "Pannello amministratore e 2FA".
 
+### P25 — Correzioni di sicurezza del 2026-12-18 ✅
+
+**Decisione (2026-12-18, approvata dal titolare dopo l'analisi delle vulnerabilità):**
+- un'officina ATTIVA cambia le proprie coordinate **al massimo una volta ogni 24 ore** (l'admin sempre):
+  impedisce di ricavare per triangolazione la posizione di chi chiede aiuto su strada;
+- un'officina non ATTIVA (in attesa di verifica o sospesa) **non crea inviti per i clienti né link
+  pubblici del report**. Si aggiorna R12 solo per i link nuovi: quelli già creati da un'officina
+  `IN_ATTESA` continuano a funzionare come prima;
+- i link delle notifiche devono iniziare con `/` e una lettera o cifra; il service worker apre solo pagine
+  dell'app;
+- il vincolo sugli endpoint push vale anche per le righe vecchie.
+Dettagli in `NOTES.md` → "Correzioni di sicurezza (2026-12-18)" e in `SICUREZZA.md`.
+
 ## B4. Aspetti legali e privacy
 
 ### P17 — GDPR ✅

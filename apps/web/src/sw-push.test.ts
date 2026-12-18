@@ -141,6 +141,14 @@ describe('sw-push.js: tocco sulla notifica', () => {
     expect(evento.notification.close).toHaveBeenCalledTimes(1);
   });
 
+  it.each(['/\\esempio.com', '//esempio.com', 'https://esempio.com/x'])(
+    'un link verso un altro sito (%s) apre /notifiche',
+    async (link) => {
+      const { clients } = await tocca([], { link });
+      expect(clients.openWindow).toHaveBeenCalledWith(`${ORIGIN}/notifiche`);
+    },
+  );
+
   it('senza link nei dati va a /notifiche', async () => {
     const { clients } = await tocca([], {});
     expect(clients.openWindow).toHaveBeenCalledWith(`${ORIGIN}/notifiche`);

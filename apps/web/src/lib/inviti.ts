@@ -13,6 +13,8 @@ export const GIORNI_VALIDITA = 14;
 // Errori attesi delle funzioni SQL (messaggio = chiave) → testo per l'utente
 const MESSAGGI: Record<string, string> = {
   CLIENTE_GIA_COLLEGATO: "Questo cliente ha già collegato il suo account all'officina.",
+  OFFICINA_NON_ATTIVA:
+    "Gli inviti si mandano quando l'officina è attiva: aspetta la verifica di TyreCare.",
   EMAIL_NON_VALIDA: "Controlla l'email: sembra incompleta (es. nome@esempio.it)",
   INVITO_NON_VALIDO: 'Questo invito non esiste. Controlla di aver aperto il link completo.',
   INVITO_GIA_USATO: 'Questo invito è già stato usato da un altro account.',

@@ -1,5 +1,6 @@
 import type { Tables } from '@tyrecare/shared';
 import type { OfficinaGarage } from './garage';
+import { ErroreModulo } from './errori';
 import { getSupabase } from './supabase';
 
 // Report del singolo controllo (Fase 3, PLAN §2.3): lo legge il cliente dal suo garage e chi lavora
@@ -62,6 +63,11 @@ export async function creaLinkReport(controlloId: string): Promise<string> {
   const { data, error } = await getSupabase().rpc('crea_link_report', {
     p_controllo_id: controlloId,
   });
+  if (error?.message === 'OFFICINA_NON_ATTIVA') {
+    throw new ErroreModulo(
+      "I link del report si creano quando l'officina è attiva: aspetta la verifica di TyreCare.",
+    );
+  }
   if (error) throw error;
   return data;
 }

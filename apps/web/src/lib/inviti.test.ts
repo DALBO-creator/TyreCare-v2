@@ -137,6 +137,19 @@ describe('creaInvito', () => {
     expect((errore as ErroreModulo).campo).toBeUndefined();
   });
 
+  it('OFFICINA_NON_ATTIVA (officina non ancora verificata) diventa un ErroreModulo', async () => {
+    rpc.mockResolvedValueOnce({
+      data: null,
+      error: { message: 'OFFICINA_NON_ATTIVA' },
+      status: 400,
+    });
+    const errore = await creaInvito('c1', 'a@esempio.it').catch((e: unknown) => e);
+    expect(errore).toBeInstanceOf(ErroreModulo);
+    expect((errore as ErroreModulo).message).toBe(
+      "Gli inviti si mandano quando l'officina è attiva: aspetta la verifica di TyreCare.",
+    );
+  });
+
   it('un errore sconosciuto passa invariato, senza ripetere la chiamata', async () => {
     rpc.mockResolvedValueOnce({ data: null, error: ERRORE_DB, status: 403 });
     await expect(creaInvito('c1', 'a@esempio.it')).rejects.toBe(ERRORE_DB);

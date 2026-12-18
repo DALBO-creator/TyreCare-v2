@@ -25,7 +25,12 @@ self.addEventListener('push', (evento) => {
 // Tocco sulla notifica: apre la pagina indicata, riusando una finestra dell'app se è già aperta
 self.addEventListener('notificationclick', (evento) => {
   evento.notification.close();
-  const url = new URL(evento.notification.data?.link || '/notifiche', self.location.origin).href;
+  // Solo pagine dell'app: un link che porta altrove (es. `/\esempio.com`) apre le notifiche
+  const richiesto = new URL(evento.notification.data?.link || '/notifiche', self.location.origin);
+  const url =
+    richiesto.origin === self.location.origin
+      ? richiesto.href
+      : new URL('/notifiche', self.location.origin).href;
   evento.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((finestre) => {
       const aperta = finestre.find((f) => f.url.startsWith(self.location.origin));
