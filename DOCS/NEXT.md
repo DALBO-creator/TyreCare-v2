@@ -19,6 +19,10 @@
 > quando la sessione scade sul tablet). Dal ciclo 00 (20261130): T483 (e2e della
 > proposta spostata a più di 30 giorni dal giorno chiesto che resta negli Appuntamenti dell'officina).
 >
+> 2026-12-18: analisi delle vulnerabilità (resoconto in `STORICO.md`). Da decidere con Davide quali
+> correzioni fare: triangolazione delle richieste su strada, limiti per le officine `IN_ATTESA`,
+> `npm audit fix`, controllo `link` delle notifiche, `validate constraint` del vincolo push.
+>
 > Ultima sessione: ciclo agenti 20261214-21 (T536 T537): test di `paginaAuth` (layout di accesso) e di
 > `sceltaUnica` (radio, `checked`, `aria-describedby`).
 > Idee in coda: T538 (ciclo 09, 20261212); T572 (ciclo 21, 20261214).

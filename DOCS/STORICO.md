@@ -4,6 +4,22 @@
 > cima**. Non serve leggerlo all'avvio: cosa fare dopo è in [`NEXT.md`](NEXT.md) → "Prossima sessione".
 > Le sessioni fino alla 19 sono state spostate qui da `NEXT.md` il 2026-10-20 senza modifiche.
 
+### Sessione — 2026-12-18 — analisi delle vulnerabilità (solo lettura)
+
+**Fatto**
+
+- Revisione di sicurezza di migrazioni (RLS, funzioni `security definer`, permessi), Edge Function
+  `invia-notifica`, API Fastify, frontend (escape, CSP, service worker), `config.toml`, dipendenze
+  (`npm audit`). Nessun codice cambiato.
+- Rilievi principali: (1) l'officina può spostare le proprie coordinate e ricavare per triangolazione la
+  posizione delle richieste su strada da `richieste_strada_vicine`, e vederle in tutta Italia; (2)
+  un'officina `IN_ATTESA` (non verificata) crea già clienti, inviti e link pubblici del report; (3)
+  `npm audit`: 22 avvisi (2 critici e 2 alti, quasi tutti di sviluppo/Windows; in produzione `fastify`,
+  `fast-uri`, `zod`); (4) minori: controllo `link` delle notifiche aggirabile con `/\`, vincolo push
+  `not valid`, `secure_password_change = false`, `eseguito_da` dei controlli impostabile, confronto del
+  segreto non a tempo costante, email del titolare resa pubblica come email dell'officina.
+- Le correzioni proposte sono nel resoconto della chat; da trasformare in compiti (vedi `NEXT.md`).
+
 ### Sessione agenti — 2026-12-14 — ciclo 20261214-21 — T536 T537
 
 **Fatto**
